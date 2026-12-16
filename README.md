@@ -6,3 +6,33 @@
 - 라이브: https://chopd79.github.io/xenario-alpha/
 - 구성: `index.html` · `styles.css` · `app.js` · `data.js` · `assets/` (인물/장면 이미지, 5초 MP4 클립 + WebP 폴백, 사운드)
 - 웹에서는 원본 MP4(`assets/clip-*.mp4`)가 자동 재생(무음, 5초 루프)되고, 재생이 불가한 환경에서는 WebP 스틸로 자동 폴백합니다. 우측 하단 🔊 버튼으로 사운드를 켤 수 있습니다.
+
+## AI 영상 생성 백엔드 (Vercel + fal.ai)
+
+`api/` 아래 Serverless Functions 3개가 `🎬 장면 영상 생성`을 실제 AI 영상으로 만듭니다. 백엔드가 없거나 실패하면 기존 사전 제작 컷으로 자동 폴백합니다.
+
+| 엔드포인트 | 하는 일 |
+| --- | --- |
+| `POST /api/generate-video` | fal.ai 큐에 생성 요청 제출 → `request_id` · `status_url` · `response_url` 반환 (이미지 URL이 있으면 image-to-video, 없으면 text-to-video) |
+| `GET /api/video-status?request_id=…` | `IN_QUEUE` · `IN_PROGRESS` · `COMPLETED` 상태와 완성된 MP4 `video.url` 반환 |
+| `GET /api/health` | `FAL_KEY` 등록 여부(`configured: true/false`)만 반환 — 키 값은 절대 노출하지 않음 |
+
+모든 `/api/*` 응답에 CORS 헤더가 붙습니다(`https://chopd79.github.io`는 오리진 에코, 그 외에는 `*`, `OPTIONS` preflight 포함).
+
+### 환경변수 (Vercel → Settings → Environment Variables)
+
+| 이름 | 필수 | 설명 |
+| --- | --- | --- |
+| `FAL_KEY` | ✅ | fal.ai API 키 (`fal.ai/dashboard/keys`) |
+| `FAL_VIDEO_MODEL_I2V` | | 기본 `minimax/h3-max-turbo/image-to-video` |
+| `FAL_VIDEO_MODEL_T2V` | | 기본 `minimax/h3-max-turbo/text-to-video` |
+| `FAL_VIDEO_RESOLUTION` | | `480P` · `768P` · `1080P` (기본 `768P`) |
+| `XENARIO_API_TOKEN` | | 넣으면 `x-xenario-token` 헤더가 일치해야 통과(공개 엔드포인트 보호용) |
+
+### 배포 3단계
+
+1. `vercel.com/new` → `chopd79/xenario-alpha` Import → Framework Preset **Other**, Root Directory **./** 그대로 Deploy.
+2. `fal.ai/dashboard/keys`에서 API 키 발급 → Vercel 프로젝트 **Settings → Environment Variables**에 `FAL_KEY` 추가 → **Deployments → Redeploy**.
+3. 정적 페이지에서 `🎬 장면 영상 생성` 아래 **AI 백엔드 주소** 칸에 배포된 주소(`https://<프로젝트>.vercel.app`)를 넣고 **연결**. 주소는 `localStorage`에 남고, `?api=https://…` 로도 지정할 수 있습니다.
+
+비용 참고: 기본 모델(H3 Max Turbo)은 초당 $0.015로 5초 클립 1편 ≈ **$0.075**입니다. 생성은 보통 1~3분 걸리고, 화면은 그동안 `AI 영상 생성 중…`으로 상태를 보여줍니다.

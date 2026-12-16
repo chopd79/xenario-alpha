@@ -1,0 +1,25 @@
+'use strict';
+/* GET /api/health
+   FAL_KEY가 등록돼 있는지만 알려줍니다. 키 값은 어떤 형태로도 응답에 넣지 않습니다. */
+
+var fal = require('../lib/fal');
+
+module.exports = async function handler(req, res) {
+  fal.applyCors(req, res);
+  if (fal.preflight(req, res)) return;
+
+  if (req.method !== 'GET') return fal.json(res, 405, { ok: false, error: 'method_not_allowed' });
+
+  var m = fal.models();
+  return fal.json(res, 200, {
+    ok: true,
+    service: 'xenario-video-api',
+    version: '1.0.0',
+    configured: fal.hasKey(),
+    models: { image_to_video: m.i2v, text_to_video: m.t2v },
+    duration_seconds: 5,
+    resolution: fal.resolution(),
+    token_required: !!process.env.XENARIO_API_TOKEN,
+    time: new Date().toISOString()
+  });
+};

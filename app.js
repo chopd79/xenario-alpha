@@ -1,5 +1,6 @@
-/* XENARIO ALPHA — app v0.1.1
-   CAST 5인 · 실사 갤러리 · 1:1 음성 채팅 · 해시 라우팅(뒤로가기 안전) · 시나리오 샘플 3종 */
+/* XENARIO ALPHA — app v0.1.2
+   CAST 5인 · 실사 갤러리 · 1:1 음성 채팅 · 해시 라우팅(뒤로가기 안전) · 시나리오 샘플 3종
+   v0.1.2: 🎬 장면 영상 생성 → Vercel(fal.ai) 실시간 생성 연동 + 사전 제작 컷 폴백 */
 (function () {
   'use strict';
 
@@ -310,6 +311,9 @@
             '</div>' +
             '<div class="promptbox" id="promptBox"><input id="promptIn" type="text" maxlength="120" placeholder="프롬프트 직접 입력 (예: 비 내리는 골목, 클로즈업, 시네마틱)">' +
             '<div class="hint">입력한 프롬프트가 캡션·태그에 반영됩니다. 비워두면 이 장면 기본 연출로 생성됩니다.</div></div>' +
+            '<div class="apibox"><input id="apiIn" type="text" spellcheck="false" placeholder="AI 백엔드 주소 (예: https://xenario-alpha.vercel.app)" value="' + esc(VIDEO_API_BASE) + '">' +
+              '<button class="tbtn" id="apiGo">연결</button></div>' +
+            '<div class="hint" id="apiSt">' + esc(apiStatusText()) + '</div>' +
           '</div>' +
           '<div id="mediaHost"></div>' +
         '</div>' +
@@ -331,6 +335,9 @@
     if (nb) nb.onclick = nextScene;
     $('#genPhoto').onclick = function () { startGen('photo'); };
     $('#genVideo').onclick = function () { startGen('video'); };
+    var ag = $('#apiGo'); if (ag) ag.onclick = connectApi;
+    var aiIn = $('#apiIn');
+    if (aiIn) aiIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); aiIn.blur(); connectApi(); } });
     var pin = $('#promptIn');
     if (pin) pin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
   }
@@ -423,10 +430,10 @@
     var c0 = byId(it.c);
     var inner;
     if (it.kind === 'video') {
-      inner = '<div class="fimg clip">' + clipMediaHTML(it.id, c0, it.asset) +
-        '<span class="vbadge">🎬 5s LOOP</span>' +
+      inner = '<div class="fimg clip">' + videoMediaHTML(it, c0) +
+        '<span class="vbadge">' + (it.videoUrl ? '🎬 AI 5s · FAL' : '🎬 5s LOOP') + '</span>' +
         '<button class="snd" data-snd="' + it.id + '" data-vid="vid-' + it.id + '" data-aud="aud-' + it.id + '" aria-label="사운드">🔈</button>' +
-        '<audio id="aud-' + it.id + '" src="' + (c0.clipAudio || '') + '" loop preload="none"></audio></div>';
+        (it.videoUrl ? '' : '<audio id="aud-' + it.id + '" src="' + (c0.clipAudio || '') + '" loop preload="none"></audio>') + '</div>';
     } else {
       var cr = it.crop || { x: '50%', y: '40%', z: 1 };
       inner = '<div class="fimg photo"><img src="' + it.asset + '" alt="" style="object-position:' + cr.x + ' ' + cr.y + ';transform:scale(' + cr.z + ');transform-origin:' + cr.x + ' ' + cr.y + '"></div>';
@@ -445,6 +452,15 @@
     return '<video id="' + vid + '" class="vmp4" autoplay loop muted playsinline preload="auto" poster="' + poster + '">' +
       '<source src="' + mp4Of(c) + '" type="video/mp4"></video>' +
       '<img id="' + fb + '" class="vfall" src="' + poster + '" alt="" hidden>';
+  }
+
+  /* AI가 만든 MP4(videoUrl)가 있으면 그것을, 없으면 사전 제작 MP4를 씁니다. */
+  function videoMediaHTML(it, c, sfx) {
+    var pre = sfx || it.id;
+    if (!it.videoUrl) return clipMediaHTML(pre, c, it.asset);
+    var poster = it.asset || '';
+    return '<video id="vid-' + pre + '" class="vmp4" autoplay loop muted playsinline preload="auto" poster="' + poster + '" src="' + esc(it.videoUrl) + '"></video>' +
+      '<img id="fb-' + pre + '" class="vfall" src="' + poster + '" alt="" hidden>';
   }
 
   function bindVideoFallback(scope) {
@@ -502,52 +518,267 @@
     return out;
   }
 
+  /* ═════════════════ AI 영상 백엔드 (Vercel + fal.ai) ═════════════════
+     VIDEO_API_BASE: 배포한 Vercel 주소. window.XENARIO_API_BASE 또는 ?api=주소 또는 아래 입력칸에서 채웁니다.
+     비어 있거나 /api/health 가 configured:false 이면 기존 사전 제작 MP4(assets/clip-*.mp4)로 폴백합니다. */
+  var VIDEO_API_BASE = '';
+  var VIDEO_API_TOKEN = '';
+  try {
+    var qApi = new URLSearchParams(location.search).get('api');
+    if (qApi) save('xn.apiBase', qApi);
+    VIDEO_API_BASE = String(qApi || window.XENARIO_API_BASE || load('xn.apiBase', '') || '').trim().replace(/\/+$/, '');
+  } catch (e) { VIDEO_API_BASE = ''; }
+  try {
+    var qTok = new URLSearchParams(location.search).get('token');
+    if (qTok) save('xn.apiToken', qTok);
+    VIDEO_API_TOKEN = String(qTok || load('xn.apiToken', '') || '');
+  } catch (e) { VIDEO_API_TOKEN = ''; }
+
+  var API = { checked: false, on: false, info: null };
+  var genBusy = false;
+
+  function apiHeaders() {
+    var h = { 'Content-Type': 'application/json' };
+    if (VIDEO_API_TOKEN) h['x-xenario-token'] = VIDEO_API_TOKEN;
+    return h;
+  }
+
+  function apiJson(path, opts, ms) {
+    if (!VIDEO_API_BASE) return Promise.reject(new Error('no_backend'));
+    var o = {}, k;
+    for (k in (opts || {})) o[k] = opts[k];
+    o.cache = o.cache || 'no-store';
+    var ctrl = null, timer = null;
+    try {
+      ctrl = new AbortController();
+      o.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, ms || 10000);
+    } catch (e) { }
+    return fetch(VIDEO_API_BASE + path, o).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r.text().then(function (t) {
+        var j;
+        try { j = t ? JSON.parse(t) : {}; } catch (e) { j = { raw: t }; }
+        j = j || {};
+        if (r.status >= 500 && j.ok === undefined) j.ok = false;
+        j.__http = r.status;
+        return j;
+      });
+    }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+
+  function apiHealth(force) {
+    if (!VIDEO_API_BASE) return Promise.resolve(false);
+    if (API.checked && !force) return Promise.resolve(API.on);
+    return apiJson('/api/health', { method: 'GET' }, 6000).then(function (j) {
+      API.checked = true; API.on = !!(j && j.configured); API.info = j || null;
+      return API.on;
+    }, function () {
+      API.checked = true; API.on = false; API.info = null;
+      return false;
+    });
+  }
+
+  function apiStatusText() {
+    if (!VIDEO_API_BASE) return 'AI 백엔드 미연결 · 지금은 사전 제작 5초 컷으로 재생됩니다.';
+    if (API.on) return 'AI 연결됨 · fal.ai 실시간 생성 (완료까지 보통 1~3분)';
+    if (API.checked) return '백엔드는 응답하지만 FAL_KEY가 아직 없어요 · 사전 제작 컷으로 재생';
+    return 'AI 백엔드 확인 중…';
+  }
+
+  function connectApi() {
+    var inp = $('#apiIn'); if (!inp) return;
+    var v = inp.value.trim().replace(/\/+$/, '');
+    VIDEO_API_BASE = v;
+    save('xn.apiBase', v);
+    API.checked = false; API.on = false;
+    var st = $('#apiSt');
+    if (!v) { if (st) st.textContent = apiStatusText(); toast('AI 백엔드 주소를 비웠어요 · 사전 제작 컷으로 재생'); return; }
+    if (st) st.textContent = 'AI 백엔드 확인 중…';
+    apiHealth(true).then(function (on) {
+      var s = $('#apiSt'); if (s) s.textContent = apiStatusText();
+      toast(on ? 'AI 영상 생성 연결됨 · fal.ai 실시간 생성' : '백엔드는 응답하지만 FAL_KEY가 아직 없어요');
+    });
+  }
+
+  function absUrl(p) {
+    try {
+      if (!p) return '';
+      var u = new URL(p, location.href);
+      return /^https?:$/.test(u.protocol) ? u.href : '';
+    } catch (e) { return ''; }
+  }
+
+  /* 장면 데이터 → fal.ai 프롬프트 (장소·시간·장면 대사·연출 + 사용자 입력) */
+  function videoPromptOf(c, sc, extra) {
+    var p = [];
+    p.push('Cinematic single shot from an interactive Korean drama film.');
+    p.push('Character: ' + c.name + ' (' + (c.genre || 'drama') + ').');
+    p.push('Setting: ' + sc.place + ', ' + sc.time + '.');
+    p.push('Scene: ' + sc.title + ((sc.nar && sc.nar[0]) ? ' — ' + sc.nar[0] : '') + '.');
+    if (sc.video && sc.video.cap) p.push(sc.video.cap + '.');
+    p.push('Slow subtle camera move, shallow depth of field, 35mm film grain, moody practical lighting, 24fps.');
+    if (extra) p.push('Additional direction: ' + extra + '.');
+    p.push('No on-screen text, no subtitles, no watermark.');
+    return p.join(' ').replace(/\s+/g, ' ').trim().slice(0, 1200);
+  }
+
+  function genBoxHTML(tag) {
+    return '<div class="shots"></div>' +
+      '<div class="gt"><span class="spin"></span><span id="genTag">' + tag + '</span></div>' +
+      '<div class="msg" id="genMsg"></div><div class="pbar"><i id="genBar"></i></div>';
+  }
+  function setGenMsg(t) { var m = $('#genMsg'); if (m) m.textContent = t; }
+  function setGenBar(pct) { var b = $('#genBar'); if (b) b.style.width = Math.max(0, Math.min(100, pct)) + '%'; }
+  function dropGenBox(ctx) { if (ctx && ctx.box && ctx.box.parentNode) ctx.box.parentNode.removeChild(ctx.box); }
+
   function startGen(kind) {
-    if (genTimer) return;
+    if (genTimer || genBusy) return;
     var st = scBySid(UI.sid), c = byId(st.castId), p = playOfSid(st.sid), sc = st.sc.scenes[p.s];
     var pin = $('#promptIn');
-    var prompt = pin ? pin.value.trim() : '';
-    var host = $('#mediaHost');
+    var host = $('#mediaHost'); if (!host) return;
     var box = document.createElement('div');
     box.className = 'genbox';
-    box.innerHTML = '<div class="shots"></div>' +
-      '<div class="gt"><span class="spin"></span>' + (kind === 'photo' ? 'IMAGE ENGINE' : 'VIDEO ENGINE') + ' · ' + (kind === 'photo' ? 'STILL' : '5 SEC') + '</div>' +
-      '<div class="msg" id="genMsg"></div><div class="pbar"><i id="genBar"></i></div>';
+    box.innerHTML = genBoxHTML(kind === 'photo' ? 'IMAGE ENGINE · STILL' : (VIDEO_API_BASE ? 'AI VIDEO · FAL.AI' : 'VIDEO ENGINE · 5 SEC'));
     host.insertBefore(box, host.firstChild);
+    var ctx = { kind: kind, c: c, sc: sc, prompt: pin ? pin.value.trim() : '', box: box };
+    if (kind === 'video' && VIDEO_API_BASE) aiVideo(ctx);
+    else fakeGen(ctx, kind === 'photo' ? 2300 : 3200);
+  }
 
-    var msgs = kind === 'photo'
+  /* 사전 제작 컷(또는 폴백) 생성 연출 — 기존 동작 유지 */
+  function fakeGen(ctx, ms) {
+    if (!ctx.box || !ctx.box.parentNode) {
+      var host = $('#mediaHost'); if (!host) return;
+      var box = document.createElement('div');
+      box.className = 'genbox';
+      ctx.box = box;
+      box.innerHTML = genBoxHTML(ctx.kind === 'photo' ? 'IMAGE ENGINE · STILL' : 'VIDEO ENGINE · 5 SEC');
+      host.insertBefore(box, host.firstChild);
+    }
+    var tag = $('#genTag');
+    if (tag) tag.textContent = ctx.kind === 'photo' ? 'IMAGE ENGINE · STILL' : 'VIDEO ENGINE · 5 SEC';
+    var msgs = ctx.kind === 'photo'
       ? ['장면의 빛과 그림자를 읽는 중…', '카메라 앵글을 잡는 중…', '프레임을 렌더링하는 중…', '색 보정 중…']
       : ['장면의 움직임을 설계하는 중…', '시네마틱 컷을 만드는 중…', '프레임을 이어 붙이는 중…', '영상 인코딩 중…'];
     var pct = 0, mi = 0;
-    $('#genMsg').textContent = msgs[0];
+    setGenMsg(msgs[0]);
+    setGenBar(2);
     genTick = setInterval(function () {
       pct = Math.min(96, pct + 7 + Math.random() * 9);
-      var bar = $('#genBar'); if (bar) bar.style.width = pct + '%';
-      var m = Math.floor(pct / 25); if (m !== mi && msgs[m]) { mi = m; var el = $('#genMsg'); if (el) el.textContent = msgs[m]; }
+      setGenBar(pct);
+      var m = Math.floor(pct / 25); if (m !== mi && msgs[m]) { mi = m; setGenMsg(msgs[m]); }
     }, 320);
-
     genTimer = setTimeout(function () {
       clearInterval(genTick); genTick = null; genTimer = null;
-      var bar = $('#genBar'); if (bar) bar.style.width = '100%';
-      var asset = kind === 'photo' ? c.still : c.clip;
-      var base = kind === 'photo' ? sc.photo : sc.video;
-      var key = 'xn.gen.' + c.id + '.' + sc.n;
-      var stt = load(key, { photo: null, video: null });
-      var item = {
-        id: kind + '-' + c.id + '-' + sc.n,
-        c: c.id, kind: kind, asset: asset, scene: sc.n,
-        cap: prompt ? base.cap + ' — “' + prompt + '”' : base.cap,
-        tags: promptTags(prompt, base.tags),
-        crop: base.crop || { x: '50%', y: '40%', z: 1 },
-        prompt: prompt || '', at: todayLabel() + ' ' + nowHM(), src: 'scene',
-        place: sc.place
+      setGenBar(100);
+      commitGen(ctx, null);
+    }, ms);
+  }
+
+  /* 실제 AI 영상 생성 — 실패하면 사전 제작 컷으로 자연스럽게 넘어갑니다. */
+  function aiVideo(ctx) {
+    genBusy = true;
+    var started = Date.now(), pct = 4, tick = null;
+    setGenMsg('AI 백엔드 확인 중…');
+    setGenBar(pct);
+    tick = setInterval(function () { pct = Math.min(93, pct + 1.4); setGenBar(pct); }, 900);
+
+    var stopTick = function () { if (tick) clearInterval(tick); tick = null; };
+    var fallback = function (code) {
+      stopTick(); genBusy = false;
+      dropGenBox(ctx);
+      var msg = code === 'not_configured' ? 'AI 백엔드에 FAL_KEY가 아직 없어요 · 사전 제작 컷으로 재생합니다'
+        : code === 'rate_limited' ? '요청이 너무 잦아요 · 사전 제작 컷으로 재생합니다'
+          : code === 'timeout' ? 'AI 생성이 오래 걸려 멈췄어요 · 사전 제작 컷으로 재생합니다'
+            : 'AI 생성 실패 · 사전 제작 컷으로 재생합니다';
+      toast(msg);
+      fakeGen(ctx, 2600);
+    };
+
+    apiHealth().then(function (on) {
+      if (!on) throw { code: 'not_configured' };
+      setGenMsg('AI 영상 생성 요청 중… · fal.ai');
+      setGenBar(8);
+      var payload = {
+        prompt: videoPromptOf(ctx.c, ctx.sc, ctx.prompt),
+        image_url: WEB ? absUrl(ctx.c.still) : '',
+        duration: 5,
+        scene: { n: ctx.sc.n, place: ctx.sc.place, time: ctx.sc.time, cast: ctx.c.id }
       };
-      stt[kind] = item; save(key, stt);
-      var added = collAdd(item);
-      if (box.parentNode) box.parentNode.removeChild(box);
-      mediaHostRender(stt);
-      toast(added ? '생성 완료 · 컬렉션에 저장했어요' : '컬렉션에 이미 저장된 장면이에요');
-    }, kind === 'photo' ? 2300 : 3200);
+      return apiJson('/api/generate-video', { method: 'POST', headers: apiHeaders(), body: JSON.stringify(payload) }, 12000);
+    }).then(function (j) {
+      if (!j || j.ok === false || !j.request_id) throw { code: (j && (j.error || j.message)) || 'submit_failed' };
+      setGenMsg('AI 영상 생성 중… 대기열에 들어갔어요');
+      return pollVideo(j, started);
+    }).then(function (video) {
+      stopTick(); genBusy = false;
+      setGenBar(100);
+      commitGen(ctx, { videoUrl: video.url });
+    }, function (err) {
+      fallback((err && (err.code || err.message)) || 'error');
+    });
+  }
+
+  function pollVideo(sub, startedAt) {
+    var tries = 0;
+    return new Promise(function (resolve, reject) {
+      var loop = function () {
+        var elapsed = Date.now() - (startedAt || Date.now());
+        if (elapsed > 8 * 60 * 1000 || tries > 220) return reject({ code: 'timeout' });
+        tries++;
+        var qs = '?request_id=' + encodeURIComponent(sub.request_id) +
+          (sub.status_url ? '&status_url=' + encodeURIComponent(sub.status_url) : '') +
+          (sub.response_url ? '&response_url=' + encodeURIComponent(sub.response_url) : '');
+        apiJson('/api/video-status' + qs, { method: 'GET', headers: apiHeaders() }, 12000).then(function (j) {
+          if (!j || j.ok === false) {
+            if (tries < 3) { setTimeout(loop, 4000); return; }
+            return reject({ code: (j && j.error) || 'status_failed' });
+          }
+          if (j.status === 'COMPLETED' && j.video && j.video.url) return resolve(j.video);
+          if (j.status === 'FAILED') return reject({ code: 'generation_failed' });
+          var sec = Math.round(elapsed / 1000);
+          if (j.status === 'IN_QUEUE') {
+            var pos = typeof j.queue_position === 'number' ? j.queue_position : 0;
+            setGenMsg('AI 영상 생성 중… 대기열 ' + (pos + 1) + '번째 · ' + sec + '초');
+          } else {
+            setGenMsg('AI 영상 생성 중… 프레임을 만드는 중 · ' + sec + '초');
+          }
+          setTimeout(loop, tries < 20 ? 3000 : 6000);
+        }, function () {
+          if (tries > 220) return reject({ code: 'timeout' });
+          setTimeout(loop, 5000);
+        });
+      };
+      loop();
+    });
+  }
+
+  function commitGen(ctx, opt) {
+    var c = ctx.c, sc = ctx.sc, kind = ctx.kind, prompt = ctx.prompt;
+    var ai = !!(opt && opt.videoUrl);
+    var base = kind === 'photo' ? sc.photo : sc.video;
+    var key = 'xn.gen.' + c.id + '.' + sc.n;
+    var stt = load(key, { photo: null, video: null });
+    var item = {
+      id: kind + '-' + c.id + '-' + sc.n,
+      c: c.id, kind: kind,
+      asset: kind === 'photo' ? c.still : (ai ? (absUrl(c.still) || c.clip) : c.clip),
+      scene: sc.n,
+      cap: prompt ? base.cap + ' — “' + prompt + '”' : base.cap,
+      tags: promptTags(prompt, (base.tags || []).concat(ai ? ['#AI생성', '#fal'] : [])),
+      crop: base.crop || { x: '50%', y: '40%', z: 1 },
+      prompt: prompt || '', at: todayLabel() + ' ' + nowHM(), src: 'scene',
+      place: sc.place
+    };
+    if (ai) { item.videoUrl = opt.videoUrl; item.ai = true; }
+    stt[kind] = item; save(key, stt);
+    var added;
+    if (ai) { if (collFind(item.id)) collRemove(item.id); added = collAdd(item); }
+    else added = collAdd(item);
+    dropGenBox(ctx);
+    mediaHostRender(stt);
+    toast(added ? (ai ? 'AI 영상 완료 · 보관함에 저장했어요' : '생성 완료 · 컬렉션에 저장했어요') : '컬렉션에 이미 저장된 장면이에요');
   }
 
   /* ═════════════════ 음성 (TTS mp3 + Web Speech 폴백) ═════════════════ */
@@ -834,7 +1065,7 @@
           : '<img src="' + it.asset + '" alt="" style="object-position:' + (it.crop ? it.crop.x : '50%') + ' ' + (it.crop ? it.crop.y : '30%') + '">';
         return '<button class="cell" data-it="' + it.id + '">' +
           '<span class="ci">' + inner + '</span>' +
-          '<span class="kind ' + (it.kind === 'video' ? 'vid' : '') + '">' + (it.kind === 'video' ? '🎬 5s' : '📷') + ' · ' + esc(c.name) + '</span>' +
+          '<span class="kind ' + (it.kind === 'video' ? 'vid' : '') + '">' + (it.kind === 'video' ? (it.videoUrl ? '🎬 AI' : '🎬 5s') : '📷') + ' · ' + esc(c.name) + '</span>' +
           '<span class="cb"><b>' + esc(it.cap) + '</b><span>' + esc(it.at) + '</span></span></button>';
       }).join('') + '</div>';
     }
@@ -844,7 +1075,7 @@
       '<div class="seg">' + [['all', '전체'], ['photo', '📷 사진'], ['video', '🎬 영상']].map(function (s) {
         return '<button class="' + (collFilter === s[0] ? 'on' : '') + '" data-f="' + s[0] + '">' + s[1] + '</button>';
       }).join('') + '</div>' + body +
-      '<div class="footnote">생성된 이미지·영상은 XENARIO Alpha Test의 사전 제작 컷으로 렌더링됩니다.<br>' +
+      '<div class="footnote">AI 백엔드(Vercel + fal.ai)가 연결되면 장면 영상이 실시간으로 생성되고, 미연결이거나 실패하면 사전 제작 컷으로 재생됩니다.<br>' +
       '<a href="prompt:제나리오 알파 테스트에 새 장면 영상과 사진을 더 만들어서 넣어줘">＋ 새 장면 소재 요청</a></div>';
 
     $$('#view-coll .seg button').forEach(function (b) {
@@ -858,16 +1089,16 @@
     var c = byId(it.c);
     var lb = $('#lb');
     var media = it.kind === 'video'
-      ? clipMediaHTML('lb-' + it.id, c, it.asset) +
+      ? videoMediaHTML(it, c, 'lb-' + it.id) +
         '<button class="snd big" data-snd="lb-' + it.id + '" data-vid="vid-lb-' + it.id + '" data-aud="aud-lb-' + it.id + '">🔈 사운드</button>' +
-        '<audio id="aud-lb-' + it.id + '" src="' + (c.clipAudio || '') + '" loop preload="none"></audio>'
+        (it.videoUrl ? '' : '<audio id="aud-lb-' + it.id + '" src="' + (c.clipAudio || '') + '" loop preload="none"></audio>')
       : '<img src="' + it.asset + '" alt="">';
     lb.innerHTML = '<div class="lbh"><b>' + esc(c.name) + ' · ' + (it.kind === 'video' ? '영상' : '사진') + '</b>' +
       '<button class="lbx" id="lbx">✕</button></div>' +
       '<div class="lbm">' + media + '</div>' +
       '<div class="lbf"><div class="cap">' + esc(it.cap) + '</div>' +
       '<div class="tags">' + (it.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
-      '<div class="meta">' + esc(it.place || '') + ' · ' + esc(it.at) + (it.prompt ? ' · 프롬프트 반영' : '') +
+      '<div class="meta">' + esc(it.place || '') + ' · ' + esc(it.at) + (it.prompt ? ' · 프롬프트 반영' : '') + (it.videoUrl ? ' · AI 생성(fal.ai)' : '') +
       '<button class="del" id="lbDel">삭제</button></div></div>';
     lb.classList.add('on');
     bindSound(lb);

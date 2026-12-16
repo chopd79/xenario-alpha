@@ -265,6 +265,13 @@ html[data-wide] body{min-height:100dvh}
 .promptbox input{width:100%;padding:11px 12px;border-radius:11px;background:rgba(0,0,0,.35);
   border:1px solid var(--line);outline:none;font-size:12.5px;color:#E6E5F2}
 .promptbox .hint{font-size:10.5px;color:var(--dim-2);margin-top:6px;line-height:1.5}
+/* AI 백엔드(Vercel + fal.ai) 연결 입력 */
+.apibox{margin-top:9px;display:flex;gap:6px;align-items:center}
+.apibox input{flex:1;min-width:0;padding:10px 12px;border-radius:11px;background:rgba(0,0,0,.28);
+  border:1px solid var(--line);outline:none;font-size:11.5px;color:#B9B7CE}
+.apibox input:focus{border-color:rgba(124,92,255,.55)}
+.apibox .tbtn{flex:0 0 auto;padding:10px 13px;font-size:11.5px}
+.tools .hint{font-size:10.5px;color:var(--dim-2);margin-top:6px;line-height:1.5}
 
 /* generated media */
 .frame{margin:12px 0 0;border-radius:18px;overflow:hidden;border:1px solid var(--line-2);background:#05060B;animation:pop .45s cubic-bezier(.2,.9,.25,1)}

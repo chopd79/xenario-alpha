@@ -1,0 +1,10 @@
+{
+  "name": "xenario-alpha",
+  "version": "0.1.2",
+  "private": true,
+  "description": "XENARIO Alpha Test 웹 데모 (GitHub Pages) + Vercel Serverless Functions (fal.ai 영상 생성)",
+  "engines": {
+    "node": "22.x"
+  },
+  "license": "UNLICENSED"
+}
