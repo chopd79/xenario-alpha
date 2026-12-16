@@ -3,7 +3,8 @@
 가상 IP 5인(서연·하린·지우·루나·채아)과 함께하는 인터랙티브 시나리오 플레이 · 1:1 채팅 · 장면 생성 보관함의 웹 데모입니다.
 등장인물과 사건은 모두 허구이며, 생성 이미지·영상은 사전 제작 컷으로 렌더링됩니다.
 
-- 라이브: https://chopd79.github.io/xenario-alpha/
+- 공식 주소: https://xenario-alpha.vercel.app/
+- 미러: https://chopd79.github.io/xenario-alpha/
 - 구성: `index.html` · `styles.css` · `app.js` · `data.js` · `assets/` (인물/장면 이미지, 5초 MP4 클립 + WebP 폴백, 사운드)
 - 웹에서는 원본 MP4(`assets/clip-*.mp4`)가 자동 재생(무음, 5초 루프)되고, 재생이 불가한 환경에서는 WebP 스틸로 자동 폴백합니다. 우측 하단 🔊 버튼으로 사운드를 켤 수 있습니다.
 
@@ -33,6 +34,6 @@
 
 1. `vercel.com/new` → `chopd79/xenario-alpha` Import → Framework Preset **Other**, Root Directory **./** 그대로 Deploy.
 2. `fal.ai/dashboard/keys`에서 API 키 발급 → Vercel 프로젝트 **Settings → Environment Variables**에 `FAL_KEY` 추가 → **Deployments → Redeploy**.
-3. 정적 페이지에서 `🎬 장면 영상 생성` 아래 **AI 백엔드 주소** 칸에 배포된 주소(`https://<프로젝트>.vercel.app`)를 넣고 **연결**. 주소는 `localStorage`에 남고, `?api=https://…` 로도 지정할 수 있습니다.
+3. 정적 페이지는 AI 백엔드 주소가 `https://xenario-alpha.vercel.app`로 기본 설정되어 있어 자동으로 `/api/health`를 확인합니다. 다른 주소로 바꿀 때만 `🎬 장면 영상 생성` 아래 **AI 백엔드 주소** 칸에 입력하고 **연결**(또는 `?api=https://…`)하면 되고, 주소는 `localStorage`에 남습니다.
 
 비용 참고: 기본 모델(H3 Max Turbo)은 초당 $0.015로 5초 클립 1편 ≈ **$0.075**입니다. 생성은 보통 1~3분 걸리고, 화면은 그동안 `AI 영상 생성 중…`으로 상태를 보여줍니다.

@@ -423,6 +423,7 @@
     if (aiIn) aiIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); aiIn.blur(); connectApi(); } });
     var pin = $('#promptIn');
     if (pin) pin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+    autoApiCheck();
   }
 
   function pick(i) {
@@ -602,15 +603,17 @@
   }
 
   /* ═════════════════ AI 영상 백엔드 (Vercel + fal.ai) ═════════════════
-     VIDEO_API_BASE: 배포한 Vercel 주소. window.XENARIO_API_BASE 또는 ?api=주소 또는 아래 입력칸에서 채웁니다.
-     비어 있거나 /api/health 가 configured:false 이면 기존 사전 제작 MP4(assets/clip-*.mp4)로 폴백합니다. */
+     VIDEO_API_BASE: 공식 Vercel 주소가 기본값. window.XENARIO_API_BASE 또는 ?api=주소 또는 아래 입력칸으로 덮어쓸 수 있습니다.
+     /api/health 가 configured:false 이거나 실패하면 기존 사전 제작 MP4(assets/clip-*.mp4)로 폴백합니다. */
+  var DEFAULT_API_BASE = 'https://xenario-alpha.vercel.app';
   var VIDEO_API_BASE = '';
   var VIDEO_API_TOKEN = '';
   try {
     var qApi = new URLSearchParams(location.search).get('api');
     if (qApi) save('xn.apiBase', qApi);
-    VIDEO_API_BASE = String(qApi || window.XENARIO_API_BASE || load('xn.apiBase', '') || '').trim().replace(/\/+$/, '');
-  } catch (e) { VIDEO_API_BASE = ''; }
+    var savedApi = load('xn.apiBase', null);
+    VIDEO_API_BASE = String(qApi || window.XENARIO_API_BASE || (savedApi != null ? savedApi : DEFAULT_API_BASE) || '').trim().replace(/\/+$/, '');
+  } catch (e) { VIDEO_API_BASE = DEFAULT_API_BASE; }
   try {
     var qTok = new URLSearchParams(location.search).get('token');
     if (qTok) save('xn.apiToken', qTok);
@@ -668,6 +671,14 @@
     if (API.checked && API.reach) return '백엔드는 응답하지만 FAL_KEY가 아직 없어요 · 사전 제작 컷으로 재생';
     if (API.checked) return 'AI 백엔드에 연결하지 못했어요 · 주소를 확인해 주세요';
     return 'AI 백엔드 확인 중…';
+  }
+
+  /* 화면을 열면 기본 백엔드(/api/health)를 자동 확인하고 상태 문구를 갱신합니다. */
+  function autoApiCheck() {
+    if (!VIDEO_API_BASE || API.checked) return;
+    apiHealth().then(function () {
+      var s = $('#apiSt'); if (s) s.textContent = apiStatusText();
+    });
   }
 
   function connectApi() {
@@ -1247,6 +1258,7 @@
       else if (e.key === 'ArrowRight') galStep(1);
     });
     applyRoute();
+    autoApiCheck();
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && UI.tab === 'play' && UI.sid) renderPlay();
     });
