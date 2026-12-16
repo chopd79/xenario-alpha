@@ -1,4 +1,4 @@
-/* XENARIO BETA — app */
+/* XENARIO ALPHA — app */
 (function () {
   'use strict';
 
@@ -128,8 +128,8 @@
             '</span>' +
           '</span></button>';
       }).join('') + '</div>' +
-      '<div class="footnote">XENARIO Beta v' + XN.version + ' · 등장인물·사건은 모두 가상입니다.<br>' +
-      '<a href="prompt:제나리오 베타에 새 캐릭터 IP를 한 명 추가해줘">＋ 새 IP 추가 요청</a></div>';
+      '<div class="footnote">XENARIO Alpha Test v' + XN.version + ' · 등장인물·사건은 모두 가상입니다.<br>' +
+      '<a href="prompt:제나리오 알파 테스트에 새 캐릭터 IP를 한 명 추가해줘">＋ 새 IP 추가 요청</a></div>';
 
     $('#heroPlay').onclick = function () { openPlay(c.id); };
     $('#heroChat').onclick = function () { UI.tab = 'chat'; ssSet('xn.tab', 'chat'); renderAll(); };
@@ -626,8 +626,8 @@
       '<div class="seg">' + [['all', '전체'], ['photo', '📷 사진'], ['video', '🎬 영상']].map(function (s) {
         return '<button class="' + (collFilter === s[0] ? 'on' : '') + '" data-f="' + s[0] + '">' + s[1] + '</button>';
       }).join('') + '</div>' + body +
-      '<div class="footnote">생성된 이미지·영상은 XENARIO Beta의 사전 제작 컷으로 렌더링됩니다.<br>' +
-      '<a href="prompt:제나리오 베타에 새 장면 영상과 사진을 더 만들어서 넣어줘">＋ 새 장면 소재 요청</a></div>';
+      '<div class="footnote">생성된 이미지·영상은 XENARIO Alpha Test의 사전 제작 컷으로 렌더링됩니다.<br>' +
+      '<a href="prompt:제나리오 알파 테스트에 새 장면 영상과 사진을 더 만들어서 넣어줘">＋ 새 장면 소재 요청</a></div>';
 
     $$('#view-coll .seg button').forEach(function (b) {
       b.onclick = function () { collFilter = b.getAttribute('data-f'); renderColl(); };

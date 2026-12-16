@@ -1,4 +1,4 @@
-/* XENARIO BETA — styles */
+/* XENARIO ALPHA — styles */
 :root{
   --ink:#090B12;
   --ink-2:#0C0F18;
@@ -72,8 +72,8 @@ html[data-wide] body{min-height:100dvh}
   -webkit-background-clip:text;background-clip:text;color:transparent;
   padding-left:.42em;
 }
-.beta{
-  font-family:var(--f-num);font-size:10px;letter-spacing:.22em;line-height:1;padding:4px 6px 3px;
+.alpha{
+  font-family:var(--f-num);font-size:9px;letter-spacing:.16em;line-height:1;padding:4px 6px 3px;white-space:nowrap;
   color:#CBBEFF;border:1px solid rgba(124,92,255,.55);border-radius:4px;background:rgba(124,92,255,.10);
   transform:translateY(-1px);
 }
@@ -406,6 +406,12 @@ html[data-wide] body{min-height:100dvh}
 
 .footnote{margin:26px 4px 10px;font-size:11px;line-height:1.7;color:#5E657E;text-align:center}
 .footnote a{color:#9C93D8;text-decoration:none;border-bottom:1px dotted rgba(156,147,216,.5)}
+
+/* ───────────── narrow phone ───────────── */
+@media (max-width:400px){
+  .wordmark{font-size:16px;letter-spacing:.3em;padding-left:.3em}
+  .hdr-right{font-size:10px;gap:6px}
+}
 
 /* ───────────── wide ───────────── */
 @media (min-width:720px){
