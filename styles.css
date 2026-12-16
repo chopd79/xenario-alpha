@@ -537,3 +537,5 @@ html[data-wide] body{min-height:100dvh}
 .gal .gti.on{opacity:1;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .gal .gti img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 .playtop #playGal{font-size:12px}
+.card{cursor:pointer}
+.card .meta .go{pointer-events:none}
