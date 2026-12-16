@@ -1,4 +1,5 @@
-/* XENARIO ALPHA — app */
+/* XENARIO ALPHA — app v0.1.1
+   CAST 5인 · 실사 갤러리 · 1:1 음성 채팅 · 해시 라우팅(뒤로가기 안전) · 시나리오 샘플 3종 */
 (function () {
   'use strict';
 
@@ -6,6 +7,13 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); };
+
+  /* ── 시나리오 레지스트리 (캐스트별 메인 + 샘플) ── */
+  var SC = [];
+  CH.forEach(function (c) { SC.push({ sid: c.id + '-main', castId: c.id, sc: c.scenario, main: true }); });
+  (XN.samples || []).forEach(function (s) { SC.push({ sid: s.id, castId: s.castId, sc: s, main: false }); });
+  function scBySid(sid) { for (var i = 0; i < SC.length; i++) if (SC[i].sid === sid) return SC[i]; return SC[0]; }
+  var SAMPLES = ['seoyeon-main', 'sample-harin-radio', 'sample-jiwoo-blackout'];
 
   /* ── storage ── */
   function load(k, d) {
@@ -15,11 +23,8 @@
   function ss(k, d) { try { var v = sessionStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { } }
 
-  var UI = {
-    tab: ss('xn.tab', 'play'),
-    char: ss('xn.char', CH[0].id),
-    playOpen: ss('xn.playOpen', '0') === '1'
-  };
+  var UI = { tab: 'play', char: ss('xn.char', CH[0].id), sid: null, gal: null };
+  var VOICE_ON = load('xn.voice', true);
   var genTimer = null, genTick = null, chatTimer = null;
   var collFilter = 'all';
 
@@ -29,6 +34,8 @@
 
   function byId(id) { for (var i = 0; i < CH.length; i++) if (CH[i].id === id) return CH[i]; return CH[0]; }
   function cur() { return byId(UI.char); }
+  function photosOf(c) { return (c.photos && c.photos.length) ? c.photos : [{ src: c.portrait, k: 'PORTRAIT', cap: c.name, tags: [] }]; }
+  function mainSid(c) { return c.id + '-main'; }
   function nowHM() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function todayLabel() { var d = new Date(); return d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2); }
 
@@ -42,14 +49,75 @@
     document.documentElement.style.setProperty('--acc2', c.accent2);
   }
 
+  /* ═════════════════ 라우팅 (pushState / popstate) ═════════════════ */
+  function pathNow() {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (!h) return '/play';
+    if (h.charAt(0) !== '/') h = '/' + h;
+    return h.split('?')[0];
+  }
+  function go(p, replace) {
+    var url = location.pathname + location.search + '#' + p;
+    try {
+      if (replace) history.replaceState({ p: p }, '', url);
+      else history.pushState({ p: p }, '', url);
+    } catch (e) { location.hash = p; return; }
+    applyRoute();
+  }
+  function applyRoute() {
+    var seg = pathNow().split('/').filter(Boolean);
+    var keepScroll = false;
+    if (seg[0] === 's' && seg[1]) {
+      var st = scBySid(seg[1]);
+      UI.tab = 'play'; UI.sid = st.sid; UI.char = st.castId; UI.gal = null;
+      ssSet('xn.char', UI.char);
+    } else if (seg[0] === 'g' && seg[1]) {
+      var idx = parseInt(seg[2] || '0', 10); if (isNaN(idx)) idx = 0;
+      UI.gal = { id: byId(seg[1]).id, i: idx };
+      UI.char = UI.gal.id; ssSet('xn.char', UI.char);
+      keepScroll = true;
+    } else if (seg[0] === 'chat' || seg[0] === 'coll' || seg[0] === 'play') {
+      UI.tab = seg[0]; UI.sid = null; UI.gal = null;
+    } else {
+      UI.tab = 'play'; UI.sid = null; UI.gal = null;
+    }
+    renderAll();
+    if (!keepScroll) { try { window.scrollTo({ top: 0 }); } catch (e) { window.scrollTo(0, 0); } }
+  }
+  function openPlay(sid) { go('/s/' + sid); }
+  function closePlay() { go('/play'); }
+  function setTab(t) { go('/' + t); }
+  function openGal(castId, i) { go('/g/' + castId + '/' + (i || 0)); }
+  function closeGal() {
+    var st = history.state;
+    if (st && st.p && st.p.indexOf('/g/') === 0) history.back();
+    else go('/' + (UI.tab || 'play'), true);
+  }
+  function galStep(d) {
+    if (!UI.gal) return;
+    var c = byId(UI.gal.id), n = photosOf(c).length;
+    var i = (UI.gal.i + d + n) % n;
+    UI.gal.i = i;
+    var p = '/g/' + c.id + '/' + i;
+    try { history.replaceState({ p: p }, '', '#' + p); } catch (e) { }
+    renderGal();
+  }
+  function galAt(i) {
+    if (!UI.gal) return;
+    UI.gal.i = i;
+    var p = '/g/' + UI.gal.id + '/' + i;
+    try { history.replaceState({ p: p }, '', '#' + p); } catch (e) { }
+    renderGal();
+  }
+
   /* ── play state ── */
-  function playOf(c) {
-    var p = load('xn.play.' + c.id, null);
+  function playOfSid(sid) {
+    var p = load('xn.play.' + sid, null);
     if (!p) p = newPlay();
     return p;
   }
   function newPlay() { return { s: 0, aff: 20, ten: 12, done: false, react: null, end: null, picks: 0 }; }
-  function savePlay(c, p) { save('xn.play.' + c.id, p); }
+  function savePlay(sid, p) { save('xn.play.' + sid, p); }
 
   /* ── collection ── */
   function collAll() {
@@ -86,18 +154,49 @@
     }).join('');
     $$('#strip .av').forEach(function (b) {
       b.onclick = function () {
-        UI.char = b.getAttribute('data-av'); ssSet('xn.char', UI.char);
-        if (UI.tab === 'play') { UI.playOpen = false; ssSet('xn.playOpen', '0'); }
+        var id = b.getAttribute('data-av');
+        if (UI.sid) { openPlay(mainSid(byId(id))); return; }
+        if (UI.gal) { openGal(id, 0); return; }
+        UI.char = id; ssSet('xn.char', id);
         renderAll();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { }
       };
     });
   }
 
   /* ═════════════════ home ═════════════════ */
   function renderHome() {
-    var c = cur(), p = playOf(c);
-    var sc = c.scenario.scenes[0];
+    var c = cur(), p = playOfSid(mainSid(c));
+
+    var cardsHTML = CH.map(function (x) {
+      var xp = playOfSid(mainSid(x)), pn = photosOf(x).length;
+      return '<div class="card" data-cast="' + x.id + '" role="button" tabindex="0">' +
+        '<button class="thumb" data-gal="' + x.id + '" aria-label="' + esc(x.name) + ' 사진 ' + pn + '장 보기">' +
+          '<img src="' + x.portrait + '" alt="">' +
+          '<span class="pc">📷 ' + pn + '</span></button>' +
+        '<div class="body">' +
+          '<div class="top"><span class="cn">' + esc(x.name) + '<small>' + x.age + '</small></span>' +
+            '<span class="chip acc">' + esc(x.tag) + '</span></div>' +
+          '<div class="tagline">' + esc(x.genre) + ' · ' + esc(x.tagline) + '</div>' +
+          '<div class="meta">' +
+            '<span class="dots">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<i class="' + (n <= (xp.done ? 6 : xp.s + 1) ? 'f' : '') + '"></i>'; }).join('') + '</span>' +
+            (xp.done ? 'END' : (xp.s + 1) + '/' + x.scenario.scenes.length + '화') +
+            '<span class="go">' + (xp.done ? '다시' : (xp.s > 0 || xp.react ? '이어서' : '시작')) + ' ▸</span>' +
+          '</div>' +
+        '</div></div>';
+    }).join('');
+
+    var samplesHTML = SAMPLES.map(function (sid, k) {
+      var st = scBySid(sid), cc = byId(st.castId), sp = playOfSid(sid);
+      return '<button class="sample" data-sid="' + sid + '">' +
+        '<span class="sno">SAMPLE ' + ('0' + (k + 1)).slice(-2) + '</span>' +
+        '<span class="sth"><img src="' + cc.portrait + '" alt=""></span>' +
+        '<span class="sbody"><b>' + esc(st.sc.title) + '</b>' +
+          '<span class="sl">' + esc(cc.name) + ' · ' + esc(st.sc.tag) + ' · ' + st.sc.scenes.length + '화</span>' +
+          '<span class="sg">' + esc(st.sc.logline) + '</span></span>' +
+        '<span class="sgo">' + (sp.done ? '↺' : '▶') + '</span></button>';
+    }).join('');
+
     $('#view-home').innerHTML =
       '<div class="hero">' +
         '<div class="bg"><img src="' + c.portrait + '" alt=""></div>' +
@@ -109,45 +208,32 @@
           '<div class="hero-cta">' +
             '<button class="btn" id="heroPlay">' + (p.done ? '다시 플레이' : (p.s > 0 ? '이어서 하기 · ' + (p.s + 1) + '화' : '시나리오 시작')) + '</button>' +
             '<button class="btn ghost" id="heroChat">1:1 채팅</button>' +
+            '<button class="btn ghost" id="heroGal">📷 사진 ' + photosOf(c).length + '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="sec-h"><h2>가상 IP · 5인</h2><em>CAST</em><span class="more">' + esc(c.scenario.title) + '</span></div>' +
-      '<div class="cards">' + CH.map(function (x) {
-        var xp = playOf(x), prog = xp.done ? 6 : xp.s + (xp.react ? 0 : 0);
-        return '<button class="card" data-open="' + x.id + '">' +
-          '<span class="thumb"><img src="' + x.portrait + '" alt=""></span>' +
-          '<span class="body">' +
-            '<span class="top"><span class="cn">' + esc(x.name) + '<small>' + x.age + '</small></span>' +
-              '<span class="chip acc">' + esc(x.tag) + '</span></span>' +
-            '<span class="tagline">' + esc(x.genre) + ' · ' + esc(x.tagline) + '</span>' +
-            '<span class="meta">' +
-              '<span class="dots">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<i class="' + (n <= (xp.done ? 6 : xp.s + 1) ? 'f' : '') + '"></i>'; }).join('') + '</span>' +
-              (xp.done ? 'END' : (xp.s + 1) + '/6화') +
-              '<span class="go">' + (xp.done ? '다시' : (xp.s > 0 || xp.react ? '이어서' : '시작')) + ' ▸</span>' +
-            '</span>' +
-          '</span></button>';
-      }).join('') + '</div>' +
+      '<div class="sec-h"><h2>CAST</h2><em>5인의 캐스트</em><span class="more">사진 25장</span></div>' +
+      '<div class="cards">' + cardsHTML + '</div>' +
+      '<div class="sec-h"><h2>시나리오 샘플</h2><em>PLAYABLE</em><span class="more">3개 · 바로 플레이</span></div>' +
+      '<div class="samples">' + samplesHTML + '</div>' +
       '<div class="footnote">XENARIO Alpha Test v' + XN.version + ' · 등장인물·사건은 모두 가상입니다.<br>' +
-      '<a href="prompt:제나리오 알파 테스트에 새 캐릭터 IP를 한 명 추가해줘">＋ 새 IP 추가 요청</a></div>';
+      '<a href="prompt:제나리오 알파 테스트에 새 캐스트를 한 명 추가해줘">＋ 새 캐스트 추가 요청</a></div>';
 
-    $('#heroPlay').onclick = function () { openPlay(c.id); };
-    $('#heroChat').onclick = function () { UI.tab = 'chat'; ssSet('xn.tab', 'chat'); renderAll(); };
-    $$('#view-home .card').forEach(function (b) { b.onclick = function () { openPlay(b.getAttribute('data-open')); }; });
+    $('#heroPlay').onclick = function () { openPlay(mainSid(c)); };
+    $('#heroChat').onclick = function () { setTab('chat'); };
+    $('#heroGal').onclick = function () { openGal(c.id, 0); };
+    $$('#view-home [data-gal]').forEach(function (b) {
+      b.onclick = function (e) { e.stopPropagation(); openGal(b.getAttribute('data-gal'), 0); };
+    });
+    $$('#view-home .card').forEach(function (b) {
+      b.onclick = function () { openPlay(mainSid(byId(b.getAttribute('data-cast')))); };
+    });
+    $$('#view-home .sample').forEach(function (b) {
+      b.onclick = function () { openPlay(b.getAttribute('data-sid')); };
+    });
   }
 
   /* ═════════════════ play ═════════════════ */
-  function openPlay(id) {
-    UI.char = id; ssSet('xn.char', id);
-    UI.playOpen = true; ssSet('xn.playOpen', '1');
-    UI.tab = 'play'; ssSet('xn.tab', 'play');
-    var c = byId(id), p = playOf(c);
-    if (p.done) { savePlay(c, newPlay()); }
-    renderAll();
-    window.scrollTo({ top: 0 });
-  }
-  function closePlay() { UI.playOpen = false; ssSet('xn.playOpen', '0'); renderAll(); window.scrollTo({ top: 0 }); }
-
   function meters(p) {
     var a = Math.max(0, Math.min(100, p.aff)), t = Math.max(0, Math.min(100, p.ten));
     return '<div class="meters">' +
@@ -157,10 +243,11 @@
   }
 
   function renderPlay() {
-    var c = cur(), p = playOf(c), sc = c.scenario.scenes[p.s];
+    var st = scBySid(UI.sid), c = byId(st.castId), sc0 = st.sc;
+    var p = playOfSid(st.sid), sc = sc0.scenes[p.s];
     var host = $('#view-play');
 
-    if (p.done) { host.innerHTML = endingHTML(c, p); bindEnding(c, p); return; }
+    if (p.done) { host.innerHTML = endingHTML(c, sc0, p); bindEnding(c, sc0, p); return; }
 
     var reactHTML = '';
     if (p.react) {
@@ -187,15 +274,16 @@
         '<div class="freerow"><input id="freeIn" type="text" maxlength="120" placeholder="직접 대사 입력 — 하고 싶은 말을 적어보세요"><button class="send" id="freeSend">↑</button></div>';
     } else {
       choicesHTML = '<div class="nextrow"><button class="nextbtn" id="nextBtn">' +
-        (p.s >= c.scenario.scenes.length - 1 ? '엔딩 보기 ▸' : '다음 장면 ▸ (' + (sc.n + 1) + '화 ' + esc(c.scenario.scenes[p.s + 1].title) + ')') +
+        (p.s >= sc0.scenes.length - 1 ? '엔딩 보기 ▸' : '다음 장면 ▸ (' + (sc.n + 1) + '화 ' + esc(sc0.scenes[p.s + 1].title) + ')') +
         '</button></div>';
     }
 
     var media = mediaFor(c, sc);
 
     host.innerHTML =
-      '<div class="playtop"><button class="ibtn" id="backBtn">←</button>' +
-        '<div class="ttl"><b>' + esc(c.scenario.title) + '</b><span>' + esc(c.name) + ' · ' + esc(c.genre) + '</span></div>' +
+      '<div class="playtop"><button class="ibtn" id="backBtn" aria-label="뒤로">←</button>' +
+        '<div class="ttl"><b>' + esc(sc0.title) + '</b><span>' + esc(c.name) + ' · ' + esc(st.main ? c.genre : sc0.tag) + '</span></div>' +
+        '<button class="ibtn" id="playGal" aria-label="사진">📷</button>' +
         '<span class="chip acc">' + esc(sc.ch) + '</span></div>' +
       '<div class="play-wrap">' +
         '<div class="stage">' +
@@ -204,7 +292,7 @@
             '<div class="stage-top"><span class="loc">' + esc(sc.place) + '</span>' +
               '<span class="tc"><b>' + esc(sc.time) + '</b>SCENE ' + ('  0' + sc.n).slice(-2) + '</span></div>' +
             '<div class="stage-spacer"></div>' +
-            '<div class="sceneid">' + esc(c.scenario.tag) + ' · ' + ('0' + sc.n) + ' / ' + ('0' + c.scenario.scenes.length).slice(-2) + '</div>' +
+            '<div class="scenoid">' + esc(sc0.tag) + ' · ' + ('0' + sc.n) + ' / ' + ('0' + sc0.scenes.length).slice(-2) + '</div>' +
             '<h2>' + esc(sc.title) + '</h2>' +
             meters(p) +
           '</div>' +
@@ -230,7 +318,8 @@
     mediaHostRender(media);
 
     $('#backBtn').onclick = closePlay;
-    $$('[data-ch]').forEach(function (b) {
+    $('#playGal').onclick = function () { openGal(c.id, 0); };
+    $$('#view-play [data-ch]').forEach(function (b) {
       b.onclick = function () { pick(parseInt(b.getAttribute('data-ch'), 10)); };
     });
     var fs = $('#freeSend');
@@ -247,12 +336,13 @@
   }
 
   function pick(i) {
-    var c = cur(), p = playOf(c), sc = c.scenario.scenes[p.s], ch = sc.choices[i];
+    var st = scBySid(UI.sid), sc = st.sc.scenes[playOfSid(st.sid).s];
+    var p = playOfSid(st.sid), ch = sc.choices[i];
     p.aff = Math.max(0, Math.min(100, p.aff + (ch.aff || 0)));
     p.ten = Math.max(0, Math.min(100, p.ten + (ch.ten || 0)));
     p.react = { t: 'choice', i: i };
     p.picks = (p.picks || 0) + 1;
-    savePlay(c, p);
+    savePlay(st.sid, p);
     renderPlay();
     var r = $('#view-play .react');
     if (r) r.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -261,41 +351,41 @@
   function freeSay() {
     var inp = $('#freeIn'); if (!inp) return;
     var txt = inp.value.trim(); if (!txt) return;
-    var c = cur(), p = playOf(c), sc = c.scenario.scenes[p.s];
+    var st = scBySid(UI.sid), p = playOfSid(st.sid), sc = st.sc.scenes[p.s];
     p.aff = Math.max(0, Math.min(100, p.aff + 3));
     p.ten = Math.max(0, Math.min(100, p.ten + 2));
     p.react = { t: 'free', text: txt, i: Math.floor(Math.random() * (sc.free || [1]).length) };
     p.picks = (p.picks || 0) + 1;
-    savePlay(c, p);
+    savePlay(st.sid, p);
     renderPlay();
     var me = $('#view-play .react');
     if (me) me.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   function nextScene() {
-    var c = cur(), p = playOf(c);
-    var max = c.scenario.scenes.length - 1;
+    var st = scBySid(UI.sid), p = playOfSid(st.sid);
+    var max = st.sc.scenes.length - 1;
     if (p.s >= max) {
       p.done = true;
-      var end = c.scenario.endings[0];
-      for (var i = 0; i < c.scenario.endings.length; i++) if (p.aff >= c.scenario.endings[i].min) { end = c.scenario.endings[i]; break; }
+      var end = st.sc.endings[0];
+      for (var i = 0; i < st.sc.endings.length; i++) if (p.aff >= st.sc.endings[i].min) { end = st.sc.endings[i]; break; }
       p.end = end.id;
-      savePlay(c, p); renderPlay(); window.scrollTo({ top: 0 });
+      savePlay(st.sid, p); renderPlay(); window.scrollTo({ top: 0 });
       return;
     }
-    p.s += 1; p.react = null; savePlay(c, p);
+    p.s += 1; p.react = null; savePlay(st.sid, p);
     renderPlay(); window.scrollTo({ top: 0 });
   }
 
-  function endingHTML(c, p) {
+  function endingHTML(c, sc0, p) {
     var e = null;
-    for (var i = 0; i < c.scenario.endings.length; i++) if (c.scenario.endings[i].id === p.end) e = c.scenario.endings[i];
-    if (!e) e = c.scenario.endings[c.scenario.endings.length - 1];
+    for (var i = 0; i < sc0.endings.length; i++) if (sc0.endings[i].id === p.end) e = sc0.endings[i];
+    if (!e) e = sc0.endings[sc0.endings.length - 1];
     return '<div class="playtop"><button class="ibtn" id="backBtn">←</button>' +
-        '<div class="ttl"><b>' + esc(c.scenario.title) + '</b><span>ENDING · ' + esc(c.name) + '</span></div>' +
+        '<div class="ttl"><b>' + esc(sc0.title) + '</b><span>ENDING · ' + esc(c.name) + '</span></div>' +
         '<span class="chip acc">' + esc(e.id) + ' END</span></div>' +
       '<div class="ending">' +
-        '<div class="end-top"><span class="eb">XENARIO · ' + esc(c.scenario.tag) + '</span>' +
+        '<div class="end-top"><span class="eb">XENARIO · ' + esc(sc0.tag) + '</span>' +
           '<h2>' + esc(e.title) + '</h2><span class="tag">' + esc(e.tag) + '</span></div>' +
         '<div class="etext">' + e.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
         '<div class="estats">' +
@@ -311,18 +401,15 @@
       '</div>';
   }
 
-  function bindEnding(c, p) {
+  function bindEnding(c, sc0, p) {
     $('#backBtn').onclick = closePlay;
-    $('#chatGo').onclick = function () { UI.tab = 'chat'; ssSet('xn.tab', 'chat'); UI.playOpen = false; renderAll(); window.scrollTo({ top: 0 }); };
-    $('#replay').onclick = function () { savePlay(c, newPlay()); renderPlay(); window.scrollTo({ top: 0 }); };
-    $('#collGo').onclick = function () { UI.tab = 'coll'; ssSet('xn.tab', 'coll'); UI.playOpen = false; renderAll(); window.scrollTo({ top: 0 }); };
+    $('#chatGo').onclick = function () { setTab('chat'); };
+    $('#replay').onclick = function () { savePlay(UI.sid, newPlay()); renderPlay(); window.scrollTo({ top: 0 }); };
+    $('#collGo').onclick = function () { setTab('coll'); };
   }
 
   /* ═════════════════ media generation ═════════════════ */
-  function mediaFor(c, sc) {
-    var key = 'xn.gen.' + c.id + '.' + sc.n;
-    return load(key, { photo: null, video: null });
-  }
+  function mediaFor(c, sc) { return load('xn.gen.' + c.id + '.' + sc.n, { photo: null, video: null }); }
   function mediaHostRender(m) {
     var host = $('#mediaHost'); if (!host) return;
     var h = '';
@@ -351,7 +438,6 @@
       '<div class="save">🎞️ 컬렉션에 저장됨 · ' + esc(it.at) + '</div></div></div>';
   }
 
-  /* 영상 프레임: 웹이면 MP4 우선, 실패/미지원 시 WebP 스틸로 폴백 */
   function clipMediaHTML(sfx, c, poster) {
     if (!WEB || !c) return '<img src="' + poster + '" alt="">';
     var vid = 'vid-' + sfx;
@@ -371,13 +457,14 @@
       if (src) src.addEventListener('error', fail);
       v.addEventListener('playing', function () { if (img) img.hidden = true; });
       v.addEventListener('loadeddata', function () { if (img) img.hidden = true; });
-      /* 자동재생: 스크립트 재생 시도 + 화면에 들어올 때 다시 재생 (모바일/백그라운드 지연 대응) */
       var tryPlay = function () { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); };
       tryPlay();
       if (window.IntersectionObserver) {
-        try { var io = new IntersectionObserver(function (es) {
-          es.forEach(function (e) { if (e.isIntersecting) tryPlay(); });
-        }, { threshold: 0.2 }); io.observe(v); } catch (e) { }
+        try {
+          var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) { if (e.isIntersecting) tryPlay(); });
+          }, { threshold: 0.2 }); io.observe(v);
+        } catch (e) { }
       }
     });
   }
@@ -417,7 +504,7 @@
 
   function startGen(kind) {
     if (genTimer) return;
-    var c = cur(), p = playOf(c), sc = c.scenario.scenes[p.s];
+    var st = scBySid(UI.sid), c = byId(st.castId), p = playOfSid(st.sid), sc = st.sc.scenes[p.s];
     var pin = $('#promptIn');
     var prompt = pin ? pin.value.trim() : '';
     var host = $('#mediaHost');
@@ -432,7 +519,8 @@
       ? ['장면의 빛과 그림자를 읽는 중…', '카메라 앵글을 잡는 중…', '프레임을 렌더링하는 중…', '색 보정 중…']
       : ['장면의 움직임을 설계하는 중…', '시네마틱 컷을 만드는 중…', '프레임을 이어 붙이는 중…', '영상 인코딩 중…'];
     var pct = 0, mi = 0;
-    $('#genMsg').textContent = msgs[0];    genTick = setInterval(function () {
+    $('#genMsg').textContent = msgs[0];
+    genTick = setInterval(function () {
       pct = Math.min(96, pct + 7 + Math.random() * 9);
       var bar = $('#genBar'); if (bar) bar.style.width = pct + '%';
       var m = Math.floor(pct / 25); if (m !== mi && msgs[m]) { mi = m; var el = $('#genMsg'); if (el) el.textContent = msgs[m]; }
@@ -444,7 +532,7 @@
       var asset = kind === 'photo' ? c.still : c.clip;
       var base = kind === 'photo' ? sc.photo : sc.video;
       var key = 'xn.gen.' + c.id + '.' + sc.n;
-      var st = load(key, { photo: null, video: null });
+      var stt = load(key, { photo: null, video: null });
       var item = {
         id: kind + '-' + c.id + '-' + sc.n,
         c: c.id, kind: kind, asset: asset, scene: sc.n,
@@ -454,57 +542,147 @@
         prompt: prompt || '', at: todayLabel() + ' ' + nowHM(), src: 'scene',
         place: sc.place
       };
-      st[kind] = item; save(key, st);
+      stt[kind] = item; save(key, stt);
       var added = collAdd(item);
       if (box.parentNode) box.parentNode.removeChild(box);
-      mediaHostRender(st);
+      mediaHostRender(stt);
       toast(added ? '생성 완료 · 컬렉션에 저장했어요' : '컬렉션에 이미 저장된 장면이에요');
     }, kind === 'photo' ? 2300 : 3200);
   }
 
+  /* ═════════════════ 음성 (TTS mp3 + Web Speech 폴백) ═════════════════ */
+  var VOICE_TUNE = {
+    seoyeon: { rate: 0.92, pitch: 0.86 },
+    harin: { rate: 1.06, pitch: 1.18 },
+    jiwoo: { rate: 1.0, pitch: 1.0 },
+    luna: { rate: 0.97, pitch: 1.06 },
+    chaea: { rate: 0.9, pitch: 1.12 }
+  };
+  var voiceList = [];
+  function refreshVoices() {
+    try { voiceList = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; } catch (e) { voiceList = []; }
+  }
+  function koFemale() {
+    if (!voiceList.length) refreshVoices();
+    var ko = voiceList.filter(function (v) { return /^ko/i.test(v.lang); });
+    if (!ko.length) return null;
+    var pref = ko.filter(function (v) { return /female|여성|Heami|Yuna|Sora|Google|SunHi/i.test(v.name); });
+    return pref[0] || ko[0];
+  }
+  function audioSrcOf(c, text) { return (c.voices && c.voices[text]) || null; }
+  function stopVoice() {
+    try { var a = $('#vaudio'); a.pause(); a.currentTime = 0; } catch (e) { }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
+    markVoice(null);
+  }
+  function markVoice(i) {
+    $$('#thread .vb').forEach(function (b) {
+      var on = i != null && b.getAttribute('data-v') === String(i);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function webSay(c, text, i) {
+    if (!window.speechSynthesis) { toast('이 브라우저에서는 음성 합성을 쓸 수 없어요'); return; }
+    var clean = String(text).replace(/[“”"]/g, '').replace(/…/g, ' ').trim();
+    var u = new SpeechSynthesisUtterance(clean);
+    var v = koFemale(); if (v) u.voice = v;
+    u.lang = 'ko-KR';
+    var tune = VOICE_TUNE[c.id] || { rate: 1, pitch: 1 };
+    u.rate = tune.rate; u.pitch = tune.pitch;
+    u.onstart = function () { markVoice(i); };
+    u.onend = function () { markVoice(null); };
+    u.onerror = function () { markVoice(null); };
+    window.speechSynthesis.speak(u);
+  }
+  function speakLine(c, text, i) {
+    stopVoice();
+    var src = audioSrcOf(c, text);
+    if (src) {
+      var a = $('#vaudio');
+      a.src = src; a.volume = 0.95; a.currentTime = 0;
+      a.onended = function () { markVoice(null); };
+      a.onerror = function () { webSay(c, text, i); };
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () { webSay(c, text, i); });
+      markVoice(i);
+      return;
+    }
+    webSay(c, text, i);
+  }
+
   /* ═════════════════ chat ═════════════════ */
-  function hey(c) { return { seoyeon: '형사님', harin: '선배', jiwoo: '선생님', luna: '손님', chaea: '공자님' }[c.id] || '당신'; }
+  function heyOf(c) { return { seoyeon: '형사님', harin: '선배', jiwoo: '선생님', luna: '손님', chaea: '공자님' }[c.id] || '당신'; }
 
   function renderChat() {
     var c = cur(), st = chatOf(c);
     if (!st.m.length) {
-      c.chat.greeting.forEach(function (t, i) {
+      c.chat.greeting.forEach(function (t) {
         st.m.push({ r: 'her', t: t, ts: nowHM() });
       });
       save('xn.chat.' + c.id, st);
     }
-    var bubbles = st.m.map(function (m) {
+    var pn = photosOf(c).length;
+    var bubbles = st.m.map(function (m, i) {
       if (m.img) {
         return '<div class="msg pic"><div class="av2"><img src="' + c.portrait + '" alt=""></div>' +
           '<div class="bub"><img src="' + m.img + '" alt=""><div class="cap">' + esc(m.cap || '') + '</div></div></div>';
       }
       if (m.r === 'me') return '<div class="msg me"><div class="bub">' + esc(m.t) + '<span class="t">' + esc(m.ts || '') + '</span></div></div>';
       return '<div class="msg"><div class="av2"><img src="' + c.portrait + '" alt=""></div>' +
-        '<div class="bub">' + esc(m.t) + '<span class="t">' + esc(m.ts || '') + '</span></div></div>';
+        '<div class="bub">' + esc(m.t) + '<span class="t">' + esc(m.ts || '') + '</span>' +
+        '<button class="vb" data-v="' + i + '" aria-pressed="false" title="음성 듣기">🔊 음성</button></div></div>';
     }).join('');
 
     $('#view-chat').innerHTML =
-      '<div class="chattop"><img class="mini" src="' + c.portrait + '" alt="">' +
-        '<div class="who"><b>' + esc(c.name) + ', ' + c.age + '</b><span>' + esc(c.genre) + '</span></div>' +
-        '<div class="acts"><button class="iconbtn" id="chatPlay" title="시나리오">🎭</button>' +
-        '<button class="iconbtn" id="chatCam" title="사진">📸</button></div></div>' +
+      '<div class="chattop">' +
+        '<button class="mini-b" id="chatGalA" aria-label="' + esc(c.name) + ' 사진 보기"><img class="mini" src="' + c.portrait + '" alt=""></button>' +
+        '<div class="who"><b>' + esc(c.name) + ', ' + c.age + '</b><span>' + esc(c.genre) + ' · 사진 ' + pn + '장</span></div>' +
+        '<div class="acts">' +
+          '<button class="iconbtn vtg' + (VOICE_ON ? ' on' : '') + '" id="voiceTg" aria-pressed="' + (VOICE_ON ? 'true' : 'false') + '" title="음성 자동재생">' + (VOICE_ON ? '🔊' : '🔇') + '</button>' +
+          '<button class="iconbtn" id="chatGal" title="사진 ' + pn + '장">🖼</button>' +
+          '<button class="iconbtn" id="chatPlay" title="시나리오">🎭</button>' +
+          '<button class="iconbtn" id="chatCam" title="사진">📸</button>' +
+        '</div></div>' +
+      (VOICE_ON
+        ? '<div class="vbar"><span>🔊 음성 자동재생 켜짐</span><span>말풍선의 <b>🔊 음성</b>을 누르면 다시 들을 수 있어요</span></div>'
+        : '<div class="vbar off"><span>🔇 음성 자동재생 꺼짐</span><span><b>🔊 음성</b> 버튼으로 한 줄씩 들을 수 있어요</span></div>') +
       '<div class="thread" id="thread"><div class="daymark">' + todayLabel() + ' · 1:1</div>' + bubbles + '</div>' +
       '<div class="sugs" id="sugs">' + c.chat.sug.map(function (s) { return '<button class="sug">' + esc(s) + '</button>'; }).join('') + '</div>' +
       '<div class="composer"><input id="chatIn" type="text" maxlength="200" placeholder="' + esc(c.name) + '에게 말 걸기"><button class="shot" id="chatShot">📸</button><button class="send" id="chatSend">↑</button></div>';
 
-    $('#chatPlay').onclick = function () { openPlay(c.id); };
+    $('#chatPlay').onclick = function () { openPlay(mainSid(c)); };
     $('#chatCam').onclick = function () { requestPhoto(); };
     $('#chatShot').onclick = function () { requestPhoto(); };
+    $('#chatGal').onclick = function () { openGal(c.id, 0); };
+    $('#chatGalA').onclick = function () { openGal(c.id, 0); };
+    $('#voiceTg').onclick = function () {
+      VOICE_ON = !VOICE_ON; save('xn.voice', VOICE_ON);
+      if (!VOICE_ON) stopVoice();
+      renderChat();
+      toast(VOICE_ON ? '음성 자동재생 켜짐' : '음성 자동재생 꺼짐');
+    };
     $('#chatSend').onclick = sendChat;
     $('#chatIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendChat(); } });
     $$('#sugs .sug').forEach(function (b) {
       b.onclick = function () { $('#chatIn').value = b.textContent; sendChat(); };
     });
+    $$('#thread .vb').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var i = parseInt(b.getAttribute('data-v'), 10);
+        var m = st.m[i]; if (!m) return;
+        if (b.classList.contains('on')) { stopVoice(); return; }
+        speakLine(c, m.t, i);
+      };
+    });
+    var last = st.m[st.m.length - 1];
     scrollThread();
+    return { st: st, last: last };
   }
 
   function scrollThread() {
-    setTimeout(function () { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }, 60);
+    setTimeout(function () { try { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); } catch (e) { } }, 60);
   }
 
   function pushMsg(c, m) {
@@ -513,6 +691,7 @@
     st.m.push(m);
     if (st.m.length > 200) st.m = st.m.slice(-200);
     save('xn.chat.' + c.id, st);
+    return st.m.length - 1;
   }
 
   function typing(on) {
@@ -540,10 +719,18 @@
     return g[Math.floor(Math.random() * g.length)];
   }
 
+  function herSay(c, line, autoplay) {
+    var i = pushMsg(c, { r: 'her', t: line });
+    renderChat();
+    if (autoplay && VOICE_ON) speakLine(c, line, i);
+    var i3 = $('#chatIn'); if (i3) i3.focus();
+  }
+
   function sendChat() {
     var inp = $('#chatIn'); if (!inp) return;
     var txt = inp.value.trim(); if (!txt) return;
     var c = cur();
+    stopVoice();
     if (/사진|모습|보여|얼굴|셀카/.test(txt)) { inp.value = ''; pushMsg(c, { r: 'me', t: txt }); renderChat(); requestPhoto(true); return; }
     inp.value = '';
     pushMsg(c, { r: 'me', t: txt });
@@ -553,26 +740,23 @@
     clearTimeout(chatTimer);
     chatTimer = setTimeout(function () {
       typing(false);
-      var p = playOf(c);
+      var mp = playOfSid(mainSid(c));
       var line = replyOf(c, txt);
-      if (p.s > 0 && !p.done && Math.random() < 0.28) {
-        var sc = c.scenario.scenes[p.s];
+      if (mp.s > 0 && !mp.done && Math.random() < 0.28) {
+        var sc = c.scenario.scenes[mp.s];
         line = line + ' ' + (c.id === 'seoyeon' ? '아까 ' + sc.place + '에서 한 얘기, 아직 마음에 걸려요.' :
           c.id === 'harin' ? '아까 ' + sc.place + '에서 들려준 이야기, 계속 생각나요.' :
             c.id === 'jiwoo' ? '아까 ' + sc.place + '에서 한 말, 아직 생각 중이에요.' :
               c.id === 'luna' ? '아까 ' + sc.place + '에서 본 거, 자꾸 떠올라요.' :
                 '아까 ' + sc.place + '에서의 일, 잊히지 않습니다.');
       }
-      pushMsg(c, { r: 'her', t: line });
-      renderChat();
-      var i3 = $('#chatIn'); if (i3) i3.focus();
+      herSay(c, line, true);
       if (Math.random() < 0.22 && c.chat.generic.length) {
         clearTimeout(chatTimer);
         chatTimer = setTimeout(function () {
           typing(false);
-          pushMsg(c, { r: 'her', t: replyOf(c, txt + ' ' + line) });
-          renderChat();
-        }, 900 + Math.random() * 700);
+          herSay(c, replyOf(c, txt + ' ' + line), true);
+        }, 1200 + Math.random() * 800);
       }
     }, 900 + Math.min(1600, txt.length * 55));
   }
@@ -586,19 +770,53 @@
     chatTimer = setTimeout(function () {
       typing(false);
       var ph = c.chat.photo[Math.floor(Math.random() * c.chat.photo.length)];
+      var phs = photosOf(c);
+      var shot = phs[Math.floor(Math.random() * Math.min(phs.length, 2))] || phs[0];
       pushMsg(c, { r: 'her', t: ph.line });
-      pushMsg(c, { r: 'her', img: c.portrait, cap: ph.cap });
+      pushMsg(c, { r: 'her', img: shot.src, cap: ph.cap });
       renderChat();
+      if (VOICE_ON) speakLine(c, ph.line, load('xn.chat.' + c.id, { m: [] }).m.length - 2);
       var n = load('xn.chatpic.' + c.id, 0) + 1;
       save('xn.chatpic.' + c.id, n);
       var item = {
-        id: 'chat-' + c.id + '-' + n, c: c.id, kind: 'photo', asset: c.portrait, scene: 0,
+        id: 'chat-' + c.id + '-' + n, c: c.id, kind: 'photo', asset: shot.src, scene: 0,
         cap: ph.cap, tags: ['#1:1채팅', '#' + c.tag.toLowerCase(), '#스틸컷'],
         crop: { x: '50%', y: '26%', z: 1 }, prompt: '', at: todayLabel() + ' ' + nowHM(), src: 'chat', place: 'CHAT'
       };
       var added = collAdd(item);
       if (added) toast('사진을 받았어요 · 컬렉션에 저장');
     }, 1300 + Math.random() * 900);
+  }
+
+  /* ═════════════════ 갤러리 (캐스트 사진 5장) ═════════════════ */
+  function renderGal() {
+    var host = $('#gal');
+    if (!UI.gal) { host.classList.remove('on'); host.innerHTML = ''; return; }
+    var c = byId(UI.gal.id), ps = photosOf(c);
+    var i = Math.max(0, Math.min(ps.length - 1, UI.gal.i));
+    var p = ps[i];
+    host.innerHTML =
+      '<div class="galh"><div class="gw"><b>' + esc(c.name) + '</b><span>' + esc(c.genre) + ' · ' + ps.length + ' PHOTOS</span></div>' +
+        '<button class="lbx" id="galX" aria-label="닫기">✕</button></div>' +
+      '<div class="galm">' +
+        '<img src="' + p.src + '" alt="' + esc(p.cap || c.name) + '">' +
+        (ps.length > 1 ? '<button class="garn l" id="galPrev" aria-label="이전 사진">‹</button><button class="garn r" id="galNext" aria-label="다음 사진">›</button>' : '') +
+        '<span class="ganum">' + esc(p.k || 'PHOTO') + ' ' + ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + ps.length).slice(-2) + '</span>' +
+      '</div>' +
+      '<div class="galf"><div class="cap">' + esc(p.cap || '') + '</div>' +
+        '<div class="tags">' + (p.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+        '<div class="galdots">' + ps.map(function (x, j) { return '<button class="gd' + (j === i ? ' on' : '') + '" data-gd="' + j + '" aria-label="' + (j + 1) + '번째 사진"></button>'; }).join('') + '</div>' +
+      '</div>' +
+      '<div class="galts">' + ps.map(function (x, j) {
+        return '<button class="gti' + (j === i ? ' on' : '') + '" data-gt="' + j + '"><img src="' + x.src + '" alt=""></button>';
+      }).join('') + '</div>';
+    host.classList.add('on');
+    $('#galX').onclick = function () { stopVoice(); closeGal(); };
+    var pv = $('#galPrev'), nx = $('#galNext');
+    if (pv) pv.onclick = function () { galStep(-1); };
+    if (nx) nx.onclick = function () { galStep(1); };
+    $$('#gal [data-gd]').forEach(function (b) { b.onclick = function () { galAt(parseInt(b.getAttribute('data-gd'), 10)); }; });
+    $$('#gal [data-gt]').forEach(function (b) { b.onclick = function () { galAt(parseInt(b.getAttribute('data-gt'), 10)); }; });
   }
 
   /* ═════════════════ collection ═════════════════ */
@@ -658,26 +876,14 @@
     $('#lbDel').onclick = function () {
       collRemove(it.id); lb.classList.remove('on'); lb.innerHTML = '';
       toast('보관함에서 삭제했어요'); renderColl();
-      var p = playOf(c), key = 'xn.gen.' + c.id + '.' + it.scene;
-      if (it.src === 'scene') { var st = load(key, { photo: null, video: null }); st[it.kind] = null; save(key, st); }
+      var key = 'xn.gen.' + c.id + '.' + it.scene;
+      if (it.src === 'scene') { var stt = load(key, { photo: null, video: null }); stt[it.kind] = null; save(key, stt); }
     };
   }
 
-  /* ═════════════════ tabs ═════════════════ */
-  function setTab(t) {
-    UI.tab = t; ssSet('xn.tab', t);
-    if (t !== 'play') { UI.playOpen = false; ssSet('xn.playOpen', '0'); }
-    renderAll(); window.scrollTo({ top: 0 });
-  }
-
+  /* ═════════════════ tabs / render ═════════════════ */
   function renderTabs() {
-    var nav = $('#navseg');
-    if (nav) $$('.nv', nav).forEach(function (b) {
-      var on = b.getAttribute('data-tab') === UI.tab;
-      b.classList.toggle('on', on);
-      b.onclick = function () { setTab(b.getAttribute('data-tab')); };
-    });
-    else $$('.nv').forEach(function (b) {
+    $$('#navseg .nv').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-tab') === UI.tab);
       b.onclick = function () { setTab(b.getAttribute('data-tab')); };
     });
@@ -688,24 +894,40 @@
     setAccent(c);
     renderStrip();
     renderTabs();
-    var playOn = UI.tab === 'play' && UI.playOpen;
-    $('#view-home').classList.toggle('on', UI.tab === 'play' && !playOn);
-    $('#view-play').classList.toggle('on', playOn);
+    var playing = UI.tab === 'play' && !!UI.sid;
+    $('#view-home').classList.toggle('on', UI.tab === 'play' && !playing);
+    $('#view-play').classList.toggle('on', playing);
     $('#view-chat').classList.toggle('on', UI.tab === 'chat');
     $('#view-coll').classList.toggle('on', UI.tab === 'coll');
-    if (UI.tab === 'play' && !playOn) renderHome();
-    if (playOn) renderPlay();
+    if (UI.tab === 'play' && !playing) renderHome();
+    if (playing) renderPlay();
     if (UI.tab === 'chat') renderChat();
     if (UI.tab === 'coll') renderColl();
+    renderGal();
   }
 
   /* ═════════════════ boot ═════════════════ */
-  document.addEventListener('DOMContentLoaded', function () {
-    $('#toast') && ($('#toast').textContent = '');
-    renderAll();
-    // 화면이 다시 보일 때 진행 상태 갱신
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && UI.tab === 'play' && UI.playOpen) renderPlay();
+  function boot() {
+    refreshVoices();
+    try { if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = refreshVoices; } catch (e) { }
+    var h = location.hash || '';
+    if (!h || h === '#' || h === '#/' || h === '#/play') {
+      try { history.replaceState({ p: pathNow() }, '', location.pathname + location.search + '#' + pathNow()); } catch (e) { }
+    }
+    window.addEventListener('popstate', applyRoute);
+    window.addEventListener('hashchange', function () { applyRoute(); });
+    document.addEventListener('keydown', function (e) {
+      if (!UI.gal) return;
+      if (e.key === 'Escape') closeGal();
+      else if (e.key === 'ArrowLeft') galStep(-1);
+      else if (e.key === 'ArrowRight') galStep(1);
     });
-  });
+    applyRoute();
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && UI.tab === 'play' && UI.sid) renderPlay();
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
