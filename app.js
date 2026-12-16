@@ -534,7 +534,7 @@
     VIDEO_API_TOKEN = String(qTok || load('xn.apiToken', '') || '');
   } catch (e) { VIDEO_API_TOKEN = ''; }
 
-  var API = { checked: false, on: false, info: null };
+  var API = { checked: false, on: false, info: null, reach: false };
   var genBusy = false;
 
   function apiHeaders() {
@@ -571,10 +571,10 @@
     if (!VIDEO_API_BASE) return Promise.resolve(false);
     if (API.checked && !force) return Promise.resolve(API.on);
     return apiJson('/api/health', { method: 'GET' }, 6000).then(function (j) {
-      API.checked = true; API.on = !!(j && j.configured); API.info = j || null;
+      API.checked = true; API.reach = true; API.on = !!(j && j.configured); API.info = j || null;
       return API.on;
     }, function () {
-      API.checked = true; API.on = false; API.info = null;
+      API.checked = true; API.reach = false; API.on = false; API.info = null;
       return false;
     });
   }
@@ -582,7 +582,8 @@
   function apiStatusText() {
     if (!VIDEO_API_BASE) return 'AI 백엔드 미연결 · 지금은 사전 제작 5초 컷으로 재생됩니다.';
     if (API.on) return 'AI 연결됨 · fal.ai 실시간 생성 (완료까지 보통 1~3분)';
-    if (API.checked) return '백엔드는 응답하지만 FAL_KEY가 아직 없어요 · 사전 제작 컷으로 재생';
+    if (API.checked && API.reach) return '백엔드는 응답하지만 FAL_KEY가 아직 없어요 · 사전 제작 컷으로 재생';
+    if (API.checked) return 'AI 백엔드에 연결하지 못했어요 · 주소를 확인해 주세요';
     return 'AI 백엔드 확인 중…';
   }
 
@@ -591,13 +592,14 @@
     var v = inp.value.trim().replace(/\/+$/, '');
     VIDEO_API_BASE = v;
     save('xn.apiBase', v);
-    API.checked = false; API.on = false;
+    API.checked = false; API.on = false; API.reach = false;
     var st = $('#apiSt');
     if (!v) { if (st) st.textContent = apiStatusText(); toast('AI 백엔드 주소를 비웠어요 · 사전 제작 컷으로 재생'); return; }
     if (st) st.textContent = 'AI 백엔드 확인 중…';
     apiHealth(true).then(function (on) {
       var s = $('#apiSt'); if (s) s.textContent = apiStatusText();
-      toast(on ? 'AI 영상 생성 연결됨 · fal.ai 실시간 생성' : '백엔드는 응답하지만 FAL_KEY가 아직 없어요');
+      toast(on ? 'AI 영상 생성 연결됨 · fal.ai 실시간 생성'
+        : (API.reach ? '백엔드는 응답하지만 FAL_KEY가 아직 없어요' : 'AI 백엔드에 연결하지 못했어요 · 주소를 확인해 주세요'));
     });
   }
 
