@@ -2,7 +2,7 @@
    모든 인물·사건은 허구입니다. (15세 관람가 수준의 멜로·스릴러) */
 
 const XN = {
-  version: '0.1.0',
+  version: '0.1.6',
   chars: [
 
   /* ───────────────────────────── 1. 서연 ───────────────────────────── */
@@ -20,13 +20,7 @@ const XN = {
       { src: 'assets/cast-seoyeon-4.jpg', k: 'STORY', cap: '스토리 · 서초동 골목, 젖은 봉투', tags: ['#느와르', '#비', '#증거봉투'] },
       { src: 'assets/cast-seoyeon-5.jpg', k: 'ELEGANT', cap: '무드 · 루프탑 이브닝', tags: ['#이브닝', '#블랙새틴', '#루프탑'] }
     ],
-    voices: {
-      '…형사님. 이 시간에 아직 안 자요?': 'assets/voice-seoyeon-1.mp3',
-      '여긴 여의나루 쪽이에요. 비 와요. 우산은요?': 'assets/voice-seoyeon-2.mp3',
-      '창문에 붙어서 비 보는 중이에요. 형사님은요?': 'assets/voice-seoyeon-3.mp3',
-      '…그래서요? 말 끝까지 해 주세요. 저는 끝까지 듣는 사람이 좋아요.': 'assets/voice-seoyeon-4.mp3',
-      '지금 그 말, 메모해 뒀어요. 나중에 한 번 더 생각할게요.': 'assets/voice-seoyeon-5.mp3'
-    },
+    voices: {},
     still: 'assets/scene-seoyeon.jpg',
     clip: 'assets/clip-seoyeon.webp',
     clipAudio: 'assets/clip-seoyeon.m4a',
@@ -36,7 +30,7 @@ const XN = {
       logline: '3년 전 미제 방화 사건. 어느 밤, 증거 봉투를 든 여자가 당신을 부른다.',
       scenes: [
         {
-          n: 1, ch: '1화', place: '한강 · 여의나루', time: '23:12', mood: '#E11D48',
+          n: 1, ch: '1화', place: '한강 · 여의나루', time: '23:12', mood: '#E11D48', vis: 'Rainy night on the Han River promenade in Seoul. A 24-year-old Korean woman with long wet dark hair and a black leather trench coat holds out a soaked manila envelope toward a detective seen from behind. City lights blur across the river, wet asphalt reflections, cold cyan streetlight, shallow depth of field, slow push-in, 35mm film grain.',
           title: '증거 봉투',
           nar: [
             '한강 위로 바람이 넘어온다. 물비린내, 젖은 아스팔트, 멀리 다리 위의 차 소리.',
@@ -47,7 +41,7 @@ const XN = {
             { w: '나', t: '(새벽 두 시에 온 전화. “서초 사건, 아직 수사 중이시죠.”)' }
           ],
           choices: [
-            { t: '“봉투부터 보여주세요.”', aff: 8, ten: 5, r: [
+            { t: '“봉투부터 보여주세요.”', aff: 8, ten: 5, rec: true, r: [
               { w: '서연', t: '성격 급하시네요. …좋아요.' },
               { w: 'n', t: '그녀가 봉투를 내민다. 손끝이 떨린다. “열어보고 나서, 후회하지 마세요.”' }
             ] },
@@ -68,7 +62,7 @@ const XN = {
           video: { cap: '바람이 젖은 머리카락을 넘긴다 — 한강, 23시', tags: ['#시네마틱', '#한강', '#5초'] }
         },
         {
-          n: 2, ch: '2화', place: '서초동 뒷골목', time: '01:40', mood: '#7F1D1D',
+          n: 2, ch: '2화', place: '서초동 뒷골목', time: '01:40', mood: '#7F1D1D', vis: 'Narrow back alley in Seocho-dong at 1:40 a.m. The same woman crouches under a dim streetlamp examining three rain-soaked photographs, a half-burnt note in her hand, steam from a vent, wet brick walls, teal shadows, cinematic close shot.',
           title: '젖은 사진 세 장',
           nar: [
             '봉투 안에는 사진 세 장과, 절반쯤 타 버린 메모가 있었다.',
@@ -87,7 +81,7 @@ const XN = {
               { w: '서연', t: '출처요. …형사님이 그걸 물을 줄 알았어요.' },
               { w: 'n', t: '그녀가 한 발 물러선다. 신뢰가 방금 한 칸 깎였다.' }
             ] },
-            { t: '(말없이 그녀 옆에 선다)', aff: 11, ten: 4, r: [
+            { t: '(말없이 그녀 옆에 선다)', aff: 11, ten: 4, rec: true, r: [
               { w: 'n', t: '골목이 좁아 어깨가 닿는다. 그녀가 피하지 않는다.' },
               { w: '서연', t: '…이상하네요. 이렇게 있으면, 덜 무서워요.' }
             ] }
@@ -100,7 +94,7 @@ const XN = {
           video: { cap: '젖은 아스팔트 위로 가로등이 번진다', tags: ['#느와르', '#비', '#5초'] }
         },
         {
-          n: 3, ch: '3화', place: '서연의 자취방', time: '03:20', mood: '#881337',
+          n: 3, ch: '3화', place: '서연의 자취방', time: '03:20', mood: '#881337', vis: 'Small Seoul studio apartment at 3:20 a.m. Papers stacked higher than the desk, crime-scene photographs linked by red string across the wall, rain running down the window. The woman stands with her back turned, warm lamp against cold blue night, slow dolly.',
           title: '붉은 실',
           nar: [
             '비가 온다. 방에는 서류가 책상보다 높게 쌓여 있고, 벽에는 사건 현장 사진이 붉은 실로 이어져 있다.',
@@ -111,7 +105,7 @@ const XN = {
             { w: '서연', t: '형사님, 저 사람 이름을 입에 올리면, 형사님 인생도 같이 끝나요.' }
           ],
           choices: [
-            { t: '“그래도 들어볼게요.”', aff: 10, ten: 6, r: [
+            { t: '“그래도 들어볼게요.”', aff: 10, ten: 6, rec: true, r: [
               { w: '서연', t: '…고맙다는 말, 이런 데서 하기 싫었는데.' },
               { w: 'n', t: '그녀가 벽의 사진 한 장을 떼어 내민다. 뒷면에 날짜와, 짧은 메모.' }
             ] },
@@ -132,7 +126,7 @@ const XN = {
           video: { cap: '창문에 비가 흐르고, 벽의 사진들이 흔들린다', tags: ['#비', '#실내', '#5초'] }
         },
         {
-          n: 4, ch: '4화', place: '경찰서 주차장', time: '06:10', mood: '#B91C1C',
+          n: 4, ch: '4화', place: '경찰서 주차장', time: '06:10', mood: '#B91C1C', vis: 'Police station parking lot at dawn, fluorescent lights flickering. The woman in the black trench coat slowly lifts her eyes toward the camera, hands at her sides, breath visible in cold air, wet concrete, muted crimson tone, medium close-up.',
           title: '내가 쓴 영장',
           nar: [
             '아침 9시, 압수수색 영장이 집행된다. 내가 신청한 영장이다.',
@@ -143,7 +137,7 @@ const XN = {
             { w: '서연', t: '괜찮아요. …한 가지만, 약속해 주세요.' }
           ],
           choices: [
-            { t: '“무슨 일이 있어도 당신 이름은 지킬게요.”', aff: 12, ten: 8, r: [
+            { t: '“무슨 일이 있어도 당신 이름은 지킬게요.”', aff: 12, ten: 8, rec: true, r: [
               { w: '서연', t: '…그런 약속, 하지 마세요. 저 그거 믿어버려요.' },
               { w: 'n', t: '그녀가 웃는다. 3년 만에 처음 보는, 진짜 웃음.' }
             ] },
@@ -164,7 +158,7 @@ const XN = {
           video: { cap: '형광등이 깜빡이고, 그녀가 천천히 눈을 든다', tags: ['#긴장', '#근접', '#5초'] }
         },
         {
-          n: 5, ch: '5화', place: '본부 옥상', time: '22:50', mood: '#991B1B',
+          n: 5, ch: '5화', place: '본부 옥상', time: '22:50', mood: '#991B1B', vis: 'Rooftop of a police headquarters at night in strong wind. She turns back over her shoulder holding a small voice recorder, city skyline behind her, coat flapping, hard rim light, wide cinematic frame.',
           title: '마지막 목소리',
           nar: [
             '영장 집행은 무산됐다. 서류가 사라졌다. 그리고 서연은 옥상에서 기다리고 있다.',
@@ -179,7 +173,7 @@ const XN = {
               { w: 'n', t: '재생 버튼. 잡음. 그리고 남자의 목소리 — “형사님, 지금 그 자리에 계시면 안 됩니다.”' },
               { w: '서연', t: '…들었죠. 오빠는 그날, 형사님을 살리려고 간 거예요.' }
             ] },
-            { t: '“먼저 당신 손을 잡을게요.”', aff: 13, ten: 6, r: [
+            { t: '“먼저 당신 손을 잡을게요.”', aff: 13, ten: 6, rec: true, r: [
               { w: 'n', t: '손을 잡는다. 그녀의 손가락이 하나씩 천천히 힘을 푼다.' },
               { w: '서연', t: '…이거, 반칙이에요. 이러면 저, 아무 말 못 해요.' }
             ] },
@@ -196,7 +190,7 @@ const XN = {
           video: { cap: '옥상의 바람, 그녀가 뒤돌아본다', tags: ['#옥상', '#바람', '#5초'] }
         },
         {
-          n: 6, ch: '6화', place: '한강 · 새벽', time: '05:40', mood: '#7F1D1D',
+          n: 6, ch: '6화', place: '한강 · 새벽', time: '05:40', mood: '#7F1D1D', vis: 'Han River at 5:40 a.m. as dawn breaks. She stands at the railing and looks back one last time, pale pink sky over the water, hair moving in the wind, quiet wide shot, soft grain.',
           title: '형사님은 이제',
           nar: [
             '모든 것이 끝난 새벽. 녹음기 안에는 3년 전 그 밤의 목소리가 있었다.',
@@ -208,7 +202,7 @@ const XN = {
           ],
           final: true,
           choices: [
-            { t: '“기억하는 걸로는 부족해요. 곁에 있을게요.”', aff: 20, ten: 4, r: [
+            { t: '“기억하는 걸로는 부족해요. 곁에 있을게요.”', aff: 20, ten: 4, rec: true, r: [
               { w: '서연', t: '…그 말, 3년 걸렸네요.' },
               { w: 'n', t: '그녀가 웃으며 한 걸음 다가온다. 강물이 새벽빛으로 바뀌기 시작한다.' }
             ] },
@@ -317,13 +311,7 @@ const XN = {
       { src: 'assets/cast-harin-4.jpg', k: 'DETAIL', cap: '디테일 · 건반에 놓인 손', tags: ['#디테일', '#건반', '#근접'] },
       { src: 'assets/cast-harin-5.jpg', k: 'FILM CUT', cap: '필름컷 · 비 오는 창가', tags: ['#필름컷', '#비', '#시네마'] }
     ],
-    voices: {
-      '선배! 지금 작업실이에요. 비 와서 좋네요.': 'assets/voice-harin-1.mp3',
-      '오늘 쓴 멜로디가 있는데… 들어볼래요? 아직 이상해요.': 'assets/voice-harin-2.mp3',
-      '피아노 앞에 앉아서, 같은 코드만 스무 번 치고 있어요.': 'assets/voice-harin-3.mp3',
-      '선배 지금 뭐 해요? 저는 계속 같은 생각만 해요.': 'assets/voice-harin-4.mp3',
-      '아까 한 말이 계속 마음에 걸려서요. 안 그래도 되는 건데, 자꾸.': 'assets/voice-harin-5.mp3'
-    },
+    voices: {},
     still: 'assets/scene-harin.jpg',
     clip: 'assets/clip-harin.webp',
     clipAudio: 'assets/clip-harin.m4a',
@@ -333,7 +321,7 @@ const XN = {
       logline: '비가 오는 밤, 세 시간짜리 작업실 계약. 그녀에게는 마지막 무대가 걸려 있다.',
       scenes: [
         {
-          n: 1, ch: '1화', place: '망원동 · 작업실', time: '21:40', mood: '#FB7185',
+          n: 1, ch: '1화', place: '망원동 · 작업실', time: '21:40', mood: '#FB7185', vis: 'Cozy Mangwon-dong music studio on a rainy night. A 22-year-old Korean woman with wavy brown hair in an oversized cream knit sweater sits at an upright piano, three cold cups of coffee on top, rain-streaked window, warm tungsten lamp, film grain.',
           title: '세 시간 계약',
           nar: [
             '비가 오는 밤. 낡은 작업실 창문이 빗물에 흐려진다. 피아노 한 대, 기타 한 대, 식은 커피 세 잔.',
@@ -344,7 +332,7 @@ const XN = {
             { w: '하린', t: '세 달째 아무것도 안 써졌어요. 그런데 모레 무대가 있거든요.' }
           ],
           choices: [
-            { t: '“그럼 오늘은 노래 안 해도 돼요.”', aff: 10, ten: 2, r: [
+            { t: '“그럼 오늘은 노래 안 해도 돼요.”', aff: 10, ten: 2, rec: true, r: [
               { w: '하린', t: '…네? 그게 무슨.' },
               { w: 'n', t: '“그냥 앉아 있어요. 나 먼저 쳐볼게.” 피아노 뚜껑을 연다.' }
             ] },
@@ -365,7 +353,7 @@ const XN = {
           video: { cap: '피아노를 누르는 그녀, 창밖의 비', tags: ['#로맨스', '#피아노', '#5초'] }
         },
         {
-          n: 2, ch: '2화', place: '작업실', time: '22:30', mood: '#E3A56E',
+          n: 2, ch: '2화', place: '작업실', time: '22:30', mood: '#E3A56E', vis: 'Same studio, closer. Her hands hover over the piano keys as she looks toward a man off-camera and smiles shyly, dust floating in the lamplight, soft bokeh, intimate framing.',
           title: '첫 코드',
           nar: [
             '세 시간 중 한 시간이 지났다. 그녀는 아직 한 소절도 부르지 못했다.',
@@ -376,7 +364,7 @@ const XN = {
             { w: '하린', t: '3년 전에, 아버지가 돌아가셨거든요. 그날도 비가 왔어요.' }
           ],
           choices: [
-            { t: '“그날 이야기, 들려줄래요?”', aff: 11, ten: 3, r: [
+            { t: '“그날 이야기, 들려줄래요?”', aff: 11, ten: 3, rec: true, r: [
               { w: '하린', t: '아버지는 제 노래를 한 번도 못 들었어요. 늘 “먹고는 살겠냐”고만 했죠.' },
               { w: '하린', t: '…그런데 병원에서, 마지막에 제 노래를 틀어 달라고 했대요.' },
               { w: 'n', t: '그녀의 목소리가 멈춘다. 당신은 아무 말도 하지 않는다. 그게 맞는 것 같아서.' }
@@ -398,7 +386,7 @@ const XN = {
           video: { cap: '그가 그녀를 바라본다, 그녀가 미소 짓는다', tags: ['#로맨스', '#눈맞춤', '#5초'] }
         },
         {
-          n: 3, ch: '3화', place: '작업실 · 창가', time: '23:50', mood: '#9F1239',
+          n: 3, ch: '3화', place: '작업실 · 창가', time: '23:50', mood: '#9F1239', vis: 'Studio window at 11:50 p.m. Rain runs down the glass; her faint reflection overlaps the night. She turns her head away from her phone, blue window light on her face, quiet melancholy.',
           title: '취소 문자',
           nar: [
             '자정이 가까워졌다. 그녀의 휴대폰이 세 번 울렸다. 세 번 다 같은 이름이었다.',
@@ -409,7 +397,7 @@ const XN = {
             { w: '하린', t: '선배, 저 내일 회사 그만두려고 했어요. 음악 하려고.' }
           ],
           choices: [
-            { t: '“그럼 우리끼리 하죠. 관객 한 명.”', aff: 13, ten: 6, r: [
+            { t: '“그럼 우리끼리 하죠. 관객 한 명.”', aff: 13, ten: 6, rec: true, r: [
               { w: '하린', t: '관객 한 명… 그거, 되게 비싼 공연 같은데요.' },
               { w: 'n', t: '그녀가 웃는다. 이번엔 제대로. 빗소리보다 큰 목소리로.' }
             ] },
@@ -430,7 +418,7 @@ const XN = {
           video: { cap: '창에 비가 흐르고, 그녀가 고개를 돌린다', tags: ['#비', '#근접', '#5초'] }
         },
         {
-          n: 4, ch: '4화', place: '편의점 · 버스 정류장', time: '01:20', mood: '#B91C1C',
+          n: 4, ch: '4화', place: '편의점 · 버스 정류장', time: '01:20', mood: '#B91C1C', vis: 'Convenience store bus stop at 1:20 a.m. under green fluorescent light. She hands over a triangle kimbap and laughs, rain falling through the light beam, wet pavement, candid snapshot energy.',
           title: '마지막 무대',
           nar: [
             '새벽 한 시. 편의점 불빛이 푸르다. 그녀가 삼각김밥 두 개를 사서 하나를 내민다.',
@@ -449,7 +437,7 @@ const XN = {
               { w: '하린', t: '끝까지… 네. 오늘만이라도.' },
               { w: 'n', t: '막차가 지나간다. 그녀가 손을 흔들지 않고, 그냥 바라본다.' }
             ] },
-            { t: '(아무 말 없이 그녀의 손을 잡는다)', aff: 12, ten: 6, r: [
+            { t: '(아무 말 없이 그녀의 손을 잡는다)', aff: 12, ten: 6, rec: true, r: [
               { w: 'n', t: '차가운 손. 그녀가 놀라지 않는다. 오히려 손가락을 겹친다.' },
               { w: '하린', t: '…이거, 반칙이에요. 이러면 그만둘 수가 없잖아요.' }
             ] }
@@ -462,7 +450,7 @@ const XN = {
           video: { cap: '비 내리는 정류장, 그녀가 웃는다', tags: ['#새벽', '#웃음', '#5초'] }
         },
         {
-          n: 5, ch: '5화', place: '작업실 · 부스', time: '03:00', mood: '#FB7185',
+          n: 5, ch: '5화', place: '작업실 · 부스', time: '03:00', mood: '#FB7185', vis: 'Recording booth at 3 a.m. She wears headphones, eyes closed, taking a breath before the microphone, warm pop-filter glow, dark studio, shallow depth of field.',
           title: '첫 녹음',
           nar: [
             '새벽 세 시. 부스 안의 그녀가 헤드폰을 쓴다. 마이크 앞에서, 처음으로 숨을 크게 들이쉰다.',
@@ -473,7 +461,7 @@ const XN = {
             { w: '하린', t: '녹음 버튼, 눌러주세요. 제가 못 누르겠어요.' }
           ],
           choices: [
-            { t: '(조용히 녹음 버튼을 누른다)', aff: 11, ten: 6, r: [
+            { t: '(조용히 녹음 버튼을 누른다)', aff: 11, ten: 6, rec: true, r: [
               { w: 'n', t: '빨간 불이 들어온다. 그녀가 눈을 감고, 첫 소절을 부른다.' },
               { w: 'n', t: '세 시간 동안 없던 목소리. 방 안의 공기가 전부 그쪽으로 기울어진다.' }
             ] },
@@ -494,7 +482,7 @@ const XN = {
           video: { cap: '그녀가 눈을 감고 첫 소절을 부른다', tags: ['#노래', '#감정', '#5초'] }
         },
         {
-          n: 6, ch: '마지막 화', place: '작업실 · 새벽', time: '05:10', mood: '#F43F5E',
+          n: 6, ch: '마지막 화', place: '작업실 · 새벽', time: '05:10', mood: '#F43F5E', vis: 'Studio at 5:10 a.m. before sunrise. She leans back from the mixing desk and smiles softly, blue dawn through the window, empty coffee cups, slow gentle push-in.',
           title: '제목 없는 노래',
           nar: [
             '해가 뜨기 전. 트랙이 완성됐다. 재생 바가 끝까지 가고, 방이 조용해진다.',
@@ -506,7 +494,7 @@ const XN = {
           ],
           final: true,
           choices: [
-            { t: '“제목은 ‘둘만의 첫 곡’. 그리고 다음 곡도 같이 써요.”', aff: 20, ten: 4, r: [
+            { t: '“제목은 ‘둘만의 첫 곡’. 그리고 다음 곡도 같이 써요.”', aff: 20, ten: 4, rec: true, r: [
               { w: '하린', t: '…다음 곡이요. 그거, 계약이에요?' },
               { w: 'n', t: '“계약.” 그녀가 새끼손가락을 내민다. 창밖이 파랗게 밝아 온다.' }
             ] },
@@ -615,13 +603,7 @@ const XN = {
       { src: 'assets/cast-jiwoo-4.jpg', k: 'DETAIL', cap: '디테일 · 차트를 든 손', tags: ['#디테일', '#차트', '#근접'] },
       { src: 'assets/cast-jiwoo-5.jpg', k: 'FILM CUT', cap: '필름컷 · 창밖의 도시', tags: ['#필름컷', '#도시', '#야경'] }
     ],
-    voices: {
-      '선생님, 아직 안 들어갔어요? 저는 야근 중이에요.': 'assets/voice-jiwoo-1.mp3',
-      '방금 수술 끝났어요. 손은 씻었는데, 머리는 안 씻긴 기분이에요.': 'assets/voice-jiwoo-2.mp3',
-      '의국 라운지요. 소파가 딱 두 명 앉을 자리예요. 참고하세요.': 'assets/voice-jiwoo-3.mp3',
-      '선생님, 지금 몇 시예요? …아, 저도 시간 감각이 없어졌어요.': 'assets/voice-jiwoo-4.mp3',
-      '방금 환자분이 “고맙다”고 했어요. 그 말 들으려고 3년 버틴 것 같아요.': 'assets/voice-jiwoo-5.mp3'
-    },
+    voices: {},
     still: 'assets/scene-jiwoo.jpg',
     clip: 'assets/clip-jiwoo.webp',
     clipAudio: 'assets/clip-jiwoo.m4a',
@@ -631,7 +613,7 @@ const XN = {
       logline: '새벽 두 시, 수술이 끝난 복도. 그녀가 사직서를 가방에 넣은 채 서 있다.',
       scenes: [
         {
-          n: 1, ch: '1화', place: '병원 · 7층 복도', time: '02:10', mood: '#DC2626',
+          n: 1, ch: '1화', place: '병원 · 7층 복도', time: '02:10', mood: '#DC2626', vis: 'Hospital corridor on the 7th floor at 2:10 a.m., half the fluorescent lights off. A 30-year-old Korean woman doctor in a navy blazer stands by the window after a six-hour surgery, exhausted, cool green-white light, long corridor perspective.',
           title: '수술 후',
           nar: [
             '새벽 두 시 십 분. 6시간짜리 수술이 끝났다. 복도 형광등은 절반만 켜져 있다.',
@@ -642,7 +624,7 @@ const XN = {
             { w: '지우', t: '오늘 수술, 제 판단이 맞았을까요. …아니, 맞았겠죠. 살았으니까.' }
           ],
           choices: [
-            { t: '“판단은 맞았어요. 그런데 지금 표정은 안 좋네요.”', aff: 10, ten: 4, r: [
+            { t: '“판단은 맞았어요. 그런데 지금 표정은 안 좋네요.”', aff: 10, ten: 4, rec: true, r: [
               { w: '지우', t: '…표정까지 읽으시네요. 원래 그런 거 잘 못 하는 사람인 줄 알았는데.' },
               { w: 'n', t: '그녀가 봉투를 가방 안으로 밀어 넣는다. 너무 빠르게.' }
             ] },
@@ -663,7 +645,7 @@ const XN = {
           video: { cap: '형광등이 깜빡이고, 그녀가 창밖을 본다', tags: ['#메디컬', '#복도', '#5초'] }
         },
         {
-          n: 2, ch: '2화', place: '옥상', time: '03:00', mood: '#B91C1C',
+          n: 2, ch: '2화', place: '옥상', time: '03:00', mood: '#B91C1C', vis: 'Hospital rooftop at 3 a.m. in strong wind. She sets a white envelope beside her on the ledge and closes her eyes, city lights below, cold blue tones, medium shot.',
           title: '사직서',
           nar: [
             '옥상은 바람이 세다. 그녀가 봉투를 꺼내 옆에 둔다. 봉투에 적힌 글씨는 “사직서”.',
@@ -674,7 +656,7 @@ const XN = {
             { w: '지우', t: '사람을 살리는 일인데, 정작 저는 죽는 것 같아서요.' }
           ],
           choices: [
-            { t: '“저도 기억 안 나요. 대신 오늘 살린 사람은 기억해요.”', aff: 12, ten: 3, r: [
+            { t: '“저도 기억 안 나요. 대신 오늘 살린 사람은 기억해요.”', aff: 12, ten: 3, rec: true, r: [
               { w: '지우', t: '…그거, 되게 반칙한 대답이에요.' },
               { w: 'n', t: '그녀가 봉투를 들었다가, 다시 내려놓는다. 바람에 종이가 펄럭인다.' }
             ] },
@@ -695,7 +677,7 @@ const XN = {
           video: { cap: '옥상의 바람, 그녀가 눈을 감는다', tags: ['#야경', '#감정', '#5초'] }
         },
         {
-          n: 3, ch: '3화', place: '응급실', time: '04:30', mood: '#EF4444',
+          n: 3, ch: '3화', place: '응급실', time: '04:30', mood: '#EF4444', vis: 'Emergency room at 4:30 a.m. under code-blue tension. Monitors glow, staff blur past, the woman doctor looks back down the corridor, red and cyan light mixing, handheld urgency.',
           title: '코드 블루',
           nar: [
             '새벽 네 시 반. 응급실 호출. 60대 남성, 심정지. 4분이 지났다.',
@@ -706,7 +688,7 @@ const XN = {
             { w: '지우', t: '아까 제가 그만두겠다고 했는데. 이런 밤이면 또 못 그만두겠네요.' }
           ],
           choices: [
-            { t: '“지금 그 판단, 3년치예요. 없어지지 않아요.”', aff: 12, ten: 4, r: [
+            { t: '“지금 그 판단, 3년치예요. 없어지지 않아요.”', aff: 12, ten: 4, rec: true, r: [
               { w: '지우', t: '…그렇게 말해주는 사람, 선생님뿐이에요.' },
               { w: 'n', t: '그녀가 장갑을 벗는다. 손이 아주 조금 떨린다.' }
             ] },
@@ -727,7 +709,7 @@ const XN = {
           video: { cap: '복도 끝, 그녀가 돌아본다', tags: ['#응급', '#긴장', '#5초'] }
         },
         {
-          n: 4, ch: '4화', place: '원장실 앞', time: '05:20', mood: '#B08A54',
+          n: 4, ch: '4화', place: '원장실 앞', time: '05:20', mood: '#B08A54', vis: 'Outside the director\'s office at 5:20 a.m. She stands at the door holding a different envelope, takes a breath, fluorescent hallway, shallow focus, quiet tension.',
           title: '제안',
           nar: [
             '새벽 다섯 시 이십 분. 원장실 앞. 그녀가 나오는 손에 봉투가 있다. 아까 그 봉투가 아니다.',
@@ -738,7 +720,7 @@ const XN = {
             { w: '지우', t: '…이거, 제가 혼자 감당하면 되는 거죠?' }
           ],
           choices: [
-            { t: '“혼자 감당하지 마요. 제 이름도 올려요.”', aff: 13, ten: 7, r: [
+            { t: '“혼자 감당하지 마요. 제 이름도 올려요.”', aff: 13, ten: 7, rec: true, r: [
               { w: '지우', t: '선생님 이름을 왜요. 이건 제 문제예요.' },
               { w: 'n', t: '“같이 하면 우리 문제예요.” 그녀가 한참 동안 아무 말도 못 한다.' }
             ] },
@@ -759,7 +741,7 @@ const XN = {
           video: { cap: '문 앞에 선 그녀, 숨을 고른다', tags: ['#긴장', '#문', '#5초'] }
         },
         {
-          n: 5, ch: '5화', place: '의국 라운지', time: '06:00', mood: '#DC2626',
+          n: 5, ch: '5화', place: '의국 라운지', time: '06:00', mood: '#DC2626', vis: 'Doctors\' lounge at 6 a.m. She sits on a worn sofa as the window slowly turns blue with dawn, a paper cup in her hands, tired quiet smile, soft natural light.',
           title: '야근 끝자락',
           nar: [
             '여섯 시. 라운지 소파에 나란히 앉았다. 창밖이 조금씩 파래진다.',
@@ -770,7 +752,7 @@ const XN = {
             { w: '지우', t: '…손, 잡아봐도 돼요? 피곤해서 그런 거예요. 그렇게 생각해 주세요.' }
           ],
           choices: [
-            { t: '(손을 내민다)', aff: 13, ten: 6, r: [
+            { t: '(손을 내민다)', aff: 13, ten: 6, rec: true, r: [
               { w: 'n', t: '그녀의 손이 아주 차갑다. 하지만 금방 따뜻해진다.' },
               { w: '지우', t: '…선생님 손, 생각보다 크네요. 이상한 말이죠, 지금.' }
             ] },
@@ -791,7 +773,7 @@ const XN = {
           video: { cap: '창밖이 밝아 오고, 그녀가 미소 짓는다', tags: ['#새벽', '#미소', '#5초'] }
         },
         {
-          n: 6, ch: '마지막 화', place: '병원 · 아침', time: '07:10', mood: '#EF4444',
+          n: 6, ch: '마지막 화', place: '병원 · 아침', time: '07:10', mood: '#EF4444', vis: 'Hospital morning rounds at 7:10 a.m. She walks into a patient room holding a chart, white coat, morning light through blinds, gentle tracking shot.',
           title: '아침 회진',
           nar: [
             '일곱 시 십 분. 회진 준비. 그녀는 이미 차트를 들고 있다. 어제의 봉투는 가방에 없다.',
@@ -803,7 +785,7 @@ const XN = {
           ],
           final: true,
           choices: [
-            { t: '“오늘도, 내일도 같이 해요.”', aff: 20, ten: 4, r: [
+            { t: '“오늘도, 내일도 같이 해요.”', aff: 20, ten: 4, rec: true, r: [
               { w: '지우', t: '…그건 사직서보다 위험한 말인데.' },
               { w: 'n', t: '그녀가 웃으며 차트를 건넨다. 손끝이 아주 잠깐 겹친다.' }
             ] },
@@ -911,13 +893,7 @@ const XN = {
       { src: 'assets/cast-luna-4.jpg', k: 'CLOSE', cap: '클로즈 · 시장의 불빛 아래', tags: ['#클로즈', '#홀로그램', '#밤'] },
       { src: 'assets/cast-luna-5.jpg', k: 'FILM CUT', cap: '필름컷 · 3번 구역', tags: ['#필름컷', '#네온', '#비'] }
     ],
-    voices: {
-      '손님, 또 오셨네요. 오늘은 팔러요, 사러요?': 'assets/voice-luna-1.mp3',
-      '비 와요. 이 도시에서 비 맞으면 기억 하나쯤 새어 나가요. 우산 챙기세요.': 'assets/voice-luna-2.mp3',
-      '영화관 2층이에요. 스크린에 아무것도 안 나오는데, 그게 좋아요.': 'assets/voice-luna-3.mp3',
-      '손님, 그 말은 기억에 저장했어요. 나중에 값을 매길게요.': 'assets/voice-luna-4.mp3',
-      '이 도시에서 진짜는 별로 없어요. 손님은 좀 진짜 같네요.': 'assets/voice-luna-5.mp3'
-    },
+    voices: {},
     still: 'assets/scene-luna.jpg',
     clip: 'assets/clip-luna.webp',
     clipAudio: 'assets/clip-luna.m4a',
@@ -927,7 +903,7 @@ const XN = {
       logline: '2099년 서울, 비가 내리는 기억 시장. 당신이 팔려는 기억 속에 그녀가 살고 있다.',
       scenes: [
         {
-          n: 1, ch: '1화', place: '네오서울 · 기억시장', time: '23:47', mood: '#F43F5E',
+          n: 1, ch: '1화', place: '네오서울 · 기억시장', time: '23:47', mood: '#F43F5E', vis: 'Neo-Seoul memory market at 23:47 in 2099, rain falling. A young Korean woman with silver-lavender hair and a translucent raincoat holds a glowing memory capsule; holographic signs bloom on the wet ground, magenta and cyan neon, anamorphic flares.',
           title: '손님, 한 조각만',
           nar: [
             '2099년, 서울. 비가 내리면 시장의 홀로그램이 물 위에 번진다.',
@@ -942,7 +918,7 @@ const XN = {
               { w: '루나', t: '음, 상태 좋은데요. 8년치, 감정 잔량 많고.' },
               { w: 'n', t: '그녀가 캡슐을 들어 빛에 비춘다. 캡슐 속에서 누군가의 웃음소리가 새어 나온다.' }
             ] },
-            { t: '“값보다 먼저, 이게 뭔지 알고 싶어요.”', aff: 10, ten: 3, r: [
+            { t: '“값보다 먼저, 이게 뭔지 알고 싶어요.”', aff: 10, ten: 3, rec: true, r: [
               { w: '루나', t: '…드물게 착한 손님이네요. 보통은 값부터 물어요.' },
               { w: 'n', t: '그녀가 캡슐을 건넨다. 손바닥에 얹히는 무게가 생각보다 무겁다.' }
             ] },
@@ -959,7 +935,7 @@ const XN = {
           video: { cap: '홀로그램이 물 위에서 흔들린다', tags: ['#SF', '#비', '#5초'] }
         },
         {
-          n: 2, ch: '2화', place: '시장 뒷골목', time: '00:20', mood: '#B91C1C',
+          n: 2, ch: '2화', place: '시장 뒷골목', time: '00:20', mood: '#B91C1C', vis: 'Memory market back alley at 00:20. She leans against a wall and takes out a palm-sized reader; the device\'s light paints her face, rain dripping from awnings, deep shadows, close-up.',
           title: '당신의 기억 속에',
           nar: [
             '시장 뒷골목. 캡슐의 인증을 풀려면 리더기가 필요하다. 그녀가 벽에 기대 리더기를 꺼낸다.',
@@ -974,7 +950,7 @@ const XN = {
               { w: '루나', t: '처음 봤는데 기억 속에 있어요? …그건 말이 안 되는데.' },
               { w: 'n', t: '그녀가 리더기를 껐다. 손이 조금 떨린다. 거래상의 손이 아니다.' }
             ] },
-            { t: '“당신을 만난 적 있어요? 기억은 안 나는데.”', aff: 11, ten: 5, r: [
+            { t: '“당신을 만난 적 있어요? 기억은 안 나는데.”', aff: 11, ten: 5, rec: true, r: [
               { w: '루나', t: '저는… 21년을 살았는데, 20년 전이 없어요.' },
               { w: 'n', t: '그녀가 웃으려다 만다. “웃기죠. 제 기억은 1년치밖에 없어요.”' }
             ] },
@@ -991,7 +967,7 @@ const XN = {
           video: { cap: '리더기의 빛이 그녀의 얼굴을 비춘다', tags: ['#기억', '#빛', '#5초'] }
         },
         {
-          n: 3, ch: '3화', place: '지하 통로', time: '01:05', mood: '#DC2626',
+          n: 3, ch: '3화', place: '지하 통로', time: '01:05', mood: '#DC2626', vis: 'Underground passage at 01:05. Emergency lights blink red; surveillance drones pass overhead as two figures hold their breath in the dark, wet concrete, tense handheld camera.',
           title: '몰수 단속',
           nar: [
             '드론 세 대. 미등록 기억 단속이다. 적발되면 캡슐은 몰수되고, 손님은 삭제된다.',
@@ -1002,7 +978,7 @@ const XN = {
             { w: '루나', t: '손님, 그 캡슐 놓지 마요. 그거 놓으면, 저도 없어져요.' }
           ],
           choices: [
-            { t: '(그녀를 먼저 계단으로 밀어 올린다)', aff: 13, ten: 6, r: [
+            { t: '(그녀를 먼저 계단으로 밀어 올린다)', aff: 13, ten: 6, rec: true, r: [
               { w: 'n', t: '당신이 뒤에 선다. 드론의 빛이 등을 스친다. 3층 계단참, 숨소리.' },
               { w: '루나', t: '미쳤어요? 왜 뒤에 서요. …고맙다는 말은 안 할 거예요.' }
             ] },
@@ -1023,7 +999,7 @@ const XN = {
           video: { cap: '비상등이 깜빡이고, 두 사람이 숨을 고른다', tags: ['#추격', '#네온', '#5초'] }
         },
         {
-          n: 4, ch: '4화', place: '루나의 은신처', time: '02:30', mood: '#9F1239',
+          n: 4, ch: '4화', place: '루나의 은신처', time: '02:30', mood: '#9F1239', vis: 'Abandoned cinema on the second floor at 02:30. Blank screen, blanket and batteries piled on seats, two silhouettes reflected in the dead screen, dust in a single beam.',
           title: '1년치 기억',
           nar: [
             '은신처는 폐쇄된 영화관 2층. 스크린에는 아무것도 나오지 않고, 좌석에는 담요와 전지가 쌓여 있다.',
@@ -1034,7 +1010,7 @@ const XN = {
             { w: '루나', t: '그런데 손님의 기억 속에 제가 있으면… 원본이 거기 있었던 거잖아요.' }
           ],
           choices: [
-            { t: '“그럼 당신은 사본이 아니에요. 이어진 사람이에요.”', aff: 13, ten: 4, r: [
+            { t: '“그럼 당신은 사본이 아니에요. 이어진 사람이에요.”', aff: 13, ten: 4, rec: true, r: [
               { w: '루나', t: '…이어진 사람. 그런 말, 처음 들어요.' },
               { w: 'n', t: '그녀가 스크린을 본다. 꺼진 화면에 두 사람의 그림자가 비친다.' }
             ] },
@@ -1055,7 +1031,7 @@ const XN = {
           video: { cap: '꺼진 스크린에 두 사람의 그림자', tags: ['#영화관', '#그림자', '#5초'] }
         },
         {
-          n: 5, ch: '5화', place: '기억 거래소 · 심장부', time: '03:40', mood: '#E11D48',
+          n: 5, ch: '5화', place: '기억 거래소 · 심장부', time: '03:40', mood: '#E11D48', vis: 'Heart of the memory exchange at 03:40, walls made of hundreds of glowing capsules that light up in unison. She stands small at the center, wide symmetrical shot, cold violet glow.',
           title: '값',
           nar: [
             '거래소 심장부. 수백 개의 캡슐이 벽을 이룬다. 그중 하나가 당신의 것이다.',
@@ -1066,7 +1042,7 @@ const XN = {
             { w: '루나', t: '근데 손님은 20년을 잃은 채로 살아왔잖아요. 그건 제가 뺏은 거예요.' }
           ],
           choices: [
-            { t: '“당신을 뺏는 거라면, 그 기억은 필요 없어요.”', aff: 13, ten: 6, r: [
+            { t: '“당신을 뺏는 거라면, 그 기억은 필요 없어요.”', aff: 13, ten: 6, rec: true, r: [
               { w: '루나', t: '…그런 대답은 예상 못 했어요.' },
               { w: 'n', t: '그녀가 캡슐을 벽에 되돌린다. 손이 조금 떨리지만, 확실하게.' }
             ] },
@@ -1087,7 +1063,7 @@ const XN = {
           video: { cap: '캡슐들이 일제히 빛난다', tags: ['#빛', '#SF', '#5초'] }
         },
         {
-          n: 6, ch: '마지막 화', place: '네오서울 · 옥상', time: '04:10', mood: '#DC2626',
+          n: 6, ch: '마지막 화', place: '네오서울 · 옥상', time: '04:10', mood: '#DC2626', vis: 'Neo-Seoul rooftop at 04:10 after the rain. She turns back toward the camera, the sleeping city breathing below, wet concrete, pre-dawn violet, wide melancholic shot.',
           title: '2099년의 우리',
           nar: [
             '새벽 네 시 십 분. 비가 그쳤다. 옥상에서 도시가 숨 쉰다.',
@@ -1099,7 +1075,7 @@ const XN = {
           ],
           final: true,
           choices: [
-            { t: '“기억도, 당신도. 둘 다 가지고 갈게요.”', aff: 20, ten: 4, r: [
+            { t: '“기억도, 당신도. 둘 다 가지고 갈게요.”', aff: 20, ten: 4, rec: true, r: [
               { w: '루나', t: '그거, 안 되는 거 알잖아요.' },
               { w: 'n', t: '“안 되는 걸 되게 만드는 게, 이 도시에서 제일 비싼 거래라며.”' }
             ] },
@@ -1208,13 +1184,7 @@ const XN = {
       { src: 'assets/cast-chaea-4.jpg', k: 'CLOSE', cap: '클로즈 · 마당의 달빛 아래', tags: ['#클로즈', '#달빛', '#한복'] },
       { src: 'assets/cast-chaea-5.jpg', k: 'FILM CUT', cap: '필름컷 · 서원의 밤', tags: ['#필름컷', '#서원', '#밤'] }
     ],
-    voices: {
-      '공자님, 달이 기울었습니다. 이 시간에 깨어 계셨군요.': 'assets/voice-chaea-1.mp3',
-      '서고의 등불이 흔들립니다. 공자님이 오실 줄 알았습니다.': 'assets/voice-chaea-2.mp3',
-      '연못가에 앉아 있습니다. 물에 비치지 않아서, 조금 외롭습니다.': 'assets/voice-chaea-3.mp3',
-      '공자님, 말씀을 아껴도 됩니다. 저는 백 년을 기다리는 데 익숙합니다.': 'assets/voice-chaea-4.mp3',
-      '이 서원에는 소리가 잘 들립니다. 공자님의 발소리도, 처음부터 알고 있었습니다.': 'assets/voice-chaea-5.mp3'
-    },
+    voices: {},
     still: 'assets/scene-chaea.jpg',
     clip: 'assets/clip-chaea.webp',
     clipAudio: 'assets/clip-chaea.m4a',
@@ -1224,7 +1194,7 @@ const XN = {
       logline: '백 년 된 약속이 잠든 서원. 달빛 아래에서만 만날 수 있는 여인.',
       scenes: [
         {
-          n: 1, ch: '1화', place: '서원 · 금지된 서고', time: '달빛', mood: '#DC2626',
+          n: 1, ch: '1화', place: '서원 · 금지된 서고', time: '달빛', mood: '#DC2626', vis: 'Joseon-era seowon courtyard at night under a low moon. A young Korean woman in pale hanbok stands in the forbidden library, paper lanterns swaying, blue moonlight on wooden beams, silk sleeves moving in the wind.',
           title: '금서',
           nar: [
             '달이 기울었다. 서원의 마당은 물빛이고, 기와 위로 바람이 지나간다.',
@@ -1235,7 +1205,7 @@ const XN = {
             { w: '채아', t: '그런데 오늘은 열려 있네요. …공자님이 여신 것 아니지요?' }
           ],
           choices: [
-            { t: '“제가 열었습니다. 죄를 물으신다면 받겠습니다.”', aff: 9, ten: 4, r: [
+            { t: '“제가 열었습니다. 죄를 물으신다면 받겠습니다.”', aff: 9, ten: 4, rec: true, r: [
               { w: '채아', t: '…정직하시네요. 서원 사람들은 다들 아니라고만 하는데.' },
               { w: 'n', t: '그녀가 책을 덮고 일어난다. 치맛자락이 달빛에 물들어 흐른다.' }
             ] },
@@ -1256,7 +1226,7 @@ const XN = {
           video: { cap: '등불이 흔들리고, 그녀가 눈을 든다', tags: ['#판타지', '#달빛', '#5초'] }
         },
         {
-          n: 2, ch: '2화', place: '서고 · 비', time: '밤비', mood: '#7F1D1D',
+          n: 2, ch: '2화', place: '서고 · 비', time: '밤비', mood: '#7F1D1D', vis: 'Library interior during night rain. She turns a yellowed page by candlelight, rain drumming on the tiled roof, warm flame against cold blue shadows, close detail.',
           title: '백 년의 글씨',
           nar: [
             '밤비가 내린다. 서고 지붕을 두드리는 소리가 규칙적이다.',
@@ -1267,7 +1237,7 @@ const XN = {
             { w: '채아', t: '제가 쓴 글씨입니다. 백 년 전에.' }
           ],
           choices: [
-            { t: '“무슨 약속이었소?”', aff: 11, ten: 6, r: [
+            { t: '“무슨 약속이었소?”', aff: 11, ten: 6, rec: true, r: [
               { w: '채아', t: '한 사람과의 약속이었습니다. 그 사람은… 공자님과 아주 닮았습니다.' },
               { w: 'n', t: '그녀가 책장을 넘긴다. 그림 한 장. 두 사람이 달빛 아래 서 있다.' }
             ] },
@@ -1288,7 +1258,7 @@ const XN = {
           video: { cap: '밤비가 내리고, 그녀가 책장을 넘긴다', tags: ['#비', '#서고', '#5초'] }
         },
         {
-          n: 3, ch: '3화', place: '서원 · 사랑방', time: '한낮', mood: '#D8C08A',
+          n: 3, ch: '3화', place: '서원 · 사랑방', time: '한낮', mood: '#D8C08A', vis: 'Seowon guest room at midday. Elders seated in shadow, wedding documents on a low table, her silhouette in the doorway, long shadows across the courtyard, muted gold.',
           title: '혼사',
           nar: [
             '한낮. 사랑방에 집안 어른들이 모였다. 당신의 혼사가 정해졌다. 상대는 한양의 명문가.',
@@ -1299,7 +1269,7 @@ const XN = {
             { w: '채아', t: '잘 되셨네요. …저는 그 말을 백 년 동안 준비했는데, 막상 하니 어렵군요.' }
           ],
           choices: [
-            { t: '“나는 그 혼사를 하지 않겠소.”', aff: 13, ten: 7, r: [
+            { t: '“나는 그 혼사를 하지 않겠소.”', aff: 13, ten: 7, rec: true, r: [
               { w: '채아', t: '공자님, 그런 말은 하지 마세요. 저는 그 말을 붙잡을 수가 없습니다.' },
               { w: 'n', t: '그녀가 달빛 속에서 옅어진다. 붙잡으려 하면 더 옅어진다.' }
             ] },
@@ -1320,7 +1290,7 @@ const XN = {
           video: { cap: '마당의 그림자가 길게 늘어진다', tags: ['#한낮', '#그림자', '#5초'] }
         },
         {
-          n: 4, ch: '4화', place: '서원 · 연못', time: '달이 기우는 밤', mood: '#991B1B',
+          n: 4, ch: '4화', place: '서원 · 연못', time: '달이 기우는 밤', mood: '#991B1B', vis: 'Seowon pond as the moon sinks. Her reflection is faint and incomplete on the water, sleeves beginning to fade into mist, lilies, silver-blue light, slow push-in.',
           title: '달이 기울면',
           nar: [
             '달이 기운다. 그녀의 모습이 조금씩 흐려진다. 손끝이, 소매가, 목소리가.',
@@ -1331,7 +1301,7 @@ const XN = {
             { w: '채아', t: '대신 공자님이… 백 년을 여기 계셔야 합니다. 그러실 수 있습니까?' }
           ],
           choices: [
-            { t: '“백 년이든 천 년이든, 여기 있겠소.”', aff: 13, ten: 8, r: [
+            { t: '“백 년이든 천 년이든, 여기 있겠소.”', aff: 13, ten: 8, rec: true, r: [
               { w: '채아', t: '…그 말, 백 년 전에도 들었습니다. 그래서 더 무섭습니다.' },
               { w: 'n', t: '그녀의 손이 잠깐 실체를 가진다. 아주 차갑고, 아주 짧게.' }
             ] },
@@ -1352,7 +1322,7 @@ const XN = {
           video: { cap: '연못의 달이 흔들린다', tags: ['#달빛', '#연못', '#5초'] }
         },
         {
-          n: 5, ch: '5화', place: '서원 · 제단', time: '새벽', mood: '#B91C1C',
+          n: 5, ch: '5화', place: '서원 · 제단', time: '새벽', mood: '#B91C1C', vis: 'Seowon altar before dawn. Two hands reach toward each other over a stone altar, candle flames bending, mist, deep indigo, intimate two-shot.',
           title: '약속의 제단',
           nar: [
             '새벽. 서원 뒤편의 제단. 백 년 전, 두 사람이 마지막으로 함께 섰던 자리.',
@@ -1363,7 +1333,7 @@ const XN = {
             { w: '채아', t: '공자님, 손을 주시겠습니까.' }
           ],
           choices: [
-            { t: '(손을 내밀어 겹친다)', aff: 13, ten: 6, r: [
+            { t: '(손을 내밀어 겹친다)', aff: 13, ten: 6, rec: true, r: [
               { w: 'n', t: '차가운 손. 하지만 이번엔 사라지지 않는다.' },
               { w: '채아', t: '…따뜻하네요. 이게 사람의 온도였군요.' }
             ] },
@@ -1384,7 +1354,7 @@ const XN = {
           video: { cap: '제단의 촛불이 흔들린다', tags: ['#촛불', '#판타지', '#5초'] }
         },
         {
-          n: 6, ch: '마지막 화', place: '서원 · 동트는 마당', time: '여명', mood: '#BE6B7A',
+          n: 6, ch: '마지막 화', place: '서원 · 동트는 마당', time: '여명', mood: '#BE6B7A', vis: 'Courtyard at first light. She stands in the gray-blue dawn as her sleeves become translucent, dawn light passing through her, ginkgo leaves falling, wide melancholic shot.',
           title: '달빛 아래 맺은 약속',
           nar: [
             '동이 튼다. 마당이 점점 회백색이 된다. 그녀의 옷자락이 빛을 통과하기 시작한다.',
@@ -1396,7 +1366,7 @@ const XN = {
           ],
           final: true,
           choices: [
-            { t: '“약속하겠소. 이 서원에서, 백 년이든 그 이상이든.”', aff: 20, ten: 5, r: [
+            { t: '“약속하겠소. 이 서원에서, 백 년이든 그 이상이든.”', aff: 20, ten: 5, rec: true, r: [
               { w: '채아', t: '…후회하실 겁니다. 그래도, 고맙습니다.' },
               { w: 'n', t: '해가 뜬다. 그녀의 손이 처음으로, 햇빛 속에서도 남아 있다.' }
             ] },

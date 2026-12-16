@@ -8,15 +8,22 @@
 <meta name="description" content="XENARIO Alpha Test — CAST 5인과 함께하는 인터랙티브 시나리오 플레이 · 1:1 음성 채팅 · 장면 이미지/영상 생성">
 <meta property="og:title" content="XENARIO · Alpha Test">
 <meta property="og:description" content="CAST 5인 시나리오 플레이 · 1:1 음성 채팅 · 장면 생성">
-<meta property="og:image" content="https://xenario-alpha.vercel.app/assets/cast-luna-1.jpg">
+<meta property="og:image" content="https://xenario-alpha.vercel.app/assets/logo-xenario.png">
 <meta property="og:url" content="https://xenario-alpha.vercel.app/">
-<link rel="stylesheet" href="styles.css?v=0115">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="styles.css?v=0116">
 </head>
 <body>
 <div class="app">
   <header class="hdr">
     <div class="hdr-top">
-      <button class="wordmark" id="brandHome" type="button" aria-label="XENARIO 홈으로">XENARIO</button>
+      <button class="wordmark" id="brandHome" type="button" aria-label="XENARIO 홈으로">
+        <img class="mark" src="assets/logo-xenario.svg" alt="" width="26" height="26"><span class="wm-t">XENARIO</span>
+      </button>
       <span class="alpha">ALPHA TEST</span>
       <div class="hdr-right"><span class="rec-dot"></span>5 CAST · LIVE</div>
     </div>
@@ -42,7 +49,9 @@
 <audio id="vaudio" preload="auto"></audio>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=0115"></script>
-<script src="app.js?v=0115"></script>
+<script src="data.js?v=0116"></script>
+<script src="chatplus.js?v=0116"></script>
+<script src="voices.js?v=0116"></script>
+<script src="app.js?v=0116"></script>
 </body>
 </html>

@@ -1,0 +1,14 @@
+{
+  "name": "XENARIO · Alpha Test",
+  "short_name": "XENARIO",
+  "description": "CAST 5인과 함께하는 인터랙티브 시나리오 플레이",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0708",
+  "theme_color": "#0B0708",
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "assets/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/favicon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

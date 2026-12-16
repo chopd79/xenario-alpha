@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="XENARIO">
+  <title>XENARIO — 갈라지는 시나리오, 곧 재생</title>
+  <defs>
+    <linearGradient id="crim" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF7A93"/>
+      <stop offset=".45" stop-color="#E11D48"/>
+      <stop offset="1" stop-color="#7F1D1D"/>
+    </linearGradient>
+    <linearGradient id="crim2" x1="54" y1="6" x2="10" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF8FA6"/>
+      <stop offset=".5" stop-color="#C81E45"/>
+      <stop offset="1" stop-color="#5C1212"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="32" y1="22" x2="32" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF8F3"/>
+      <stop offset="1" stop-color="#F3D6CE"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="32" cy="32" r="26" gradientUnits="userSpaceOnUse">
+      <stop offset=".45" stop-color="#E11D48" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#E11D48" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="disc"><circle cx="32" cy="32" r="27.5"/></clipPath>
+  </defs>
+
+  <circle cx="32" cy="32" r="31" fill="#0B0708"/>
+  <circle cx="32" cy="32" r="30.2" fill="none" stroke="url(#crim)" stroke-width="1.6" opacity=".9"/>
+  <circle cx="32" cy="32" r="26" fill="url(#glow)"/>
+
+  <!-- 두 개의 필름 스트립이 교차해 X(갈라지는 시나리오)를 이룹니다 -->
+  <g clip-path="url(#disc)">
+    <g transform="rotate(38 32 32)">
+      <rect x="-6" y="25.4" width="76" height="13.2" rx="3.4" fill="url(#crim2)"/>
+      <g fill="#0B0708" opacity=".88">
+        <rect x="0" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="8" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="16" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="24" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="32" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="40" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="48" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="56" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="64" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="4" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="12" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="20" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="28" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="36" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="44" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="52" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="60" y="34" width="4.2" height="2.9" rx="1"/>
+      </g>
+    </g>
+
+    <g transform="rotate(-38 32 32)">
+      <rect x="-6" y="25.4" width="76" height="13.2" rx="3.4" fill="url(#crim)"/>
+      <g fill="#0B0708" opacity=".88">
+        <rect x="0" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="8" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="16" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="24" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="32" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="40" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="48" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="56" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="64" y="27.2" width="4.2" height="2.9" rx="1"/>
+        <rect x="4" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="12" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="20" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="28" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="36" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="44" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="52" y="34" width="4.2" height="2.9" rx="1"/>
+        <rect x="60" y="34" width="4.2" height="2.9" rx="1"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- 교차점의 재생 삼각형: 시나리오가 '재생'되는 순간 -->
+  <path d="M28.2 24.4 L41.8 32 L28.2 39.6 Z" fill="url(#cream)" stroke="#0B0708" stroke-width="1.1" stroke-linejoin="round"/>
+
+  <!-- 갈라져 나가는 한 갈래 -->
+  <circle cx="49.5" cy="14.5" r="2" fill="#FFD9DF"/>
+  <circle cx="51" cy="15" r="3.6" fill="none" stroke="#FFD9DF" stroke-width=".7" opacity=".35"/>
+</svg>

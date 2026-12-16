@@ -31,8 +31,16 @@ module.exports = async function handler(req, res) {
   }
   body = body || {};
 
-  var prompt = String(body.prompt == null ? '' : body.prompt).trim().slice(0, 1500);
-  if (!prompt) return fal.json(res, 400, { ok: false, error: 'missing_prompt', message: 'prompt가 필요합니다.' });
+  /* 영상 모델은 프롬프트의 한국어 문장을 화면에 자막처럼 그려 버립니다.
+     (예: '젖은 사진 세 장' 대사가 깨진 한글 자막으로 굽는 문제)
+     그래서 서버에서도 한글을 모두 걷어내고, 글자 금지 제약을 항상 덧붙입니다. */
+  var NO_TEXT = ' No text of any kind in the frame: no Korean or English letters, no subtitles, no captions, no signs with words, no watermark, no logo, no UI. Clean cinematic footage only.';
+  var rawPrompt = String(body.prompt == null ? '' : body.prompt);
+  var stripped = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(rawPrompt);
+  var prompt = rawPrompt.replace(/[가-힣ㄱ-ㅎㅏ-ㅣ]+/g, ' ').replace(/[“”"『』]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!prompt) prompt = 'Cinematic single shot from an interactive Korean drama film, soft practical light, shallow depth of field.';
+  if (prompt.length > 1100) prompt = prompt.slice(0, 1100).replace(/\s+\S*$/, '');
+  prompt += NO_TEXT;
 
   var imageUrl = typeof body.image_url === 'string' ? body.image_url.trim() : '';
   if (imageUrl && !/^https:\/\/[^\s"']+$/i.test(imageUrl)) {
@@ -84,6 +92,7 @@ module.exports = async function handler(req, res) {
     queue_position: typeof d.queue_position === 'number' ? d.queue_position : 0,
     model: model,
     mode: imageUrl ? 'image-to-video' : 'text-to-video',
-    duration: dur
+    duration: dur,
+    prompt_sanitized: stripped
   });
 };

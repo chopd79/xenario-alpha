@@ -614,3 +614,60 @@ html[data-wide] body{min-height:100dvh}
 .galbrand:focus-visible,.lbbrand:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:3px}
 .gal .galh .gw b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb .lbh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ───────────── v0.1.6 : XENARIO 로고 · 추천 답변 · 영상 사운드 ───────────── */
+.wordmark{display:inline-flex;align-items:center;gap:8px;padding-left:0}
+.wordmark .mark{width:26px;height:26px;flex:0 0 auto;border-radius:50%;
+  box-shadow:0 0 0 1px rgba(255,255,255,.10),0 6px 18px -10px rgba(225,29,72,.95);transition:.2s}
+.wordmark:hover .mark{filter:brightness(1.18) saturate(1.08);box-shadow:0 0 0 1px rgba(255,138,158,.45),0 8px 22px -10px rgba(225,29,72,1)}
+.wm-t{display:inline-block;font-family:var(--f-latin);font-weight:600;font-size:17px;letter-spacing:.42em;line-height:1;
+  background:linear-gradient(100deg,#fff 20%,#FFD2D9 60%,#E11D48 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;padding-left:.42em}
+.galbrand,.lbbrand{display:inline-flex;align-items:center;gap:6px}
+.galbrand .mark,.lbbrand .mark{width:16px;height:16px;border-radius:50%;flex:0 0 auto}
+.galbrand span,.lbbrand span{background:linear-gradient(100deg,#fff 20%,#FFD2D9 60%,#E11D48 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* 제나리오 추천 답변 — 반짝임 + 은은한 글로우 */
+.choices .ch{position:relative;overflow:hidden}
+.ch .ct{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.ch .ct .cx{display:block}
+.ch.rec{
+  border-color:rgba(255,120,144,.55);
+  background:linear-gradient(120deg,rgba(225,29,72,.22),rgba(127,29,29,.14) 65%,rgba(255,92,122,.10));
+  animation:recGlow 3.4s ease-in-out infinite;
+}
+.ch.rec:active{background:linear-gradient(120deg,rgba(225,29,72,.34),rgba(127,29,29,.2))}
+.ch.rec .n{color:#FFC7D2}
+.ch.rec .arw{color:#FFD3DC}
+.recb{display:inline-flex;align-items:center;gap:4px;width:fit-content;
+  font-family:var(--f-num);font-size:9.5px;letter-spacing:.15em;line-height:1;
+  color:#FFE6EB;padding:3px 8px 2px;border-radius:100px;
+  border:1px solid rgba(255,148,168,.5);background:rgba(225,29,72,.24)}
+.recb i{font-style:normal;font-size:10px;color:#FFE7B0;text-shadow:0 0 8px rgba(255,225,150,.95);animation:sparkSpin 4.5s linear infinite}
+.ch .shine{position:absolute;inset:-45% -65%;pointer-events:none;
+  background:linear-gradient(104deg,transparent 36%,rgba(255,255,255,.05) 44%,rgba(255,236,240,.42) 50%,rgba(255,255,255,.05) 56%,transparent 64%);
+  transform:translateX(-72%);animation:recSweep 3.8s cubic-bezier(.45,0,.2,1) infinite}
+.ch .spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#FFE9EF;pointer-events:none;
+  box-shadow:0 0 8px 2px rgba(255,190,205,.8);opacity:0;animation:twinkle 2.8s ease-in-out infinite}
+.ch .spark.s1{top:9px;right:16px;animation-delay:.2s}
+.ch .spark.s2{bottom:11px;right:36px;width:3px;height:3px;animation-delay:1.1s}
+.ch .spark.s3{top:48%;right:9px;width:2.5px;height:2.5px;animation-delay:1.9s}
+@keyframes recSweep{0%{transform:translateX(-72%) rotate(2deg)}60%,100%{transform:translateX(72%) rotate(2deg)}}
+@keyframes recGlow{
+  0%,100%{box-shadow:0 0 0 1px rgba(255,138,158,.16),0 10px 30px -18px rgba(225,29,72,1),0 0 18px -12px rgba(255,92,122,.8)}
+  50%{box-shadow:0 0 0 1px rgba(255,160,178,.4),0 12px 34px -16px rgba(225,29,72,1),0 0 26px -8px rgba(255,92,122,1)}
+}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.15)}70%{opacity:.25;transform:scale(.7)}}
+@keyframes sparkSpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
+@media (prefers-reduced-motion: reduce){
+  .ch.rec{animation:none;border-color:rgba(255,120,144,.6);box-shadow:0 0 0 1px rgba(255,138,158,.3)}
+  .ch .shine,.ch .spark{display:none}
+  .recb i{animation:none}
+}
+@media (max-width:420px){
+  .wordmark .mark{width:23px;height:23px}
+  .wm-t{font-size:16px;letter-spacing:.3em;padding-left:.3em}
+}
+.frame .stale{margin-top:8px;font-size:10.5px;line-height:1.55;color:#FFC9A8;background:rgba(255,146,94,.10);
+  border:1px solid rgba(255,146,94,.28);border-radius:9px;padding:7px 9px}

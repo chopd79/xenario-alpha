@@ -352,8 +352,24 @@
 
     var choicesHTML = '';
     if (!p.react) {
+      var recIdx = -1;
+      for (var ri = 0; ri < sc.choices.length; ri++) if (sc.choices[ri].rec) { recIdx = ri; break; }
+      if (recIdx < 0) {
+        var bs = -1e9;
+        for (var rj = 0; rj < sc.choices.length; rj++) {
+          var sv = (sc.choices[rj].aff || 0) + (sc.choices[rj].ten || 0) * 0.5;
+          if (sv > bs) { bs = sv; recIdx = rj; }
+        }
+      }
       choicesHTML = '<div class="choices">' + sc.choices.map(function (ch, i) {
-        return '<button class="ch" data-ch="' + i + '"><span class="n">0' + (i + 1) + '</span><span>' + esc(ch.t) + '</span><span class="arw">▸</span></button>';
+        var rec = i === recIdx;
+        return '<button class="ch' + (rec ? ' rec' : '') + '" data-ch="' + i + '"' + (rec ? ' aria-label="제나리오 추천 답변: ' + esc(ch.t) + '"' : '') + '>' +
+          '<span class="n">0' + (i + 1) + '</span>' +
+          '<span class="ct"><span class="cx">' + esc(ch.t) + '</span>' +
+            (rec ? '<span class="recb"><i aria-hidden="true">✦</i>제나리오 추천 답변</span>' : '') +
+          '</span>' +
+          (rec ? '<span class="shine" aria-hidden="true"></span><span class="spark s1" aria-hidden="true"></span><span class="spark s2" aria-hidden="true"></span><span class="spark s3" aria-hidden="true"></span>' : '') +
+          '<span class="arw">▸</span></button>';
       }).join('') + '</div>' +
         '<div class="freerow"><input id="freeIn" type="text" maxlength="120" placeholder="직접 대사 입력 — 하고 싶은 말을 적어보세요"><button class="send" id="freeSend">↑</button></div>';
     } else {
@@ -515,7 +531,7 @@
     var inner;
     if (it.kind === 'video') {
       inner = '<div class="fimg clip">' + videoMediaHTML(it, c0) +
-        '<span class="vbadge">' + (it.videoUrl ? '🎬 AI 5s · FAL' : '🎬 5s LOOP') + '</span>' +
+        '<span class="vbadge">' + (it.videoUrl ? (it.ver >= 2 ? '🎬 AI 5s · FAL' : '🎬 AI 5s · 이전 버전') : '🎬 5s LOOP') + '</span>' +
         '<button class="snd" data-snd="' + it.id + '" data-vid="vid-' + it.id + '" data-aud="aud-' + it.id + '" aria-label="사운드">🔈</button>' +
         (it.videoUrl ? '' : '<audio id="aud-' + it.id + '" src="' + (c0.clipAudio || '') + '" loop preload="none"></audio>') + '</div>';
     } else {
@@ -526,6 +542,8 @@
     return '<div class="frame">' + inner +
       '<div class="fbody"><div class="fh"><span class="live">● GENERATED</span> · SCENE ' + ('0' + it.scene).slice(-2) + ' · ' + (it.kind === 'video' ? 'VIDEO 5s' : 'STILL') + '</div>' +
       '<div class="cap">' + esc(it.cap) + '</div><div class="tags">' + tags + '</div>' +
+      (it.kind === 'video' && it.videoUrl && !(it.ver >= 2)
+        ? '<div class="stale">이전 버전에서 만든 영상이라 자막이 함께 구워졌을 수 있어요 · 다시 생성하면 깨끗한 영상으로 만들어집니다</div>' : '') +
       '<div class="save">🎞️ 컬렉션에 저장됨 · ' + esc(it.at) + '</div></div></div>';
   }
 
@@ -533,18 +551,59 @@
     if (!WEB || !c) return '<img src="' + poster + '" alt="">';
     var vid = 'vid-' + sfx;
     var fb = 'fb-' + sfx;
-    return '<video id="' + vid + '" class="vmp4" autoplay loop muted playsinline preload="auto" poster="' + poster + '">' +
+    return '<video id="' + vid + '" class="vmp4" autoplay loop playsinline preload="auto" poster="' + poster + '">' +
       '<source src="' + mp4Of(c) + '" type="video/mp4"></video>' +
       '<img id="' + fb + '" class="vfall" src="' + poster + '" alt="" hidden>';
   }
 
-  /* AI가 만든 MP4(videoUrl)가 있으면 그것을, 없으면 사전 제작 MP4를 씁니다. */
+  /* AI가 만든 MP4(videoUrl)가 있으면 그것을, 없으면 사전 제작 MP4를 씁니다.
+     영상은 처음부터 소리가 켜진 상태(muted=false)로 재생을 시도합니다. */
   function videoMediaHTML(it, c, sfx) {
     var pre = sfx || it.id;
     if (!it.videoUrl) return clipMediaHTML(pre, c, it.asset);
     var poster = it.asset || '';
-    return '<video id="vid-' + pre + '" class="vmp4" autoplay loop muted playsinline preload="auto" poster="' + poster + '" src="' + esc(it.videoUrl) + '"></video>' +
+    return '<video id="vid-' + pre + '" class="vmp4" autoplay loop playsinline preload="auto" poster="' + poster + '" src="' + esc(it.videoUrl) + '"></video>' +
       '<img id="fb-' + pre + '" class="vfall" src="' + poster + '" alt="" hidden>';
+  }
+
+  /* 스피커 버튼의 표시를 실제 음소거 상태와 맞춥니다. */
+  function syncSndBtn(v) {
+    if (!v) return;
+    var box = v.parentNode; if (!box) return;
+    var b = box.querySelector('.snd'); if (!b) return;
+    var on = !v.muted && !v.paused;
+    b.classList.toggle('on', on);
+    b.textContent = on ? '🔊' : '🔈';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
+  }
+
+  /* 사용자가 버튼을 누르지 않아도 시작부터 소리가 나도록:
+     소리 켠 재생을 먼저 시도하고, 브라우저가 막으면 무음으로 재생한 뒤
+     다음 화면 터치에서 자동으로 소리를 켭니다. */
+  function armVideoSound(v) {
+    if (!v) return;
+    try { v.volume = 0.7; v.muted = false; } catch (e) { }
+    var pr = v.play();
+    if (pr && pr.catch) pr.catch(function () {
+      try { v.muted = true; } catch (e) { }
+      var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () { });
+      if (pendingSoundVideos.indexOf(v) === -1) pendingSoundVideos.push(v);
+      syncSndBtn(v);
+    });
+    v.addEventListener('volumechange', function () { syncSndBtn(v); });
+    ['playing', 'pause', 'ended'].forEach(function (ev) { v.addEventListener(ev, function () { syncSndBtn(v); }); });
+    syncSndBtn(v);
+  }
+  function flushPendingSound() {
+    if (!pendingSoundVideos.length) return;
+    var arr = pendingSoundVideos.slice();
+    pendingSoundVideos.length = 0;
+    arr.forEach(function (v) {
+      try { v.muted = false; v.volume = 0.7; } catch (e) { }
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () { });
+      syncSndBtn(v);
+    });
   }
 
   function bindVideoFallback(scope) {
@@ -557,12 +616,11 @@
       if (src) src.addEventListener('error', fail);
       v.addEventListener('playing', function () { if (img) img.hidden = true; });
       v.addEventListener('loadeddata', function () { if (img) img.hidden = true; });
-      var tryPlay = function () { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); };
-      tryPlay();
+      armVideoSound(v);
       if (window.IntersectionObserver) {
         try {
           var io = new IntersectionObserver(function (es) {
-            es.forEach(function (e) { if (e.isIntersecting) tryPlay(); });
+            es.forEach(function (e) { if (e.isIntersecting) armVideoSound(v); });
           }, { threshold: 0.2 }); io.observe(v);
         } catch (e) { }
       }
@@ -580,15 +638,21 @@
             v.muted = false; v.volume = 0.7;
             var pl = v.play(); if (pl && pl.catch) pl.catch(function () { });
             if (a) a.pause();
-            b.textContent = '🔊'; b.classList.add('on');
           } else {
-            v.muted = true; b.textContent = '🔈'; b.classList.remove('on');
+            v.muted = true;
           }
+          syncSndBtn(v);
+          dbg('video', { id: v.id, muted: v.muted, volume: v.volume, paused: v.paused });
           return;
         }
         if (!a) return;
-        if (a.paused) { a.volume = 0.7; a.play().then(function () { b.textContent = '🔊'; b.classList.add('on'); }).catch(function () { }); }
-        else { a.pause(); b.textContent = '🔈'; b.classList.remove('on'); }
+        if (a.paused) {
+          a.volume = 0.7;
+          a.play().then(function () { b.textContent = '🔊'; b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); })
+            .catch(function () { });
+        } else {
+          a.pause(); b.textContent = '🔈'; b.classList.remove('on'); b.setAttribute('aria-pressed', 'false');
+        }
       };
     });
   }
@@ -711,17 +775,37 @@
   }
 
   /* 장면 데이터 → fal.ai 프롬프트 (장소·시간·장면 대사·연출 + 사용자 입력) */
+  /* 캐스트별 영문 외형 설명 — 영상 모델에는 한국어 대사/자막을 절대 넣지 않습니다.
+     (한국어 문장이 프롬프트에 들어가면 모델이 화면에 깨진 한글 자막을 그립니다.) */
+  var CAST_LOOK = {
+    seoyeon: 'a 24-year-old Korean woman, long dark hair, black leather trench coat, guarded eyes',
+    harin: 'a 22-year-old Korean woman, wavy brown hair, oversized cream knit sweater, warm and bright',
+    jiwoo: 'a 30-year-old Korean woman doctor, hair in a low bun, navy blazer over a white shirt, tired but composed',
+    luna: 'a young Korean woman with silver-lavender hair, translucent raincoat, calm synthetic gaze',
+    chaea: 'a young Korean woman in pale hanbok with long black hair, translucent sleeves, serene'
+  };
+  var NO_TEXT = 'ABSOLUTELY NO text anywhere in the frame: no Korean or English letters, no subtitles, no captions, no signs with words, no watermark, no logo, no UI, no timestamp. Clean cinematic footage only.';
+
+  function visualOnly(t) {
+    return String(t || '')
+      .replace(/[가-힣ㄱ-ㅎㅏ-ㅣ]+/g, ' ')
+      .replace(/[“”"『』]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function videoPromptOf(c, sc, extra) {
     var p = [];
-    p.push('Cinematic single shot from an interactive Korean drama film.');
-    p.push('Character: ' + c.name + ' (' + (c.genre || 'drama') + ').');
-    p.push('Setting: ' + sc.place + ', ' + sc.time + '.');
-    p.push('Scene: ' + sc.title + ((sc.nar && sc.nar[0]) ? ' — ' + sc.nar[0] : '') + '.');
-    if (sc.video && sc.video.cap) p.push(sc.video.cap + '.');
+    p.push('Cinematic single shot from an interactive Korean drama film, 16:9.');
+    p.push('Character: ' + (CAST_LOOK[c.id] || 'a Korean woman') + '.');
+    var vis = visualOnly(sc.vis || '');
+    if (vis) p.push(vis);
+    else p.push('Setting: a cinematic Korean drama location at night, practical lighting.');
     p.push('Slow subtle camera move, shallow depth of field, 35mm film grain, moody practical lighting, 24fps.');
-    if (extra) p.push('Additional direction: ' + extra + '.');
-    p.push('No on-screen text, no subtitles, no watermark.');
-    return p.join(' ').replace(/\s+/g, ' ').trim().slice(0, 1200);
+    var ex = visualOnly(extra);
+    if (ex) p.push('Additional visual direction: ' + ex + '.');
+    p.push(NO_TEXT);
+    return p.join(' ').replace(/\s+/g, ' ').trim().slice(0, 1300);
   }
 
   function genBoxHTML(tag) {
@@ -869,7 +953,7 @@
       cap: prompt ? base.cap + ' — “' + prompt + '”' : base.cap,
       tags: promptTags(prompt, (base.tags || []).concat(ai ? ['#AI생성', '#fal'] : [])),
       crop: base.crop || { x: '50%', y: '40%', z: 1 },
-      prompt: prompt || '', at: todayLabel() + ' ' + nowHM(), src: 'scene',
+      prompt: prompt || '', at: todayLabel() + ' ' + nowHM(), src: 'scene', ver: 2,
       place: sc.place
     };
     if (ai) { item.videoUrl = opt.videoUrl; item.ai = true; }
@@ -882,7 +966,14 @@
     toast(added ? (ai ? 'AI 영상 완료 · 보관함에 저장했어요' : '생성 완료 · 컬렉션에 저장했어요') : '컬렉션에 이미 저장된 장면이에요');
   }
 
-  /* ═════════════════ 음성 (TTS mp3 + Web Speech 폴백) ═════════════════ */
+  /* ═════════════════ 음성 (미리 녹음된 여성 MP3 · Web Audio) ═════════════════
+     모든 대화 문장은 assets/voice/*.mp3 로 캐스트별 고정 여성 목소리로 미리 녹음되어 있습니다.
+     재생은 Web Audio를 써서, 첫 터치로 오디오가 열린 뒤에는 자동재생 정책에 막히지 않습니다.
+     MP3가 없는 문장만 Web Speech(한국어 여성 음성 고정)로 읽습니다. */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var actx = null, audioUnlocked = false, bufCache = {}, bufPending = {};
+  var voiceQueue = [], voicePlaying = false, voiceToken = 0, voiceSrcNode = null;
+  var pendingSoundVideos = [];
   var VOICE_TUNE = {
     seoyeon: { rate: 0.92, pitch: 0.86 },
     harin: { rate: 1.06, pitch: 1.18 },
@@ -890,6 +981,55 @@
     luna: { rate: 0.97, pitch: 1.06 },
     chaea: { rate: 0.9, pitch: 1.12 }
   };
+  function dbg(kind, obj) {
+    try {
+      var d = window.__XN_DEBUG = window.__XN_DEBUG || { voice: [], chat: [], video: [] };
+      (d[kind] = d[kind] || []).push(obj);
+    } catch (e) { }
+  }
+
+  function audioCtx() {
+    if (!AC) return null;
+    if (!actx) { try { actx = new AC(); } catch (e) { actx = null; } }
+    return actx;
+  }
+  /* 첫 터치(클릭·키)에서 오디오를 열어 둡니다 — 이후 응답 음성이 자동으로 재생됩니다. */
+  function unlockAudio() {
+    var a = audioCtx();
+    if (a) {
+      if (a.state === 'suspended') { try { a.resume(); } catch (e) { } }
+      if (!audioUnlocked) {
+        audioUnlocked = true;
+        try {
+          var b = a.createBuffer(1, 1, 22050), s = a.createBufferSource();
+          s.buffer = b; s.connect(a.destination); s.start(0);
+        } catch (e) { }
+      }
+    }
+    flushPendingSound();
+  }
+  function voiceSrc(c, text) {
+    var m = (window.XN_VOICES || {})[c.id] || {};
+    return m[text] || (c.voices && c.voices[text]) || null;
+  }
+  function loadBuf(url) {
+    if (bufCache[url]) return Promise.resolve(bufCache[url]);
+    if (bufPending[url]) return bufPending[url];
+    var a = audioCtx();
+    if (!a) return Promise.reject(new Error('no_audio_ctx'));
+    bufPending[url] = fetch(url, { cache: 'force-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('http_' + r.status);
+      return r.arrayBuffer();
+    }).then(function (ab) {
+      return new Promise(function (res, rej) {
+        var p = a.decodeAudioData(ab, res, rej);
+        if (p && p.then) p.then(res, rej);
+      });
+    }).then(function (buf) { bufCache[url] = buf; delete bufPending[url]; return buf; },
+      function (e) { delete bufPending[url]; throw e; });
+    return bufPending[url];
+  }
+
   var voiceList = [];
   function refreshVoices() {
     try { voiceList = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; } catch (e) { voiceList = []; }
@@ -898,12 +1038,14 @@
     if (!voiceList.length) refreshVoices();
     var ko = voiceList.filter(function (v) { return /^ko/i.test(v.lang); });
     if (!ko.length) return null;
-    var pref = ko.filter(function (v) { return /female|여성|Heami|Yuna|Sora|Google|SunHi/i.test(v.name); });
+    var pref = ko.filter(function (v) { return /female|여성|Heami|Yuna|Sora|SunHi|Google/i.test(v.name); });
     return pref[0] || ko[0];
   }
-  function audioSrcOf(c, text) { return (c.voices && c.voices[text]) || null; }
   function stopVoice() {
-    try { var a = $('#vaudio'); a.pause(); a.currentTime = 0; } catch (e) { }
+    voiceToken++;
+    voiceQueue = [];
+    voicePlaying = false;
+    if (voiceSrcNode) { try { voiceSrcNode.onended = null; voiceSrcNode.stop(0); } catch (e) { } voiceSrcNode = null; }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
     markVoice(null);
   }
@@ -914,37 +1056,59 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
-  function webSay(c, text, i) {
-    if (!window.speechSynthesis) { toast('이 브라우저에서는 음성 합성을 쓸 수 없어요'); return; }
-    var clean = String(text).replace(/[“”"]/g, '').replace(/…/g, ' ').trim();
+  /* MP3가 없을 때만 쓰는 Web Speech 폴백 — 한국어 여성 음성을 고정합니다. */
+  function webSay(c, text, i, done) {
+    if (!window.speechSynthesis) { toast('이 브라우저에서는 음성 합성을 쓸 수 없어요'); if (done) done(); return; }
+    var clean = String(text).replace(/[“”"]/g, '').replace(/…/g, ', ').trim();
     var u = new SpeechSynthesisUtterance(clean);
     var v = koFemale(); if (v) u.voice = v;
     u.lang = 'ko-KR';
     var tune = VOICE_TUNE[c.id] || { rate: 1, pitch: 1 };
     u.rate = tune.rate; u.pitch = tune.pitch;
     u.onstart = function () { markVoice(i); };
-    u.onend = function () { markVoice(null); };
-    u.onerror = function () { markVoice(null); };
-    window.speechSynthesis.speak(u);
+    u.onend = function () { markVoice(null); if (done) done(); };
+    u.onerror = function () { markVoice(null); if (done) done(); };
+    try { window.speechSynthesis.speak(u); } catch (e) { if (done) done(); }
   }
-  function speakLine(c, text, i) {
-    stopVoice();
-    var src = audioSrcOf(c, text);
-    if (src) {
-      var a = $('#vaudio');
-      a.src = src; a.volume = 0.95; a.currentTime = 0;
-      a.onended = function () { markVoice(null); };
-      a.onerror = function () { webSay(c, text, i); };
-      var pr = a.play();
-      if (pr && pr.catch) pr.catch(function () { webSay(c, text, i); });
-      markVoice(i);
-      return;
+  function playQueue(token) {
+    if (token !== voiceToken) return;
+    var job = voiceQueue.shift();
+    if (!job) { voicePlaying = false; markVoice(null); return; }
+    markVoice(job.idx);
+    var a = audioCtx();
+    if (!a) { webSay(job.c, job.text, job.idx, function () { playQueue(token); }); return; }
+    if (a.state === 'suspended') { try { a.resume(); } catch (e) { } }
+    loadBuf(job.url).then(function (buf) {
+      if (token !== voiceToken) return;
+      var src = a.createBufferSource();
+      src.buffer = buf; src.connect(a.destination);
+      voiceSrcNode = src;
+      src.onended = function () { if (token !== voiceToken) return; voiceSrcNode = null; playQueue(token); };
+      src.start(0);
+      dbg('voice', { cast: job.c.id, text: job.text, src: job.url, kind: 'mp3' });
+    }, function () {
+      if (token !== voiceToken) return;
+      dbg('voice', { cast: job.c.id, text: job.text, src: job.url || '', kind: 'webspeech' });
+      webSay(job.c, job.text, job.idx, function () { if (token === voiceToken) playQueue(token); });
+    });
+  }
+  /* 문장 배열을 순서대로 읽습니다. append=true면 재생 중인 큐 뒤에 이어 붙입니다. */
+  function speak(c, lines, idxs, append) {
+    unlockAudio();
+    if (!append) stopVoice();
+    var token = voiceToken;
+    for (var k = 0; k < lines.length; k++) {
+      var text = lines[k]; if (!text) continue;
+      var src = voiceSrc(c, text);
+      voiceQueue.push({ c: c, text: text, url: src, idx: idxs ? idxs[k] : null });
     }
-    webSay(c, text, i);
+    if (!voicePlaying && voiceQueue.length) { voicePlaying = true; playQueue(token); }
   }
+  function speakLine(c, text, i) { speak(c, [text], [i], false); }
 
   /* ═════════════════ chat ═════════════════ */
   function heyOf(c) { return { seoyeon: '형사님', harin: '선배', jiwoo: '선생님', luna: '손님', chaea: '공자님' }[c.id] || '당신'; }
+  function plusOf(c) { return (window.XN_CHATPLUS || {})[c.id] || { ask: [], short: [], sad: [], happy: [], angry: [], bridge: [], question: [], name: [], topic: [] }; }
 
   function renderChat() {
     var c = cur(), st = chatOf(c);
@@ -966,6 +1130,14 @@
         '<button class="vb" data-v="' + i + '" aria-pressed="false" title="음성 듣기">🔊 음성</button></div></div>';
     }).join('');
 
+    var plus = plusOf(c);
+    var ctx = st.ctx || {};
+    var chips = c.chat.sug.slice();
+    if (ctx.lastTopic != null && c.chat.rules[ctx.lastTopic]) {
+      var cl = ['아까 그 얘기 더 해줘', c.chat.sug[0], '지금 뭐 해요?'];
+      chips = cl.filter(function (x, j) { return cl.indexOf(x) === j; }).slice(0, 3);
+    }
+
     $('#view-chat').innerHTML =
       '<div class="chattop">' +
         '<button class="mini-b" id="chatGalA" aria-label="' + esc(c.name) + ' 사진 보기"><img class="mini" src="' + c.portrait + '" alt=""></button>' +
@@ -980,7 +1152,7 @@
         ? '<div class="vbar"><span>🔊 음성 자동재생 켜짐</span><span>말풍선의 <b>🔊 음성</b>을 누르면 다시 들을 수 있어요</span></div>'
         : '<div class="vbar off"><span>🔇 음성 자동재생 꺼짐</span><span><b>🔊 음성</b> 버튼으로 한 줄씩 들을 수 있어요</span></div>') +
       '<div class="thread" id="thread"><div class="daymark">' + todayLabel() + ' · 1:1</div>' + bubbles + '</div>' +
-      '<div class="sugs" id="sugs">' + c.chat.sug.map(function (s) { return '<button class="sug">' + esc(s) + '</button>'; }).join('') + '</div>' +
+      '<div class="sugs" id="sugs">' + chips.map(function (s) { return '<button class="sug">' + esc(s) + '</button>'; }).join('') + '</div>' +
       '<div class="composer"><input id="chatIn" type="text" maxlength="200" placeholder="' + esc(c.name) + '에게 말 걸기"><button class="shot" id="chatShot">📸</button><button class="send" id="chatSend">↑</button></div>';
 
     $('#chatPlay').onclick = function () { openPlay(mainSid(c)); };
@@ -1005,7 +1177,7 @@
         var i = parseInt(b.getAttribute('data-v'), 10);
         var m = st.m[i]; if (!m) return;
         if (b.classList.contains('on')) { stopVoice(); return; }
-        speakLine(c, m.t, i);
+        speak(c, [m.t], [i], false);
       };
     });
     var last = st.m[st.m.length - 1];
@@ -1037,27 +1209,109 @@
     } else if (el && el.parentNode) { el.parentNode.removeChild(el); }
   }
 
-  function replyOf(c, text) {
+  /* ── 대화 엔진 v2 ─────────────────────────────────────────────
+     키워드 주제 · 감정 · 질문 · 짧은 대답 · 호칭 · 맥락(직전 주제/질문)을 함께 보고
+     1~2개의 말풍선을 고릅니다. 최근에 쓴 문장은 다시 쓰지 않고(중복 방지),
+     대화가 끊기지 않도록 되묻기 질문을 자연스럽게 섞습니다. */
+  var EMOTION_RES = {
+    sad: /(슬프|슬퍼|우울|외로|힘들|지쳐|지친|피곤|속상|불안|무서|걱정|아파|아프|눈물|포기|그만두)/,
+    happy: /(기뻐|기쁘|행복|신나|즐거|웃겨|좋은 일|잘 됐|성공|합격|뿌듯|설레|칭찬)/,
+    angry: /(화나|화가|짜증|빡치|열받|싫어|미워|억울|분해)/
+  };
+  var SHORT_RE = /^(응|어|아|음|흠|네|넵|예|그래|그래요|ㅇㅇ|ㅋㅋ|ㅎㅎ|아니|아니요|몰라|좋아|싫어|맞아|글쎄|뭐|왜|헐)+$/;
+  var TALK_RE = /(아까|방금|그 얘기|그얘기|그거|그건|전에 말한|조금 전)/;
+
+  function isQuestion(t) {
+    var s = String(t).trim();
+    if (/[?？]/.test(s)) return true;
+    var core = s.replace(/[\s.!~ㅋㅎ]+$/, '').replace(/(요|까|죠|니|냐|래|지|오)\s*$/, '');
+    return /(뭐|무슨|왜|어떻게|어때|언제|어디|누구|몇|맞|있|없|할래|줄래|싶|줄 수|할 수|인가|일까|건가)$/.test(core) ||
+      /^(뭐|왜|어디|언제|누구)/.test(core);
+  }
+  function topicOf(c, text) {
     var t = String(text).toLowerCase().replace(/\s+/g, '');
-    var rules = c.chat.rules;
-    for (var i = 0; i < rules.length; i++) {
-      for (var k = 0; k < rules[i].kw.length; k++) {
-        if (t.indexOf(rules[i].kw[k].toLowerCase()) !== -1) {
-          var arr = rules[i].r; return arr[Math.floor(Math.random() * arr.length)];
-        }
-      }
+    var best = -1, bestScore = 0;
+    c.chat.rules.forEach(function (r, i) {
+      var score = 0;
+      r.kw.forEach(function (k) {
+        var kk = String(k).toLowerCase().replace(/\s+/g, '');
+        if (kk && t.indexOf(kk) !== -1) score += Math.min(3, kk.length / 2 + 0.5);
+      });
+      if (score > bestScore) { bestScore = score; best = i; }
+    });
+    return best;
+  }
+  function freshPick(ctx, pool, gap) {
+    if (!pool || !pool.length) return null;
+    var used = ctx.used || {};
+    var turn = ctx.turn || 0;
+    gap = gap || 24;
+    var fresh = pool.filter(function (l) { return (turn - (used[l] == null ? -999 : used[l])) > gap; });
+    var arr = fresh.length ? fresh : pool;
+    if (arr.length > 3 && Math.random() < 0.65) {
+      var sorted = arr.slice().sort(function (a, b) { return (used[a] == null ? -999 : used[a]) - (used[b] == null ? -999 : used[b]); });
+      arr = sorted.slice(0, 3);
     }
-    var g = c.chat.generic.slice();
-    return g[Math.floor(Math.random() * g.length)];
+    var line = arr[Math.floor(Math.random() * arr.length)];
+    ctx.used = used; used[line] = turn;
+    return line;
+  }
+  function composeReply(c, text, st) {
+    var plus = plusOf(c);
+    var ctx = st.ctx = st.ctx || { turn: 0, used: {}, lastTopic: null, lastAskTurn: null, lastMood: null };
+    ctx.turn = (ctx.turn || 0) + 1;
+    var t = String(text);
+    var q = isQuestion(t);
+    var short = t.replace(/\s/g, '').length <= 4 || SHORT_RE.test(t.replace(/[\s.!~ㅋㅎ]/g, ''));
+    var mood = null;
+    for (var k in EMOTION_RES) if (EMOTION_RES[k].test(t)) { mood = k; break; }
+    var topic = topicOf(c, t);
+    var nameHit = t.indexOf(c.name) !== -1 || t.indexOf(heyOf(c)) !== -1;
+    var talk = TALK_RE.test(t);
+
+    var pool = null, kind = 'generic';
+    var bye = /(잘 자|잘자|자러|굿나잇|good ?night|이제 잘|낮에 봐|내일 봐|바이|안녕히|잘 쉬)/i.test(t);
+    var hi = !bye && /^(안녕|하이|ㅎㅇ|반가|왔어|왔어요|출근|퇴근)/.test(t);
+    if (bye && plus.bye && plus.bye.length) { pool = plus.bye; kind = 'bye'; }
+    else if (hi && plus.hi && plus.hi.length) { pool = plus.hi; kind = 'hi'; }
+    else if (nameHit && plus.name.length) { pool = plus.name; kind = 'name'; }
+    else if (talk && ctx.lastTopic != null && plus.bridge.length && Math.random() < 0.75) { pool = plus.bridge; kind = 'bridge'; }
+    else if (mood && plus[mood] && plus[mood].length) { pool = plus[mood]; kind = mood; }
+    else if (topic >= 0) {
+      var base = c.chat.rules[topic].r.slice();
+      if (plus.topic && plus.topic[topic]) base.push(plus.topic[topic]);
+      pool = base; kind = 'topic' + topic;
+    }
+    else if (q && plus.question.length) { pool = plus.question; kind = 'question'; }
+    else if (short && plus.short.length) { pool = plus.short; kind = 'short'; }
+    else { pool = c.chat.generic; kind = 'generic'; }
+
+    var main = freshPick(ctx, pool);
+    var lines = [main];
+
+    var gap = ctx.lastAskTurn == null ? 9 : (ctx.turn - ctx.lastAskTurn);
+    var wantAsk = !/[\?？]\s*$/.test(main || '') && gap >= 2 && (q || short || mood === 'sad' ? Math.random() < 0.75 : Math.random() < 0.45);
+    if (wantAsk && plus.ask.length) {
+      var ask = freshPick(ctx, plus.ask);
+      if (ask && ask !== main) { lines.push(ask); ctx.lastAskTurn = ctx.turn; }
+    }
+    if (topic >= 0 && topic !== ctx.lastTopic) ctx.lastTopic = topic;
+    else if (topic >= 0) ctx.lastTopic = topic;
+    if (mood) ctx.lastMood = mood;
+    if (ctx.turn > 500) { ctx.turn = 1; ctx.used = {}; }
+    dbg('chat', { cast: c.id, user: t, lines: lines, kind: kind, mood: mood, topic: topic, turn: ctx.turn });
+    return { lines: lines, kind: kind };
   }
 
-  function herSay(c, line, autoplay) {
+  function herSay(c, line, autoplay, appendVoice) {
     var i = pushMsg(c, { r: 'her', t: line });
     renderChat();
-    if (autoplay && VOICE_ON) speakLine(c, line, i);
+    if (autoplay && VOICE_ON) speak(c, [line], [i], !!appendVoice);
     var i3 = $('#chatIn'); if (i3) i3.focus();
+    return i;
   }
 
+  var chatSeq = 0;
   function sendChat() {
     var inp = $('#chatIn'); if (!inp) return;
     var txt = inp.value.trim(); if (!txt) return;
@@ -1068,29 +1322,27 @@
     pushMsg(c, { r: 'me', t: txt });
     renderChat();
     var i2 = $('#chatIn'); if (i2) i2.focus();
+    var st = chatOf(c);
+    var reply = composeReply(c, txt, st);
+    save('xn.chat.' + c.id, st);
     typing(true);
     clearTimeout(chatTimer);
+    var seq = ++chatSeq;
+    var base = 700 + Math.min(1300, txt.length * 45);
     chatTimer = setTimeout(function () {
+      if (seq !== chatSeq) return;
       typing(false);
-      var mp = playOfSid(mainSid(c));
-      var line = replyOf(c, txt);
-      if (mp.s > 0 && !mp.done && Math.random() < 0.28) {
-        var sc = c.scenario.scenes[mp.s];
-        line = line + ' ' + (c.id === 'seoyeon' ? '아까 ' + sc.place + '에서 한 얘기, 아직 마음에 걸려요.' :
-          c.id === 'harin' ? '아까 ' + sc.place + '에서 들려준 이야기, 계속 생각나요.' :
-            c.id === 'jiwoo' ? '아까 ' + sc.place + '에서 한 말, 아직 생각 중이에요.' :
-              c.id === 'luna' ? '아까 ' + sc.place + '에서 본 거, 자꾸 떠올라요.' :
-                '아까 ' + sc.place + '에서의 일, 잊히지 않습니다.');
-      }
-      herSay(c, line, true);
-      if (Math.random() < 0.22 && c.chat.generic.length) {
+      herSay(c, reply.lines[0], true, false);
+      if (reply.lines[1]) {
+        typing(true);
         clearTimeout(chatTimer);
         chatTimer = setTimeout(function () {
+          if (seq !== chatSeq) return;
           typing(false);
-          herSay(c, replyOf(c, txt + ' ' + line), true);
-        }, 1200 + Math.random() * 800);
+          herSay(c, reply.lines[1], true, true);
+        }, 850 + Math.random() * 650);
       }
-    }, 900 + Math.min(1600, txt.length * 55));
+    }, base);
   }
 
   function requestPhoto(fromText) {
@@ -1099,15 +1351,18 @@
     renderChat();
     typing(true);
     clearTimeout(chatTimer);
+    var seq = ++chatSeq;
     chatTimer = setTimeout(function () {
+      if (seq !== chatSeq) return;
       typing(false);
       var ph = c.chat.photo[Math.floor(Math.random() * c.chat.photo.length)];
       var phs = photosOf(c);
       var shot = phs[Math.floor(Math.random() * Math.min(phs.length, 2))] || phs[0];
       pushMsg(c, { r: 'her', t: ph.line });
+      var iLine = load('xn.chat.' + c.id, { m: [] }).m.length - 1;
       pushMsg(c, { r: 'her', img: shot.src, cap: ph.cap });
       renderChat();
-      if (VOICE_ON) speakLine(c, ph.line, load('xn.chat.' + c.id, { m: [] }).m.length - 2);
+      if (VOICE_ON) speak(c, [ph.line], [iLine], false);
       var n = load('xn.chatpic.' + c.id, 0) + 1;
       save('xn.chatpic.' + c.id, n);
       var item = {
@@ -1117,7 +1372,7 @@
       };
       var added = collAdd(item);
       if (added) toast('사진을 받았어요 · 컬렉션에 저장');
-    }, 1300 + Math.random() * 900);
+    }, 1100 + Math.random() * 700);
   }
 
   /* ═════════════════ 갤러리 (캐스트 사진 5장) ═════════════════ */
@@ -1128,7 +1383,7 @@
     var i = Math.max(0, Math.min(ps.length - 1, UI.gal.i));
     var p = ps[i];
     host.innerHTML =
-      '<div class="galh"><button class="galbrand" id="galHome" type="button" aria-label="XENARIO 홈으로">XENARIO</button>' +
+      '<div class="galh"><button class="galbrand" id="galHome" type="button" aria-label="XENARIO 홈으로"><img class="mark sm" src="assets/logo-xenario.svg" alt=""><span>XENARIO</span></button>' +
         '<div class="gw"><b>' + esc(c.name) + '</b><span>' + esc(c.genre) + ' · ' + ps.length + ' PHOTOS</span></div>' +
         '<button class="lbx" id="galX" aria-label="닫기">✕</button></div>' +
       '<div class="galm">' +
@@ -1196,7 +1451,7 @@
         '<button class="snd big" data-snd="lb-' + it.id + '" data-vid="vid-lb-' + it.id + '" data-aud="aud-lb-' + it.id + '">🔈 사운드</button>' +
         (it.videoUrl ? '' : '<audio id="aud-lb-' + it.id + '" src="' + (c.clipAudio || '') + '" loop preload="none"></audio>')
       : '<img src="' + it.asset + '" alt="">';
-    lb.innerHTML = '<div class="lbh"><button class="lbbrand" id="lbHome" type="button" aria-label="XENARIO 홈으로">XENARIO</button>' +
+    lb.innerHTML = '<div class="lbh"><button class="lbbrand" id="lbHome" type="button" aria-label="XENARIO 홈으로"><img class="mark sm" src="assets/logo-xenario.svg" alt=""><span>XENARIO</span></button>' +
       '<b>' + esc(c.name) + ' · ' + (it.kind === 'video' ? '영상' : '사진') + '</b>' +
       '<button class="lbx" id="lbx">✕</button></div>' +
       '<div class="lbm">' + media + '</div>' +
@@ -1247,6 +1502,10 @@
 
   /* ═════════════════ boot ═════════════════ */
   function boot() {
+    window.__XN_DEBUG = { voice: [], chat: [], video: [], version: XN.version || '' };
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+      document.addEventListener(ev, unlockAudio, true);
+    });
     refreshVoices();
     try { if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = refreshVoices; } catch (e) { }
     var h = location.hash || '';
