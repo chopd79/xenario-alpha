@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>XENARIO · Alpha Test</title>
-<meta name="theme-color" content="#090B12">
+<meta name="theme-color" content="#0B0708">
 <meta name="description" content="XENARIO Alpha Test — CAST 5인과 함께하는 인터랙티브 시나리오 플레이 · 1:1 음성 채팅 · 장면 이미지/영상 생성">
 <meta property="og:title" content="XENARIO · Alpha Test">
 <meta property="og:description" content="CAST 5인 시나리오 플레이 · 1:1 음성 채팅 · 장면 생성">
 <meta property="og:image" content="https://chopd79.github.io/xenario-alpha/assets/cast-luna-1.jpg">
 <meta property="og:url" content="https://chopd79.github.io/xenario-alpha/">
-<link rel="stylesheet" href="styles.css?v=0113">
+<link rel="stylesheet" href="styles.css?v=0114">
 </head>
 <body>
 <div class="app">
   <header class="hdr">
     <div class="hdr-top">
-      <span class="wordmark">XENARIO</span>
+      <button class="wordmark" id="brandHome" type="button" aria-label="XENARIO 홈으로">XENARIO</button>
       <span class="alpha">ALPHA TEST</span>
       <div class="hdr-right"><span class="rec-dot"></span>5 CAST · LIVE</div>
     </div>
@@ -30,6 +30,7 @@
 
   <main>
     <section class="view" id="view-home"></section>
+    <section class="view" id="view-cast"></section>
     <section class="view" id="view-play"></section>
     <section class="view" id="view-chat"></section>
     <section class="view" id="view-coll"></section>
@@ -41,7 +42,7 @@
 <audio id="vaudio" preload="auto"></audio>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=0111"></script>
-<script src="app.js?v=0113"></script>
+<script src="data.js?v=0114"></script>
+<script src="app.js?v=0114"></script>
 </body>
 </html>

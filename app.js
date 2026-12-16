@@ -24,7 +24,7 @@
   function ss(k, d) { try { var v = sessionStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { } }
 
-  var UI = { tab: 'play', char: ss('xn.char', CH[0].id), sid: null, gal: null };
+  var UI = { tab: 'play', char: ss('xn.char', CH[0].id), sid: null, gal: null, cast: null, castI: 0 };
   var VOICE_ON = load('xn.voice', true);
   var genTimer = null, genTick = null, chatTimer = null;
   var collFilter = 'all';
@@ -70,17 +70,24 @@
     var keepScroll = false;
     if (seg[0] === 's' && seg[1]) {
       var st = scBySid(seg[1]);
-      UI.tab = 'play'; UI.sid = st.sid; UI.char = st.castId; UI.gal = null;
+      UI.tab = 'play'; UI.sid = st.sid; UI.cast = null; UI.char = st.castId; UI.gal = null;
       ssSet('xn.char', UI.char);
+    } else if (seg[0] === 'cast' && seg[1]) {
+      var cc = byId(seg[1]);
+      var ci = parseInt(seg[2] || '0', 10); if (isNaN(ci) || ci < 0) ci = 0;
+      var cn = photosOf(cc).length;
+      UI.tab = 'play'; UI.sid = null; UI.gal = null; UI.cast = cc.id;
+      UI.castI = ci % cn; UI.char = cc.id; ssSet('xn.char', cc.id);
+      keepScroll = true;
     } else if (seg[0] === 'g' && seg[1]) {
       var idx = parseInt(seg[2] || '0', 10); if (isNaN(idx)) idx = 0;
       UI.gal = { id: byId(seg[1]).id, i: idx };
       UI.char = UI.gal.id; ssSet('xn.char', UI.char);
       keepScroll = true;
     } else if (seg[0] === 'chat' || seg[0] === 'coll' || seg[0] === 'play') {
-      UI.tab = seg[0]; UI.sid = null; UI.gal = null;
+      UI.tab = seg[0]; UI.sid = null; UI.gal = null; UI.cast = null;
     } else {
-      UI.tab = 'play'; UI.sid = null; UI.gal = null;
+      UI.tab = 'play'; UI.sid = null; UI.gal = null; UI.cast = null;
     }
     renderAll();
     if (!keepScroll) { try { window.scrollTo({ top: 0 }); } catch (e) { window.scrollTo(0, 0); } }
@@ -88,6 +95,26 @@
   function openPlay(sid) { go('/s/' + sid); }
   function closePlay() { go('/play'); }
   function setTab(t) { go('/' + t); }
+  function openCast(castId, i) { go('/cast/' + byId(castId).id + '/' + (i || 0)); }
+  function setCastPhoto(i) {
+    if (!UI.cast) return;
+    var cc = byId(UI.cast), ps = photosOf(cc);
+    var idx = ((i % ps.length) + ps.length) % ps.length;
+    UI.castI = idx;
+    var p = '/cast/' + cc.id + '/' + idx;
+    try { history.replaceState({ p: p }, '', '#' + p); } catch (e) { }
+    renderCast();
+  }
+  function goHome() {
+    stopVoice();
+    if (pathNow() === '/play') {
+      UI.tab = 'play'; UI.sid = null; UI.gal = null; UI.cast = null;
+      renderAll();
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+      return;
+    }
+    go('/play');
+  }
   function openGal(castId, i) { go('/g/' + castId + '/' + (i || 0)); }
   function closeGal() {
     var st = history.state;
@@ -154,14 +181,7 @@
         '<span>' + esc(c.name) + '</span></button>';
     }).join('');
     $$('#strip .av').forEach(function (b) {
-      b.onclick = function () {
-        var id = b.getAttribute('data-av');
-        if (UI.sid) { openPlay(mainSid(byId(id))); return; }
-        if (UI.gal) { openGal(id, 0); return; }
-        UI.char = id; ssSet('xn.char', id);
-        renderAll();
-        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { }
-      };
+      b.onclick = function () { openCast(b.getAttribute('data-av'), 0); };
     });
   }
 
@@ -171,10 +191,10 @@
 
     var cardsHTML = CH.map(function (x) {
       var xp = playOfSid(mainSid(x)), pn = photosOf(x).length;
-      return '<div class="card" data-cast="' + x.id + '" role="button" tabindex="0">' +
-        '<button class="thumb" data-gal="' + x.id + '" aria-label="' + esc(x.name) + ' 사진 ' + pn + '장 보기">' +
-          '<img src="' + x.portrait + '" alt="">' +
-          '<span class="pc">📷 ' + pn + '</span></button>' +
+      return '<div class="card" data-cast="' + x.id + '" role="button" tabindex="0" aria-label="' + esc(x.name) + ' 프로필 · 사진 ' + pn + '장 보기">' +
+        '<span class="thumb">' +
+          '<img src="' + x.portrait + '" alt="' + esc(x.name) + '">' +
+          '<span class="pc">📷 ' + pn + '</span></span>' +
         '<div class="body">' +
           '<div class="top"><span class="cn">' + esc(x.name) + '<small>' + x.age + '</small></span>' +
             '<span class="chip acc">' + esc(x.tag) + '</span></div>' +
@@ -182,7 +202,7 @@
           '<div class="meta">' +
             '<span class="dots">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<i class="' + (n <= (xp.done ? 6 : xp.s + 1) ? 'f' : '') + '"></i>'; }).join('') + '</span>' +
             (xp.done ? 'END' : (xp.s + 1) + '/' + x.scenario.scenes.length + '화') +
-            '<span class="go">' + (xp.done ? '다시' : (xp.s > 0 || xp.react ? '이어서' : '시작')) + ' ▸</span>' +
+            '<span class="go">' + (xp.done ? '다시' : (xp.s > 0 || xp.react ? '이어서' : '프로필')) + ' ▸</span>' +
           '</div>' +
         '</div></div>';
     }).join('');
@@ -209,7 +229,6 @@
           '<div class="hero-cta">' +
             '<button class="btn" id="heroPlay">' + (p.done ? '다시 플레이' : (p.s > 0 ? '이어서 하기 · ' + (p.s + 1) + '화' : '시나리오 시작')) + '</button>' +
             '<button class="btn ghost" id="heroChat">1:1 채팅</button>' +
-            '<button class="btn ghost" id="heroGal">📷 사진 ' + photosOf(c).length + '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -222,15 +241,79 @@
 
     $('#heroPlay').onclick = function () { openPlay(mainSid(c)); };
     $('#heroChat').onclick = function () { setTab('chat'); };
-    $('#heroGal').onclick = function () { openGal(c.id, 0); };
-    $$('#view-home [data-gal]').forEach(function (b) {
-      b.onclick = function (e) { e.stopPropagation(); openGal(b.getAttribute('data-gal'), 0); };
-    });
     $$('#view-home .card').forEach(function (b) {
-      b.onclick = function () { openPlay(mainSid(byId(b.getAttribute('data-cast')))); };
+      var open = function () { openCast(b.getAttribute('data-cast'), 0); };
+      b.onclick = open;
+      b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
     });
     $$('#view-home .sample').forEach(function (b) {
       b.onclick = function () { openPlay(b.getAttribute('data-sid')); };
+    });
+  }
+
+  /* ═════════════════ cast detail (프로필 · 사진 5장 · 플레이/채팅 진입) ═════════════════ */
+  function renderCast() {
+    var host = $('#view-cast');
+    if (!host || !UI.cast) return;
+    var c = byId(UI.cast), ps = photosOf(c), n = ps.length;
+    if (!n) return;
+    var i = Math.max(0, Math.min(n - 1, UI.castI || 0));
+    var p = ps[i], mp = playOfSid(mainSid(c));
+    var thumbs = ps.map(function (x, j) {
+      return '<button class="cv-thumb' + (j === i ? ' on' : '') + '" data-cv="' + j + '" aria-label="' + esc(c.name) + ' 사진 ' + (j + 1) + ' ' + esc(x.k || 'PHOTO') + '" aria-pressed="' + (j === i ? 'true' : 'false') + '">' +
+        '<img src="' + x.src + '" alt=""><span class="tn">' + ('0' + (j + 1)).slice(-2) + '</span></button>';
+    }).join('');
+    var tags = (p.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
+    var playLabel = mp.done ? '다시 플레이' : (mp.s > 0 ? '이어서 하기 · ' + (mp.s + 1) + '화' : '시나리오 시작');
+
+    host.innerHTML =
+      '<div class="casttop">' +
+        '<button class="ibtn" id="castBack" aria-label="홈으로">←</button>' +
+        '<div class="ct-t"><b>' + esc(c.name) + '</b><span>' + esc(c.genre) + ' · ' + esc(c.tag) + '</span></div>' +
+        '<span class="chip acc">' + n + ' PHOTOS</span>' +
+      '</div>' +
+      '<div class="cast-wrap">' +
+        '<div class="cv">' +
+          '<div class="cv-stage">' +
+            '<img id="cvImg" src="' + p.src + '" alt="' + esc(p.cap || c.name) + '">' +
+            '<span class="cv-num">' + esc(p.k || 'PHOTO') + ' ' + ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + n).slice(-2) + '</span>' +
+            '<button class="cv-zoom" id="cvZoom" type="button">⤢ 크게 보기</button>' +
+            (n > 1 ? '<button class="cv-arn l" id="cvPrev" type="button" aria-label="이전 사진">‹</button><button class="cv-arn r" id="cvNext" type="button" aria-label="다음 사진">›</button>' : '') +
+          '</div>' +
+          '<div class="cv-cap"><div class="cct"><div class="cap">' + esc(p.cap || '') + '</div><div class="tags">' + tags + '</div></div></div>' +
+          '<div class="cv-thumbs">' + thumbs + '</div>' +
+          '<div class="cv-hint">사진을 누르면 선택 · 큰 사진을 누르면 전체 화면으로 확대됩니다</div>' +
+        '</div>' +
+        '<div class="cast-side">' +
+          '<div class="cast-info">' +
+            '<div class="ci-h"><span class="ci-name">' + esc(c.name) + '<small>' + c.age + '</small></span><span class="chip acc">' + esc(c.tag) + '</span></div>' +
+            '<div class="tagline">' + esc(c.tagline) + '</div>' +
+            '<p class="role">' + esc(c.role) + '</p>' +
+            '<div class="quote">' + esc(c.quote) + '</div>' +
+          '</div>' +
+          '<div class="cast-actions">' +
+            '<button class="btn" id="castPlay">' + playLabel + '</button>' +
+            '<button class="btn ghost" id="castChat">1:1 채팅</button>' +
+          '</div>' +
+          '<div class="cast-sc">' +
+            '<div class="sc-k">SCENARIO · ' + esc(c.scenario.tag) + '</div>' +
+            '<b>' + esc(c.scenario.title) + '</b>' +
+            '<p>' + esc(c.scenario.logline) + '</p>' +
+            '<div class="sc-meta">' + c.scenario.scenes.length + '화 · ' + (mp.done ? '엔딩 완료' : (mp.s + 1) + '화 진행 중') + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    $('#castBack').onclick = function () { go('/play'); };
+    $('#castPlay').onclick = function () { openPlay(mainSid(c)); };
+    $('#castChat').onclick = function () { UI.char = c.id; ssSet('xn.char', c.id); go('/chat'); };
+    $('#cvImg').onclick = function () { openGal(c.id, i); };
+    $('#cvZoom').onclick = function () { openGal(c.id, i); };
+    var pv = $('#cvPrev'), nx = $('#cvNext');
+    if (pv) pv.onclick = function () { setCastPhoto(i - 1); };
+    if (nx) nx.onclick = function () { setCastPhoto(i + 1); };
+    $$('#view-cast .cv-thumb').forEach(function (b) {
+      b.onclick = function () { setCastPhoto(parseInt(b.getAttribute('data-cv'), 10)); };
     });
   }
 
@@ -397,7 +480,7 @@
         '<div class="etext">' + e.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
         '<div class="estats">' +
           '<div><span>호감도</span><b style="color:#FF8EA8">' + p.aff + '</b></div>' +
-          '<div><span>긴장도</span><b style="color:#8FB4FF">' + p.ten + '</b></div>' +
+          '<div><span>긴장도</span><b style="color:#FF9B8A">' + p.ten + '</b></div>' +
           '<div><span>선택</span><b>' + (p.picks || 0) + '</b></div>' +
         '</div>' +
         '<div class="eacts">' +
@@ -888,7 +971,7 @@
     $('#chatCam').onclick = function () { requestPhoto(); };
     $('#chatShot').onclick = function () { requestPhoto(); };
     $('#chatGal').onclick = function () { openGal(c.id, 0); };
-    $('#chatGalA').onclick = function () { openGal(c.id, 0); };
+    $('#chatGalA').onclick = function () { openCast(c.id, 0); };
     $('#voiceTg').onclick = function () {
       VOICE_ON = !VOICE_ON; save('xn.voice', VOICE_ON);
       if (!VOICE_ON) stopVoice();
@@ -1029,7 +1112,8 @@
     var i = Math.max(0, Math.min(ps.length - 1, UI.gal.i));
     var p = ps[i];
     host.innerHTML =
-      '<div class="galh"><div class="gw"><b>' + esc(c.name) + '</b><span>' + esc(c.genre) + ' · ' + ps.length + ' PHOTOS</span></div>' +
+      '<div class="galh"><button class="galbrand" id="galHome" type="button" aria-label="XENARIO 홈으로">XENARIO</button>' +
+        '<div class="gw"><b>' + esc(c.name) + '</b><span>' + esc(c.genre) + ' · ' + ps.length + ' PHOTOS</span></div>' +
         '<button class="lbx" id="galX" aria-label="닫기">✕</button></div>' +
       '<div class="galm">' +
         '<img src="' + p.src + '" alt="' + esc(p.cap || c.name) + '">' +
@@ -1045,6 +1129,7 @@
       }).join('') + '</div>';
     host.classList.add('on');
     $('#galX').onclick = function () { stopVoice(); closeGal(); };
+    $('#galHome').onclick = function () { stopVoice(); go('/play'); };
     var pv = $('#galPrev'), nx = $('#galNext');
     if (pv) pv.onclick = function () { galStep(-1); };
     if (nx) nx.onclick = function () { galStep(1); };
@@ -1095,7 +1180,8 @@
         '<button class="snd big" data-snd="lb-' + it.id + '" data-vid="vid-lb-' + it.id + '" data-aud="aud-lb-' + it.id + '">🔈 사운드</button>' +
         (it.videoUrl ? '' : '<audio id="aud-lb-' + it.id + '" src="' + (c.clipAudio || '') + '" loop preload="none"></audio>')
       : '<img src="' + it.asset + '" alt="">';
-    lb.innerHTML = '<div class="lbh"><b>' + esc(c.name) + ' · ' + (it.kind === 'video' ? '영상' : '사진') + '</b>' +
+    lb.innerHTML = '<div class="lbh"><button class="lbbrand" id="lbHome" type="button" aria-label="XENARIO 홈으로">XENARIO</button>' +
+      '<b>' + esc(c.name) + ' · ' + (it.kind === 'video' ? '영상' : '사진') + '</b>' +
       '<button class="lbx" id="lbx">✕</button></div>' +
       '<div class="lbm">' + media + '</div>' +
       '<div class="lbf"><div class="cap">' + esc(it.cap) + '</div>' +
@@ -1106,6 +1192,7 @@
     bindSound(lb);
     bindVideoFallback(lb);
     $('#lbx').onclick = function () { lb.classList.remove('on'); lb.innerHTML = ''; };
+    $('#lbHome').onclick = function () { lb.classList.remove('on'); lb.innerHTML = ''; go('/play'); };
     $('#lbDel').onclick = function () {
       collRemove(it.id); lb.classList.remove('on'); lb.innerHTML = '';
       toast('보관함에서 삭제했어요'); renderColl();
@@ -1128,11 +1215,14 @@
     renderStrip();
     renderTabs();
     var playing = UI.tab === 'play' && !!UI.sid;
-    $('#view-home').classList.toggle('on', UI.tab === 'play' && !playing);
+    var casting = UI.tab === 'play' && !playing && !!UI.cast;
+    $('#view-home').classList.toggle('on', UI.tab === 'play' && !playing && !casting);
+    $('#view-cast').classList.toggle('on', casting);
     $('#view-play').classList.toggle('on', playing);
     $('#view-chat').classList.toggle('on', UI.tab === 'chat');
     $('#view-coll').classList.toggle('on', UI.tab === 'coll');
-    if (UI.tab === 'play' && !playing) renderHome();
+    if (UI.tab === 'play' && !playing && !casting) renderHome();
+    if (casting) renderCast();
     if (playing) renderPlay();
     if (UI.tab === 'chat') renderChat();
     if (UI.tab === 'coll') renderColl();
@@ -1147,6 +1237,7 @@
     if (!h || h === '#' || h === '#/' || h === '#/play') {
       try { history.replaceState({ p: pathNow() }, '', location.pathname + location.search + '#' + pathNow()); } catch (e) { }
     }
+    var bh = $('#brandHome'); if (bh) bh.onclick = goHome;
     window.addEventListener('popstate', applyRoute);
     window.addEventListener('hashchange', function () { applyRoute(); });
     document.addEventListener('keydown', function (e) {
