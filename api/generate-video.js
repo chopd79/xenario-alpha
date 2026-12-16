@@ -36,6 +36,7 @@ module.exports = async function handler(req, res) {
      그래서 서버에서도 한글을 모두 걷어내고, 글자 금지 제약을 항상 덧붙입니다. */
   var NO_TEXT = ' No text of any kind in the frame: no Korean or English letters, no subtitles, no captions, no signs with words, no watermark, no logo, no UI. Clean cinematic footage only.';
   var rawPrompt = String(body.prompt == null ? '' : body.prompt);
+  if (!rawPrompt.trim()) return fal.json(res, 400, { ok: false, error: 'missing_prompt', message: 'prompt가 필요합니다.' });
   var stripped = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(rawPrompt);
   var prompt = rawPrompt.replace(/[가-힣ㄱ-ㅎㅏ-ㅣ]+/g, ' ').replace(/[“”"『』]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!prompt) prompt = 'Cinematic single shot from an interactive Korean drama film, soft practical light, shallow depth of field.';
