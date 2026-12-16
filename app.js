@@ -1084,8 +1084,8 @@
       src.buffer = buf; src.connect(a.destination);
       voiceSrcNode = src;
       src.onended = function () { if (token !== voiceToken) return; voiceSrcNode = null; playQueue(token); };
-      src.start(0);
-      dbg('voice', { cast: job.c.id, text: job.text, src: job.url, kind: 'mp3' });
+      try { src.start(0, job.start || 0, job.dur || undefined); } catch (e) { src.start(0); }
+      dbg('voice', { cast: job.c.id, text: job.text, src: job.url, start: +(job.start || 0).toFixed(2), dur: +(job.dur || 0).toFixed(2), kind: 'mp3' });
     }, function () {
       if (token !== voiceToken) return;
       dbg('voice', { cast: job.c.id, text: job.text, src: job.url || '', kind: 'webspeech' });
@@ -1099,8 +1099,13 @@
     var token = voiceToken;
     for (var k = 0; k < lines.length; k++) {
       var text = lines[k]; if (!text) continue;
-      var src = voiceSrc(c, text);
-      voiceQueue.push({ c: c, text: text, url: src, idx: idxs ? idxs[k] : null });
+      var ent = voiceSrc(c, text);
+      var url = ent && ent.p ? ent.p : ent;
+      voiceQueue.push({
+        c: c, text: text, url: url,
+        start: (ent && ent.s) || 0, dur: (ent && ent.d) || 0,
+        idx: idxs ? idxs[k] : null
+      });
     }
     if (!voicePlaying && voiceQueue.length) { voicePlaying = true; playQueue(token); }
   }
@@ -1180,6 +1185,10 @@
         speak(c, [m.t], [i], false);
       };
     });
+    if (VOICE_ON) {
+      var ent0 = voiceSrc(c, c.chat.greeting[0]);
+      if (ent0 && ent0.p) loadBuf(ent0.p).then(function () { }, function () { });
+    }
     var last = st.m[st.m.length - 1];
     scrollThread();
     return { st: st, last: last };

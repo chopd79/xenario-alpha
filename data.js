@@ -1476,7 +1476,7 @@ XN.samples = [
     role: '당신은 그녀의 곡을 처음 틀어준 심야 라디오 PD',
     scenes: [
       {
-        n: 1, ch: '1화', place: '라디오국 · 3부스', time: '22:40', mood: '#FB7185',
+        n: 1, ch: '1화', place: '라디오국 · 3부스', time: '22:40', mood: '#FB7185', vis: 'Small late-night radio station booth at 22:40, twenty minutes before going on air. A 22-year-old Korean woman with a guitar case stands behind glass, the ON AIR lamp dark, a mixing console with green level meters, warm desk lamp, rain on the window, nervous hands.',
         title: '생방송 20분 전',
         nar: [
           '심야 2부 「오프 더 레코드」. 게스트는 무명 싱어송라이터 하나. 사연은 딱 한 줄이었다. “노래 한 곡만 틀어주세요.”',
@@ -1487,7 +1487,7 @@ XN.samples = [
           { w: '나', t: '(생방송이다. 그리고 이 부스의 문은 밖에서만 열린다.)' }
         ],
         choices: [
-          { t: '“실수해도 돼요. 그게 이 프로의 콘셉트예요.”', aff: 10, ten: 3, r: [
+          { t: '“실수해도 돼요. 그게 이 프로의 콘셉트예요.”', aff: 10, ten: 3, rec: true, r: [
             { w: '하린', t: '…그런 프로였어요? 선배가 만든 프로잖아요.' },
             { w: 'n', t: '그녀가 웃는다. 긴장이 한 겹 벗겨지는 소리.' }
           ] },
@@ -1508,7 +1508,7 @@ XN.samples = [
         video: { cap: '온에어 램프가 켜지고, 그녀가 숨을 들이쉰다', tags: ['#생방송', '#긴장', '#5초'] }
       },
       {
-        n: 2, ch: '2화', place: '3부스 · 유리 안쪽', time: '23:08', mood: '#E3A56E',
+        n: 2, ch: '2화', place: '3부스 · 유리 안쪽', time: '23:08', mood: '#E3A56E', vis: 'Same radio booth at 23:08, the ON AIR lamp glowing red. She sits before the microphone, one hand frozen above the guitar strings, headphones around her neck, a control-room silhouette behind the glass, tense close shot.',
         title: '켜진 마이크',
         nar: [
           '방송 8분. 청취자 사연이 하나 들어온다. “3년 전 저를 두고 간 사람이 라디오에 나온대서 들었습니다.”',
@@ -1519,7 +1519,7 @@ XN.samples = [
           { w: '하린', t: '읽어주실 거죠. 이런 건, PD가 읽는 거잖아요.' }
         ],
         choices: [
-          { t: '“읽지 않을게요. 오늘은 노래만 하죠.”', aff: 11, ten: 6, r: [
+          { t: '“읽지 않을게요. 오늘은 노래만 하죠.”', aff: 11, ten: 6, rec: true, r: [
             { w: '하린', t: '…안 읽어주면, 그 사람은 영영 모를 텐데요.' },
             { w: 'n', t: '그녀가 고개를 숙인다. 마이크가 그 숨소리를 다 담는다.' }
           ] },
@@ -1540,7 +1540,7 @@ XN.samples = [
         video: { cap: '온에어 램프가 깜빡인다 — 23시 8분', tags: ['#클로즈업', '#긴장', '#5초'] }
       },
       {
-        n: 3, ch: '3화', place: '라디오국 · 옥상', time: '23:52', mood: '#9F1239',
+        n: 3, ch: '3화', place: '라디오국 · 옥상', time: '23:52', mood: '#9F1239', vis: 'Radio station rooftop at 23:52 during a typhoon. Rain blows sideways, emergency lights glow, the city is dark below, she leans on the railing holding a guitar, wind pulling her hair, wide dramatic shot.',
         title: '정전',
         nar: [
           '두 번째 곡 직전, 건물이 꺼진다. 태풍이다. 예비 전원이 돌지만 방송은 3분 뒤 끊긴다.',
@@ -1551,7 +1551,7 @@ XN.samples = [
           { w: '하린', t: '그런데 지금, 3분이면 충분할 것 같아요. 이상하죠.' }
         ],
         choices: [
-          { t: '“여기서 불러요. 방송은 안 나가도, 나는 들어요.”', aff: 13, ten: 5, r: [
+          { t: '“여기서 불러요. 방송은 안 나가도, 나는 들어요.”', aff: 13, ten: 5, rec: true, r: [
             { w: '하린', t: '…관객 한 명이 또요? 그거 되게 비싼 공연인데.' },
             { w: 'n', t: '그녀가 난간에서 손을 뗀다. 빗속에서 기타 줄을 튕긴다.' }
           ] },
@@ -1572,7 +1572,7 @@ XN.samples = [
         video: { cap: '옆으로 오는 비, 그녀가 기타를 안는다', tags: ['#비', '#옥상', '#5초'] }
       },
       {
-        n: 4, ch: '마지막 화', place: '라디오국 · 3부스', time: '00:30', mood: '#F43F5E',
+        n: 4, ch: '마지막 화', place: '라디오국 · 3부스', time: '00:30', mood: '#F43F5E', vis: 'Radio booth at 00:30 after the power returns. The microphone is still on, she closes her eyes and sings, warm console lights, rain-streaked glass, intimate close shot, film grain.',
         title: '오프 더 레코드',
         nar: [
           '00시 30분. 전원이 돌아왔지만 방송은 끝났다. 부스 안, 마이크는 아직 켜져 있다.',
@@ -1584,7 +1584,7 @@ XN.samples = [
         ],
         final: true,
         choices: [
-          { t: '“다음 주 같은 시간, 같은 자리. 계속 해요.”', aff: 20, ten: 4, r: [
+          { t: '“다음 주 같은 시간, 같은 자리. 계속 해요.”', aff: 20, ten: 4, rec: true, r: [
             { w: '하린', t: '계속이요. …그거, 방송국에서 제일 무서운 말인데.' },
             { w: 'n', t: '그녀가 새끼손가락을 내민다. 마이크는, 결국 꺼지지 않았다.' }
           ] },
@@ -1638,7 +1638,7 @@ XN.samples = [
     role: '당신은 그녀와 마지막 당직을 함께 서는 동료 의사',
     scenes: [
       {
-        n: 1, ch: '1화', place: '병원 · 1층 로비', time: '23:30', mood: '#DC2626',
+        n: 1, ch: '1화', place: '병원 · 1층 로비', time: '23:30', mood: '#DC2626', vis: 'Hospital lobby at 23:30 during a typhoon blackout. Red emergency lights, nurses with flashlights, rain hammering the glass entrance, wet floor reflections, the woman doctor in a navy blazer comes down the stairs.',
         title: '정전',
         nar: [
           '태풍 12호. 23시 30분, 병원 전체가 꺼졌다. 비상등만 남은 로비에 환자와 보호자가 모여 있다.',
@@ -1649,7 +1649,7 @@ XN.samples = [
           { w: '지우', t: '오늘 당직, 저 혼자예요. 선생님은 퇴근하셨어야죠.' }
         ],
         choices: [
-          { t: '“퇴근 안 했어요. 같이 갑시다.”', aff: 11, ten: 4, r: [
+          { t: '“퇴근 안 했어요. 같이 갑시다.”', aff: 11, ten: 4, rec: true, r: [
             { w: '지우', t: '…그 말, 지금 제일 듣고 싶었어요.' },
             { w: 'n', t: '두 사람이 계단을 오른다. 손전등 불빛이 벽을 훑는다.' }
           ] },
@@ -1670,7 +1670,7 @@ XN.samples = [
         video: { cap: '비상등이 켜지고, 그녀가 계단을 오른다', tags: ['#긴장', '#병원', '#5초'] }
       },
       {
-        n: 2, ch: '2화', place: '중환자실 · 7층', time: '01:10', mood: '#EF4444',
+        n: 2, ch: '2화', place: '중환자실 · 7층', time: '01:10', mood: '#EF4444', vis: 'ICU on the 7th floor at 01:10, a ventilator battery with 40 minutes left. Monitor waveforms glow, two beds, a flashlight beam shaking, the woman doctor stands between the beds, sweat at her temple, handheld tension.',
         title: '배터리 40분',
         nar: [
           '01시 10분. 중환자실. 인공호흡기 두 대, 배터리는 40분. 구조대는 아직 오지 않는다.',
@@ -1681,7 +1681,7 @@ XN.samples = [
           { w: '지우', t: '제가 고르면… 그 사람은 제 손으로 끝내는 거예요.' }
         ],
         choices: [
-          { t: '“내가 고를게요. 당신 손이 아니에요.”', aff: 12, ten: 7, r: [
+          { t: '“내가 고를게요. 당신 손이 아니에요.”', aff: 12, ten: 7, rec: true, r: [
             { w: '지우', t: '안 됩니다. 결정은 당직이 하는 거예요. 오늘 당직은 저예요.' },
             { w: 'n', t: '그녀가 명단을 집어 든다. 손이 떨리지 않는다. 그게 더 무섭다.' }
           ] },
@@ -1702,7 +1702,7 @@ XN.samples = [
         video: { cap: '모니터의 파형과, 흔들리는 손전등', tags: ['#긴장', '#모니터', '#5초'] }
       },
       {
-        n: 3, ch: '3화', place: '지하 · 발전기실', time: '02:05', mood: '#B08A54',
+        n: 3, ch: '3화', place: '지하 · 발전기실', time: '02:05', mood: '#B08A54', vis: 'Flooded hospital basement generator room at 02:05. Water shin-deep, flashlight light spreading across the surface, cables and a breaker panel, she wades forward, red emergency light, low angle.',
         title: '예비 발전기',
         nar: [
           '02시 05분. 지하 2층 발전기실. 물이 차오르고 있다. 예비 발전기는 침수 30cm 전까지 버틴다.',
@@ -1713,7 +1713,7 @@ XN.samples = [
           { w: '지우', t: '선생님, 물이 차면 여기서 나가야 해요. 누가 올릴래요?' }
         ],
         choices: [
-          { t: '“내가 올릴게요. 당신은 계단으로 올라가요.”', aff: 13, ten: 8, r: [
+          { t: '“내가 올릴게요. 당신은 계단으로 올라가요.”', aff: 13, ten: 8, rec: true, r: [
             { w: '지우', t: '또 그거예요. 혼자 남는 거.' },
             { w: 'n', t: '그녀가 계단 쪽으로 두 발 걷다가, 멈춘다. 그리고 돌아온다.' }
           ] },
@@ -1734,7 +1734,7 @@ XN.samples = [
         video: { cap: '물 위로 번지는 손전등 빛', tags: ['#지하', '#물', '#5초'] }
       },
       {
-        n: 4, ch: '마지막 화', place: '병원 · 7층 복도', time: '04:20', mood: '#EF4444',
+        n: 4, ch: '마지막 화', place: '병원 · 7층 복도', time: '04:20', mood: '#EF4444', vis: 'Hospital 7th floor corridor at 04:20 as power returns. Ceiling lights switch on one row at a time, she stands at the end holding a chart, dawn blue at the windows, exhausted small smile, wide shot.',
         title: '마지막 당직',
         nar: [
           '04시 20분. 불이 돌아왔다. 태풍은 지나갔고, 복도에는 물과 약품 냄새가 남아 있다.',
@@ -1746,7 +1746,7 @@ XN.samples = [
         ],
         final: true,
         choices: [
-          { t: '“그만두지 마요. 대신 다음 당직은 같이 서요.”', aff: 20, ten: 5, r: [
+          { t: '“그만두지 마요. 대신 다음 당직은 같이 서요.”', aff: 20, ten: 5, rec: true, r: [
             { w: '지우', t: '…그건 사직서보다 위험한 말이에요. 알고 하시는 거죠?' },
             { w: 'n', t: '그녀가 웃는다. 새벽 복도에서, 처음 보는 웃음.' }
           ] },

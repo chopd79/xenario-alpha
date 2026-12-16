@@ -5,10 +5,10 @@
 
 - 공식 주소: https://xenario-alpha.vercel.app/
 - 미러: https://chopd79.github.io/xenario-alpha/
-- 구성: `index.html` · `styles.css` · `app.js` · `data.js` · `chatplus.js` · `voices.js` · `assets/` (인물/장면 이미지, 5초 MP4 클립 + WebP 폴백, 사운드, 대화 음성 MP3 324개, 로고/파비콘)
+- 구성: `index.html` · `styles.css` · `app.js` · `data.js` · `chatplus.js` · `voices.js` · `assets/` (인물/장면 이미지, 5초 MP4 클립 + WebP 폴백, 사운드, 대화 음성 팩 5개(324문장), 로고/파비콘)
 - v0.1.6: 시나리오 선택지에 `제나리오 추천 답변`(rec) 표시 + 반짝임 효과, 대화 엔진 v2(주제·감정·맥락·중복 방지·되묻기), 캐스트별 고정 여성 음성(사전 녹음 MP3를 Web Audio로 재생), 영상 시작부터 소리 재생(muted=false), 영상 프롬프트 영문 시각 묘사 전용(한글 자막 굽기 방지), XENARIO 심볼 로고·파비콘
 - 웹에서는 원본 MP4(`assets/clip-*.mp4`)가 소리와 함께 자동 재생(5초 루프)됩니다. 브라우저가 소리 있는 자동재생을 막는 경우 무음으로 먼저 재생하고, 다음 화면 터치에서 자동으로 소리를 켭니다. 재생이 불가한 환경에서는 WebP 스틸로 자동 폴백합니다.
-- 1:1 채팅의 모든 대사는 `assets/voice/<cast>-*.mp3`로 미리 녹음되어 있고(`voices.js` 매핑), 재생 중에는 Web Audio로 이어 읽습니다. MP3가 없는 문장만 브라우저 음성 합성(한국어 여성 음성 고정)으로 대체합니다.
+- 1:1 채팅의 모든 대사(캐스트당 64~65문장, 총 324문장)는 `assets/voice/pack-<cast>.mp3` 한 파일에 미리 녹음되어 있고, `voices.js`의 시작 시각·길이로 잘라 Web Audio로 이어 읽습니다. MP3가 없는 문장만 브라우저 음성 합성(한국어 여성 음성 고정)으로 대체합니다.
 
 ## AI 영상 생성 백엔드 (Vercel + fal.ai)
 
