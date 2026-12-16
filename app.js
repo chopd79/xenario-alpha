@@ -620,8 +620,8 @@
     VIDEO_API_TOKEN = String(qTok || load('xn.apiToken', '') || '');
   } catch (e) { VIDEO_API_TOKEN = ''; }
 
-  var API = { checked: false, on: false, info: null, reach: false };
-  var genBusy = false;
+  var API = { checked: false, on: false, info: null, reach: false, at: 0 };
+  var genBusy = false, apiAutoBusy = false;
 
   function apiHeaders() {
     var h = { 'Content-Type': 'application/json' };
@@ -656,11 +656,11 @@
   function apiHealth(force) {
     if (!VIDEO_API_BASE) return Promise.resolve(false);
     if (API.checked && !force) return Promise.resolve(API.on);
-    return apiJson('/api/health', { method: 'GET' }, 6000).then(function (j) {
-      API.checked = true; API.reach = true; API.on = !!(j && j.configured); API.info = j || null;
+    return apiJson('/api/health', { method: 'GET' }, 12000).then(function (j) {
+      API.checked = true; API.reach = true; API.on = !!(j && j.configured); API.info = j || null; API.at = Date.now();
       return API.on;
     }, function () {
-      API.checked = true; API.reach = false; API.on = false; API.info = null;
+      API.checked = true; API.reach = false; API.on = false; API.info = null; API.at = Date.now();
       return false;
     });
   }
@@ -673,10 +673,15 @@
     return 'AI 백엔드 확인 중…';
   }
 
-  /* 화면을 열면 기본 백엔드(/api/health)를 자동 확인하고 상태 문구를 갱신합니다. */
+  /* 화면을 열면 기본 백엔드(/api/health)를 자동 확인하고 상태 문구를 갱신합니다.
+     콜드 스타트 등으로 첫 확인이 실패하면, 5초 뒤 재진입 시 한 번 더 자동으로 확인합니다. */
   function autoApiCheck() {
-    if (!VIDEO_API_BASE || API.checked) return;
-    apiHealth().then(function () {
+    if (!VIDEO_API_BASE || apiAutoBusy) return;
+    if (API.checked && API.reach) return;
+    if (API.checked && !API.reach && Date.now() - API.at < 5000) return;
+    apiAutoBusy = true;
+    apiHealth(true).then(function () {
+      apiAutoBusy = false;
       var s = $('#apiSt'); if (s) s.textContent = apiStatusText();
     });
   }
