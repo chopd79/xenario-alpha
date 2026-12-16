@@ -971,7 +971,7 @@
      재생은 Web Audio를 써서, 첫 터치로 오디오가 열린 뒤에는 자동재생 정책에 막히지 않습니다.
      MP3가 없는 문장만 Web Speech(한국어 여성 음성 고정)로 읽습니다. */
   var AC = window.AudioContext || window.webkitAudioContext;
-  var actx = null, audioUnlocked = false, bufCache = {}, bufPending = {};
+  var actx = null, audioUnlocked = false, bufCache = {}, bufPending = {}, bufOrder = [];
   var voiceQueue = [], voicePlaying = false, voiceToken = 0, voiceSrcNode = null;
   var pendingSoundVideos = [];
   var VOICE_TUNE = {
@@ -1025,8 +1025,13 @@
         var p = a.decodeAudioData(ab, res, rej);
         if (p && p.then) p.then(res, rej);
       });
-    }).then(function (buf) { bufCache[url] = buf; delete bufPending[url]; return buf; },
-      function (e) { delete bufPending[url]; throw e; });
+    }).then(function (buf) {
+      bufCache[url] = buf;
+      bufOrder.push(url);
+      while (bufOrder.length > 2) { var old = bufOrder.shift(); if (old !== url) delete bufCache[old]; }
+      delete bufPending[url];
+      return buf;
+    }, function (e) { delete bufPending[url]; throw e; });
     return bufPending[url];
   }
 
