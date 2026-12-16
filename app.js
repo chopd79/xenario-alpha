@@ -1502,7 +1502,7 @@
 
   /* ═════════════════ boot ═════════════════ */
   function boot() {
-    window.__XN_DEBUG = { voice: [], chat: [], video: [], version: XN.version || '' };
+    window.__XN_DEBUG = { voice: [], chat: [], video: [], version: XN.version || '', promptOf: videoPromptOf, castOf: byId };
     ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
       document.addEventListener(ev, unlockAudio, true);
     });
