@@ -356,7 +356,7 @@
     if (!WEB || !c) return '<img src="' + poster + '" alt="">';
     var vid = 'vid-' + sfx;
     var fb = 'fb-' + sfx;
-    return '<video id="' + vid + '" class="vmp4" autoplay loop muted playsinline preload="metadata" poster="' + poster + '">' +
+    return '<video id="' + vid + '" class="vmp4" autoplay loop muted playsinline preload="auto" poster="' + poster + '">' +
       '<source src="' + mp4Of(c) + '" type="video/mp4"></video>' +
       '<img id="' + fb + '" class="vfall" src="' + poster + '" alt="" hidden>';
   }
@@ -370,7 +370,7 @@
       var src = v.querySelector('source');
       if (src) src.addEventListener('error', fail);
       v.addEventListener('playing', function () { if (img) img.hidden = true; });
-      setTimeout(function () { if (v.readyState === 0) fail(); }, 3000);
+      v.addEventListener('loadeddata', function () { if (img) img.hidden = true; });
     });
   }
 
