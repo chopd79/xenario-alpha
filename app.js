@@ -1266,7 +1266,8 @@
     var mood = null;
     for (var k in EMOTION_RES) if (EMOTION_RES[k].test(t)) { mood = k; break; }
     var topic = topicOf(c, t);
-    var nameHit = t.indexOf(c.name) !== -1 || t.indexOf(heyOf(c)) !== -1;
+    var callRe = new RegExp('^\\s*(' + c.name + '|' + heyOf(c) + ')(아|야|님)?\\s*[,.!~?！]*\\s*$');
+    var nameHit = callRe.test(t);
     var talk = TALK_RE.test(t);
 
     var pool = null, kind = 'generic';
