@@ -371,6 +371,14 @@
       if (src) src.addEventListener('error', fail);
       v.addEventListener('playing', function () { if (img) img.hidden = true; });
       v.addEventListener('loadeddata', function () { if (img) img.hidden = true; });
+      /* 자동재생: 스크립트 재생 시도 + 화면에 들어올 때 다시 재생 (모바일/백그라운드 지연 대응) */
+      var tryPlay = function () { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); };
+      tryPlay();
+      if (window.IntersectionObserver) {
+        try { var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) tryPlay(); });
+        }, { threshold: 0.2 }); io.observe(v); } catch (e) { }
+      }
     });
   }
 
