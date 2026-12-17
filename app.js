@@ -1357,7 +1357,16 @@
     };
     if (it.ready && it.blob) return playLiveItem(it, proceed);
     if (it.promise) {
-      it.promise.then(function () { playLiveItem(it, proceed); }, function () { playLiveItem(it, proceed); });
+      /* 미리 받아 둔 오디오를 기다리되, 너무 늦으면(서버 콜드스타트 등) 스트림 주소로 바로 재생합니다. */
+      var decided = false;
+      var decide = function () {
+        if (decided || liveVoice !== lv) return;
+        decided = true;
+        playLiveItem(it, proceed);
+      };
+      var timer = setTimeout(decide, 900);
+      it.promise.then(function () { if (decided) return; clearTimeout(timer); decide(); },
+                      function () { if (decided) return; clearTimeout(timer); decide(); });
       return;
     }
     playLiveItem(it, proceed);
