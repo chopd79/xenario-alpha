@@ -623,6 +623,8 @@
       try { if (!v.muted || pendingSoundVideos.indexOf(v) !== -1) { v.muted = false; v.volume = 0.7; } } catch (e) { }
       var pr = v.play();
       if (pr && pr.catch) pr.catch(function () {
+        /* 사용자가 그새 일시정지했거나 다른 이유로 재생을 원치 않으면(play() 약속이 AbortError로 거절) 다시 재생하지 않습니다. */
+        if (v._xnUserPaused || v.ended) return;
         try { v.muted = true; } catch (e) { }
         var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () { });
         syncSndBtn(v);
