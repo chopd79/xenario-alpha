@@ -154,7 +154,11 @@ async function handleStream(req, res, castId, system, prompt, started) {
   var models = chatModels();
   var raw = '', rest = '', sent = [], model = '';
   var clientGone = false;
-  req.on('close', function () { clientGone = true; });
+  /* 클라이언트가 중간에 끊었을 때만 쓰기를 건넌뜁니다(정상 종료 후 close 는 무시). */
+  try {
+    res.on('close', function () { if (!res.writableEnded) clientGone = true; });
+    req.on('aborted', function () { clientGone = true; });
+  } catch (e) { }
 
   function feed(piece) {
     raw += piece;

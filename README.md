@@ -6,6 +6,7 @@ CAST 5인(서연·하린·지우·루나·채아)과 함께하는 인터랙티�
 - 공식 주소: https://xenario-alpha.vercel.app/
 - 미러: https://chopd79.github.io/xenario-alpha/
 - 구성: `index.html` · `styles.css` · `app.js` · `data.js` · `chatplus.js` · `voices.js` · `assets/` (인물/장면 이미지, 5초 MP4 클립 + WebP 폴백, 사운드, 대화 음성 팩 5개(324문장, v0.2.1부터 1:1 채팅은 /api/tts 신경망 보이스 사용), 로고/파비콘)
+- v0.2.2: **1:1 음성 대화 실시간화(문장 단위 스트리밍 파이프라이닝)** — AI 답변이 문장 단위로 흘러나오고(`POST /api/chat?stream=1`, `text/event-stream`), 첫 문장이 도착하는 즉시 그 문장만 `GET /api/tts?stream=1`로 보내 fal의 오디오 스트림(`fal-ai/minimax/speech-2.8-turbo`, mp3 바이트)을 받는 대로 브라우저에 흘려보냅니다. 첫 음성이 나오기까지 **중간값 4.2초 → 2.1초**(실측 8회 1.9~2.3초, 캐시된 문장 0.9초). 첫 문장은 `<audio src>`로 받는 즉시 재생, 다음 문장들은 도착하자마자 미리 받아(blob) 끊김 없이 이어 재생하며, 같은 문장은 서버·브라우저 캐시로 재과금 없이 재생됩니다. 캐릭터별 음색·속도·피치·감정(`lib/tts-casts.js`)은 그대로입니다. 스트리밍이 막힌 환경(미니앱 중계·구버전 백엔드·일부 브라우저)은 완성 JSON + 문장별 완성 MP3 → Web Speech 순서로 자동 폴백합니다.
 - v0.2.1: **1:1 채팅 전용 신경망 보이스(5인 각자 목소리)** — `POST /api/tts`(fal.ai `fal-ai/minimax/speech-2.8-hd`, 폴백 `speech-2.8-turbo`)가 캐스트별 한국어 전용 보이스(MiniMax `Korean_*`)로 말풍선을 읽어 줍니다. 서연 `Korean_CalmLady`(차분·낮음, speed .94/pitch -2) · 하린 `Korean_SassyGirl`(밝고 발랄, 1.04/0 · 감정 happy) · 지우 `Korean_CaringWoman`(따뜻·차분, .99/-2) · 루나 `Korean_WiseElf`(몽환·나른, .88/-1) · 채아 `Korean_ElegantPrincess`(단아·고아, .92/+2). 실측 F0 중앙값 189·302·241·216·258Hz로 5인이 구분되고, 생성 음성을 다시 받아써(wizper) 한국어 발음이 그대로 들리는 것을 확인했습니다. 다음 말풍선은 **메모리 캐시**(최대 26문장)로 재과금 없이 즉시 재생, 문장을 만드는 동안 버튼이 `🔊 준비 중`으로 바뀌고, 실패하면 그 문장만 Web Speech로 폴백합니다. iOS 자동재생을 위해 첫 터치에서 무음 프라이밍을 합니다.
 - v0.2.0: **1:1 채팅 실시간 AI 일상대화** — `POST /api/chat`(fal.ai `openrouter/router`, 기본 `google/gemini-2.5-flash-lite`)이 캐스트별 세계관·성격·말투로 상대가 방금 한 말에 바로 반응하는 1~3문장 메신저 대화를 생성. 이전 대화(`history`) 문맥 유지 · 응답 중 `입력 중…` 타이핑 인디케이터 · 동적 대사는 Web Speech API(한국어 여성 음성)로 바로 읽기 · 실패 시 기존 대사 엔진 v2로 자동 폴백 · 추천 질문에 일상 질문 2종 추가 · 미니앱은 자체 백엔드 `app.py`(miniapps/xenario-beta)가 Vercel `/api/chat`으로 중계
 - v0.1.9: 루나 5번째 무드 컷을 2099 네온 라운지의 `사이버글램`(홀로그램 크롭 재킷·하이슬릿 테크웨어 드레스·네온 라인 부츠)으로 새로 생성해 교체(ELEGANT → CYBER GLAM, 캡션·태그 갱신) · 모든 영상 플레이어를 무한 반복 → 1회 재생 후 정지로 변경하고 재생/일시정지(▶/⏸) 버튼 추가(시나리오 생성 카드·컬렉션 전체화면 공통)
@@ -22,8 +23,8 @@ CAST 5인(서연·하린·지우·루나·채아)과 함께하는 인터랙티�
 | --- | --- |
 | `POST /api/generate-video` | fal.ai 큐에 생성 요청 제출 → `request_id` · `status_url` · `response_url` 반환 (이미지 URL이 있으면 image-to-video, 없으면 text-to-video) |
 | `GET /api/video-status?request_id=…` | `IN_QUEUE` · `IN_PROGRESS` · `COMPLETED` 상태와 완성된 MP4 `video.url` 반환 |
-| `POST /api/chat` | `{ cast, message, history }` → 캐스트 페르소나 시스템 프롬프트 + 대화 문맥으로 fal.ai `openrouter/router` LLM 호출 → `{ ok:true, reply, cast, model, usage }` (실패 시 5xx → 클라이언트가 기존 대사로 폴백) |
-| `POST /api/tts` | `{ cast, text }` → 캐스트 전용 **신경망 보이스 MP3**(`audio/mpeg`, `X-TTS-Voice`·`X-TTS-Model`·`X-TTS-Duration` 헤더). MiniMax Speech 2.8 한국어 보이스 + 캐스트별 속도/피치/감정, 문장 캐시, 실패 시 502 JSON → 클라이언트가 Web Speech로 폴백 (미니앱은 `app.py`가 중계) |
+| `POST /api/chat` | `{ cast, message, history, stream? }` → 캐스트 페르소나 시스템 프롬프트 + 대화 문맥으로 fal.ai `openrouter/router` LLM 호출 → `{ ok:true, reply, cast, model, usage, sentences }`. `stream=1`이면 `text/event-stream`으로 문장이 끝날 때마다 `{"type":"s","i":0,"t":"…"}` 를 흘려보내고 마지막에 `{"type":"e","reply","model"}` (실패 시 5xx → 클라이언트가 기존 대사로 폴백) |
+| `POST/GET /api/tts` | `{ cast, text, stream? }` → 캐스트 전용 **신경망 보이스 MP3**(`audio/mpeg`, `X-TTS-Voice`·`X-TTS-Model`·`X-TTS-Duration` 헤더). MiniMax Speech 2.8 한국어 보이스 + 캐스트별 속도/피치/감정, 문장 캐시, 실패 시 502 JSON → 클라이언트가 Web Speech로 폴백. `stream=1`(또는 `GET /api/tts?cast=…&text=…&stream=1`)이면 fal `/stream`의 mp3 바이트를 받는 대로 중계(첫 음절 ~0.7초)하고 완성된 오디오는 서버 캐시에 채웁니다 (미니앱은 `app.py`가 중계) |
 | `GET /api/health` | `FAL_KEY` 등록 여부(`configured: true/false`)·채팅 모델·TTS 모델/보이스 설정 반환 — 키 값은 절대 노출하지 않음 |
 
 모든 `/api/*` 응답에 CORS 헤더가 붙습니다(`https://chopd79.github.io`는 오리진 에코, 그 외에는 `*`, `OPTIONS` preflight 포함).
@@ -40,6 +41,7 @@ CAST 5인(서연·하린·지우·루나·채아)과 함께하는 인터랙티�
 | `FAL_CHAT_MODEL_FALLBACK` | | 첫 모델 실패 시 재시도 모델 (기본 `google/gemini-3.8-flash`) |
 | `FAL_TTS_MODEL` | | `/api/tts` 기본 모델 (기본 `fal-ai/minimax/speech-2.8-hd`) |
 | `FAL_TTS_MODEL_FALLBACK` | | TTS 실패 시 재시도 모델 (기본 `fal-ai/minimax/speech-2.8-turbo`) |
+| `FAL_TTS_STREAM_MODEL` | | 스트리밍 TTS 모델 (기본 `fal-ai/minimax/speech-2.8-turbo`) — 첫 청크가 가장 빠름 |
 | `XENARIO_API_TOKEN` | | 넣으면 `x-xenario-token` 헤더가 일치해야 통과(공개 엔드포인트 보호용) |
 
 ### 배포 3단계
