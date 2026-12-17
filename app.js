@@ -531,9 +531,12 @@
     var inner;
     if (it.kind === 'video') {
       inner = '<div class="fimg clip">' + videoMediaHTML(it, c0) +
-        '<span class="vbadge">' + (it.videoUrl ? (it.ver >= 2 ? '🎬 AI 5s · FAL' : '🎬 AI 5s · 이전 버전') : '🎬 5s LOOP') + '</span>' +
-        '<button class="snd" data-snd="' + it.id + '" data-vid="vid-' + it.id + '" data-aud="aud-' + it.id + '" aria-label="사운드">🔈</button>' +
-        (it.videoUrl ? '' : '<audio id="aud-' + it.id + '" src="' + (c0.clipAudio || '') + '" loop preload="none"></audio>') + '</div>';
+        '<span class="vbadge">' + (it.videoUrl ? (it.ver >= 2 ? '🎬 AI 5s · FAL' : '🎬 AI 5s · 이전 버전') : '🎬 5s CLIP') + '</span>' +
+        '<div class="vctl">' +
+          '<button class="snd" type="button" data-snd="' + it.id + '" data-vid="vid-' + it.id + '" data-aud="aud-' + it.id + '" aria-label="사운드">🔈</button>' +
+          '<button class="pp" type="button" aria-label="재생" aria-pressed="false">▶</button>' +
+        '</div>' +
+        (it.videoUrl ? '' : '<audio id="aud-' + it.id + '" src="' + (c0.clipAudio || '') + '" preload="none"></audio>') + '</div>';
     } else {
       var cr = it.crop || { x: '50%', y: '40%', z: 1 };
       inner = '<div class="fimg photo"><img src="' + it.asset + '" alt="" style="object-position:' + cr.x + ' ' + cr.y + ';transform:scale(' + cr.z + ');transform-origin:' + cr.x + ' ' + cr.y + '"></div>';
@@ -551,7 +554,7 @@
     if (!WEB || !c) return '<img src="' + poster + '" alt="">';
     var vid = 'vid-' + sfx;
     var fb = 'fb-' + sfx;
-    return '<video id="' + vid + '" class="vmp4" autoplay loop playsinline preload="auto" poster="' + poster + '">' +
+    return '<video id="' + vid + '" class="vmp4" autoplay playsinline preload="auto" poster="' + poster + '">' +
       '<source src="' + mp4Of(c) + '" type="video/mp4"></video>' +
       '<img id="' + fb + '" class="vfall" src="' + poster + '" alt="" hidden>';
   }
@@ -562,7 +565,7 @@
     var pre = sfx || it.id;
     if (!it.videoUrl) return clipMediaHTML(pre, c, it.asset);
     var poster = it.asset || '';
-    return '<video id="vid-' + pre + '" class="vmp4" autoplay loop playsinline preload="auto" poster="' + poster + '" src="' + esc(it.videoUrl) + '"></video>' +
+    return '<video id="vid-' + pre + '" class="vmp4" autoplay playsinline preload="auto" poster="' + poster + '" src="' + esc(it.videoUrl) + '"></video>' +
       '<img id="fb-' + pre + '" class="vfall" src="' + poster + '" alt="" hidden>';
   }
 
@@ -578,30 +581,99 @@
     b.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
   }
 
+  /* 재생/일시정지 버튼(▶ / ⏸)의 표시를 실제 재생 상태와 맞춥니다.
+     영상 로드에 실패해 대체 사운드 트랙(audio)만 재생하는 경우도 반영합니다. */
+  function syncPlayBtn(v) {
+    if (!v) return;
+    var box = v.parentNode; if (!box) return;
+    var b = box.querySelector('.pp'); if (!b) return;
+    var a = box.querySelector('audio');
+    var playing = (v.hidden && a) ? !a.paused : (!v.paused && !v.ended);
+    b.classList.toggle('on', playing);
+    b.textContent = playing ? '⏸' : '▶';
+    b.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    b.setAttribute('aria-label', playing ? '일시정지' : '재생');
+  }
+
+  /* 재생/일시정지 버튼: 1회 재생이 끝난 뒤(ended) 누르면 처음부터 다시 재생합니다. */
+  function toggleVideoPlay(v) {
+    if (!v) return;
+    /* 같은 터치의 pointerdown에서 막혀 있던 재생이 막 시작된 경우, 그 터치가 누른 ▶를 곧바로 ⏸로 뒤집지 않습니다. */
+    if (!v.hidden && !v.paused && !v.ended && v._xnFlushedAt && (Date.now() - v._xnFlushedAt) < 500) {
+      syncSndBtn(v); syncPlayBtn(v); return;
+    }
+    var box = v.parentNode;
+    var a = box ? box.querySelector('audio') : null;
+    if (v.hidden) {
+      if (a) {
+        if (a.paused || a.ended) {
+          try { a.currentTime = 0; } catch (e) { }
+          a.volume = 0.7;
+          var pa = a.play(); if (pa && pa.catch) pa.catch(function () { });
+        } else {
+          a.pause();
+        }
+      }
+      syncPlayBtn(v);
+      return;
+    }
+    if (v.paused || v.ended) {
+      v._xnUserPaused = false;
+      if (v.ended) { try { v.currentTime = 0; } catch (e) { } }
+      try { if (!v.muted || pendingSoundVideos.indexOf(v) !== -1) { v.muted = false; v.volume = 0.7; } } catch (e) { }
+      var pr = v.play();
+      if (pr && pr.catch) pr.catch(function () {
+        try { v.muted = true; } catch (e) { }
+        var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () { });
+        syncSndBtn(v);
+      });
+    } else {
+      v._xnUserPaused = true;
+      v.pause();
+      if (a) a.pause();
+    }
+    syncSndBtn(v);
+    syncPlayBtn(v);
+    dbg('video', { id: v.id, paused: v.paused, ended: v.ended, muted: v.muted });
+  }
+
   /* 사용자가 버튼을 누르지 않아도 시작부터 소리가 나도록:
      소리 켠 재생을 먼저 시도하고, 브라우저가 막으면 무음으로 재생한 뒤
-     다음 화면 터치에서 자동으로 소리를 켭니다. */
+     다음 화면 터치에서 자동으로 소리를 켭니다.
+     loop 없이 1회 재생 후 정지하며, 사용자가 멈췄거나 끝난 영상은 다시 재생하지 않습니다. */
   function armVideoSound(v) {
     if (!v) return;
+    if (v.ended || v._xnUserPaused) { syncSndBtn(v); syncPlayBtn(v); return; }
     try { v.volume = 0.7; v.muted = false; } catch (e) { }
     var pr = v.play();
     if (pr && pr.catch) pr.catch(function () {
+      if (v.ended || v._xnUserPaused) return;
       try { v.muted = true; } catch (e) { }
       var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () { });
       if (pendingSoundVideos.indexOf(v) === -1) pendingSoundVideos.push(v);
       syncSndBtn(v);
     });
-    v.addEventListener('volumechange', function () { syncSndBtn(v); });
-    ['playing', 'pause', 'ended'].forEach(function (ev) { v.addEventListener(ev, function () { syncSndBtn(v); }); });
+    if (!v._xnArmed) {
+      v._xnArmed = true;
+      v.addEventListener('volumechange', function () { syncSndBtn(v); });
+      ['play', 'playing', 'pause', 'ended', 'loadeddata', 'emptied'].forEach(function (ev) {
+        v.addEventListener(ev, function () { syncSndBtn(v); syncPlayBtn(v); });
+      });
+    }
     syncSndBtn(v);
+    syncPlayBtn(v);
   }
   function flushPendingSound() {
     if (!pendingSoundVideos.length) return;
     var arr = pendingSoundVideos.slice();
     pendingSoundVideos.length = 0;
     arr.forEach(function (v) {
+      if (v.ended || v._xnUserPaused) return;
+      var wasPaused = v.paused;
       try { v.muted = false; v.volume = 0.7; } catch (e) { }
-      var pr = v.play(); if (pr && pr.catch) pr.catch(function () { });
+      var pr = v.play();
+      if (pr && pr.catch) pr.catch(function () { });
+      if (wasPaused) v._xnFlushedAt = Date.now();
       syncSndBtn(v);
     });
   }
@@ -610,17 +682,33 @@
     $$('video.vmp4', scope || document).forEach(function (v) {
       var box = v.parentNode;
       var img = box ? box.querySelector('img.vfall') : null;
-      var fail = function () { v.hidden = true; if (img) img.hidden = false; };
+      var fail = function () { v.hidden = true; if (img) img.hidden = false; syncPlayBtn(v); };
       v.addEventListener('error', fail);
       var src = v.querySelector('source');
       if (src) src.addEventListener('error', fail);
       v.addEventListener('playing', function () { if (img) img.hidden = true; });
       v.addEventListener('loadeddata', function () { if (img) img.hidden = true; });
+      var pp = box ? box.querySelector('.pp') : null;
+      if (pp && !pp._xnBound) {
+        pp._xnBound = true;
+        pp.onclick = function () { toggleVideoPlay(v); };
+      }
+      var au = box ? box.querySelector('audio') : null;
+      if (au && !au._xnBound) {
+        au._xnBound = true;
+        ['play', 'playing', 'pause', 'ended'].forEach(function (ev) {
+          au.addEventListener(ev, function () { if (v.hidden) syncPlayBtn(v); });
+        });
+      }
       armVideoSound(v);
       if (window.IntersectionObserver) {
         try {
           var io = new IntersectionObserver(function (es) {
-            es.forEach(function (e) { if (e.isIntersecting) armVideoSound(v); });
+            es.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              if (v.ended || v._xnUserPaused) return;
+              armVideoSound(v);
+            });
           }, { threshold: 0.2 }); io.observe(v);
         } catch (e) { }
       }
@@ -641,17 +729,17 @@
           } else {
             v.muted = true;
           }
-          syncSndBtn(v);
+          syncSndBtn(v); syncPlayBtn(v);
           dbg('video', { id: v.id, muted: v.muted, volume: v.volume, paused: v.paused });
           return;
         }
         if (!a) return;
         if (a.paused) {
           a.volume = 0.7;
-          a.play().then(function () { b.textContent = '🔊'; b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); })
+          a.play().then(function () { b.textContent = '🔊'; b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); if (v) syncPlayBtn(v); })
             .catch(function () { });
         } else {
-          a.pause(); b.textContent = '🔈'; b.classList.remove('on'); b.setAttribute('aria-pressed', 'false');
+          a.pause(); b.textContent = '🔈'; b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); if (v) syncPlayBtn(v);
         }
       };
     });
@@ -1463,8 +1551,11 @@
     var lb = $('#lb');
     var media = it.kind === 'video'
       ? videoMediaHTML(it, c, 'lb-' + it.id) +
-        '<button class="snd big" data-snd="lb-' + it.id + '" data-vid="vid-lb-' + it.id + '" data-aud="aud-lb-' + it.id + '">🔈 사운드</button>' +
-        (it.videoUrl ? '' : '<audio id="aud-lb-' + it.id + '" src="' + (c.clipAudio || '') + '" loop preload="none"></audio>')
+        '<div class="vctl">' +
+          '<button class="snd big" type="button" data-snd="lb-' + it.id + '" data-vid="vid-lb-' + it.id + '" data-aud="aud-lb-' + it.id + '">🔈 사운드</button>' +
+          '<button class="pp big" type="button" aria-label="재생" aria-pressed="false">▶</button>' +
+        '</div>' +
+        (it.videoUrl ? '' : '<audio id="aud-lb-' + it.id + '" src="' + (c.clipAudio || '') + '" preload="none"></audio>')
       : '<img src="' + it.asset + '" alt="">';
     lb.innerHTML = '<div class="lbh"><button class="lbbrand" id="lbHome" type="button" aria-label="XENARIO 홈으로"><img class="mark sm" src="assets/logo-xenario.svg" alt=""><span>XENARIO</span></button>' +
       '<b>' + esc(c.name) + ' · ' + (it.kind === 'video' ? '영상' : '사진') + '</b>' +

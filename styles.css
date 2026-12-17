@@ -448,16 +448,21 @@ html[data-wide] body{min-height:100dvh}
   border:1px solid rgba(255,255,255,.2);color:#FFC6D6}
 .frame .fimg.clip img{animation:kenburns 9s ease-in-out infinite alternate}
 @keyframes kenburns{from{transform:scale(1.001)}to{transform:scale(1.045)}}
-.frame .snd{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:50%;
+.frame .snd,.frame .pp{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:50%;
   display:grid;place-items:center;font-size:14px;background:rgba(11,7,8,.7);
   border:1px solid rgba(255,255,255,.24);color:#fff}
-.frame .snd.on{border-color:var(--hot);box-shadow:0 0 14px -3px var(--hot)}
+.frame .fimg .vctl{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;align-items:center;gap:7px}
+.frame .fimg .vctl .snd,.frame .fimg .vctl .pp{position:static;right:auto;bottom:auto;font-size:13px;line-height:1}
+.frame .snd.on,.frame .pp.on{border-color:var(--hot);box-shadow:0 0 14px -3px var(--hot)}
 .lb .lbm{position:relative}
-.lb .lbm .snd.big{position:absolute;right:12px;bottom:12px;width:auto;height:auto;padding:8px 12px;
-  border-radius:100px;font-size:12px;background:rgba(11,7,8,.78);border:1px solid rgba(255,255,255,.24)}
-.lb .lbm .snd.big.on{border-color:var(--hot)}
+.lb .lbm .vctl{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;align-items:center;gap:8px}
+.lb .lbm .snd.big,.lb .lbm .pp.big{position:static;width:auto;height:auto;min-width:40px;padding:8px 12px;
+  border-radius:100px;font-size:12px;background:rgba(11,7,8,.78);border:1px solid rgba(255,255,255,.24);
+  display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.lb .lbm .pp.big{font-size:14px;line-height:1}
+.lb .lbm .snd.big.on,.lb .lbm .pp.big.on{border-color:var(--hot);box-shadow:0 0 14px -3px var(--hot)}
 
-/* ── 웹 배포 전용: 원본 MP4 클립 재생 (실패 시 WebP 스틸 폴백) ── */
+/* ── 웹 배포 전용: 원본 MP4 클립 1회 재생 (실패 시 WebP 스틸 폴백) ── */
 .frame .fimg video.vmp4{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#080405}
 .frame .fimg img.vfall{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .frame .fimg [hidden]{display:none !important}
