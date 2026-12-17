@@ -620,12 +620,12 @@
     if (v.paused || v.ended) {
       v._xnUserPaused = false;
       if (v.ended) { try { v.currentTime = 0; } catch (e) { } }
-      try { if (!v.muted || pendingSoundVideos.indexOf(v) !== -1) { v.muted = false; v.volume = 0.7; } } catch (e) { }
+      try { if (!v.muted || v._xnAutoMuted || pendingSoundVideos.indexOf(v) !== -1) { v.muted = false; v.volume = 0.7; } v._xnAutoMuted = false; } catch (e) { }
       var pr = v.play();
       if (pr && pr.catch) pr.catch(function () {
         /* 사용자가 그새 일시정지했거나 다른 이유로 재생을 원치 않으면(play() 약속이 AbortError로 거절) 다시 재생하지 않습니다. */
         if (v._xnUserPaused || v.ended) return;
-        try { v.muted = true; } catch (e) { }
+        try { v.muted = true; v._xnAutoMuted = true; } catch (e) { }
         var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () { });
         syncSndBtn(v);
       });
@@ -650,7 +650,7 @@
     var pr = v.play();
     if (pr && pr.catch) pr.catch(function () {
       if (v.ended || v._xnUserPaused) return;
-      try { v.muted = true; } catch (e) { }
+      try { v.muted = true; v._xnAutoMuted = true; } catch (e) { }
       var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () { });
       if (pendingSoundVideos.indexOf(v) === -1) pendingSoundVideos.push(v);
       syncSndBtn(v);
@@ -672,7 +672,7 @@
     arr.forEach(function (v) {
       if (v.ended || v._xnUserPaused) return;
       var wasPaused = v.paused;
-      try { v.muted = false; v.volume = 0.7; } catch (e) { }
+      try { v.muted = false; v.volume = 0.7; v._xnAutoMuted = false; } catch (e) { }
       var pr = v.play();
       if (pr && pr.catch) pr.catch(function () { });
       if (wasPaused) v._xnFlushedAt = Date.now();
@@ -725,11 +725,11 @@
         var a = document.getElementById(b.getAttribute('data-aud') || ('aud-' + id));
         if (v && !v.hidden) {
           if (v.muted) {
-            v.muted = false; v.volume = 0.7;
+            v.muted = false; v.volume = 0.7; v._xnAutoMuted = false;
             var pl = v.play(); if (pl && pl.catch) pl.catch(function () { });
             if (a) a.pause();
           } else {
-            v.muted = true;
+            v.muted = true; v._xnAutoMuted = false;
           }
           syncSndBtn(v); syncPlayBtn(v);
           dbg('video', { id: v.id, muted: v.muted, volume: v.volume, paused: v.paused });
