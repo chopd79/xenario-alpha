@@ -1135,9 +1135,10 @@
     return ttsEl;
   }
   function ttsTarget() {
-    /* 미니앱은 자체 백엔드(app.py)가 Vercel로 중계하고, 웹은 Vercel /api/tts를 바로 부릅니다. */
+    /* 미니앱은 자체 백엔드(app.py)가 Vercel로 중계하고, 웹은 Vercel /api/tts를 바로 부릅니다.
+       백엔드 주소가 비어 있는 웹 배포(GitHub Pages)에서는 정적 호스트로 POST 하지 않고 폴백합니다. */
     if (!WEB || typeof window.initialData !== 'undefined') return 'api/tts';
-    return (VIDEO_API_BASE ? VIDEO_API_BASE : '') + '/api/tts';
+    return VIDEO_API_BASE ? VIDEO_API_BASE + '/api/tts' : '';
   }
   function ttsKeyOf(c, text) { return c.id + '\u0001' + text; }
   function ttsRemember(key, obj) {
@@ -1151,7 +1152,9 @@
   }
   /* 한 번 실패(5xx·네트워크)하면 짧게 기다렸다가 한 번만 더 시도합니다. */
   function ttsPost(init) {
-    return fetch(ttsTarget(), init).then(function (r) {
+    var target = ttsTarget();
+    if (!target) return Promise.reject(new Error('no_backend'));
+    return fetch(target, init).then(function (r) {
       if (r.ok) return r;
       return r.text().then(function (t) {
         var j = null;
@@ -1178,6 +1181,7 @@
     } catch (e) { }
     var clear = function () { if (timer) { clearTimeout(timer); timer = null; } };
     ttsPending[key] = ttsPost(init).catch(function (e) {
+      if (e && e.message === 'no_backend') throw e;
       if (!e || !e.status || e.status >= 500 || e.name === 'AbortError') {
         return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return ttsPost(init); });
       }
