@@ -1410,8 +1410,8 @@
     dbg('voice', { cast: c.id, text: text, src: url, kind: 'neural_stream' });
     var p = null;
     try { p = el.play(); } catch (e) { }
-    if (p && p.catch) {
-      p.catch(function () {
+    if (p && p.then) {
+      p.then(function () { ttsMark(i, 'done'); }, function () {
         if (settled) return;
         settled = true;
         try { el.onended = null; el.onerror = null; } catch (e) { }
