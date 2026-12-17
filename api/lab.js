@@ -118,11 +118,32 @@ module.exports = async function handler(req, res) {
   }
 
   var url = 'https://fal.run/' + model + '/stream';
-  var res2 = await readSse(url, {
+  var input = {
     prompt: text,
     voice_setting: { voice_id: String(body.voice || 'Korean_CalmLady'), speed: 0.94, vol: 1, pitch: -2, emotion: 'neutral' },
     audio_setting: { format: 'mp3', sample_rate: 44100, bitrate: 128000, channel: 1 },
     language_boost: 'Korean'
-  }, headers, 20000, Number(body.max || 6));
-  return fal.json(res, 200, { ok: true, mode: 'tts', model: model, url: url, result: res2 });
+  };
+  /* /stream 은 SSE 가 아니라 mp3 바이트를 그대로 흘려줍니다(Content-Type: audio/mpeg). */
+  var ctrl = new AbortController();
+  var t0 = Date.now();
+  var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 25000);
+  var chunks = [], first = null, status = 0, ctype = '';
+  try {
+    var r = await fetch(url, { method: 'POST', headers: { 'Authorization': 'Key ' + (process.env.FAL_KEY || ''), 'Content-Type': 'application/json' }, body: JSON.stringify(input), signal: ctrl.signal });
+    status = r.status; ctype = r.headers.get('content-type') || '';
+    if (!r.body) throw new Error('no_body');
+    for await (var c of r.body) {
+      if (first == null) first = Date.now() - t0;
+      chunks.push({ t: Date.now() - t0, n: c.length, head: Buffer.from(c.slice(0, 3)).toString('hex') });
+      if (chunks.length >= Number(body.max || 8)) { try { ctrl.abort(); } catch (e) { } break; }
+    }
+  } catch (e) {
+    if (!chunks.length) return fal.json(res, 200, { ok: false, mode: 'tts', model: model, status: status, ctype: ctype, error: String((e && e.name) || e), ms: Date.now() - t0 });
+  } finally { clearTimeout(timer); }
+  var total = chunks.reduce(function (a, b) { return a + b.n; }, 0);
+  return fal.json(res, 200, {
+    ok: true, mode: 'tts', model: model, url: url, status: status, ctype: ctype,
+    first_chunk_ms: first, total_ms: Date.now() - t0, chunks: chunks, bytes: total
+  });
 };
