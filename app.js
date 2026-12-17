@@ -1127,6 +1127,10 @@
       ttsEl = new Audio();
       ttsEl.preload = 'auto';
       ttsEl.setAttribute('playsinline', '');
+      ttsEl.id = 'ttsAudio';
+      /* iOS 사파리는 DOM에 붙지 않은 <audio> 재생을 막는 경우가 있어 화면 밖에 붙여 둡니다. */
+      ttsEl.style.display = 'none';
+      if (document.body) document.body.appendChild(ttsEl);
     } catch (e) { ttsEl = null; }
     return ttsEl;
   }
@@ -1202,7 +1206,12 @@
       dbg('voice', { cast: c.id, text: text, src: o.url, kind: 'neural', voice: o.voice, model: o.model, bytes: o.bytes, ms: o.ms });
       var p = null;
       try { p = el.play(); } catch (e) { }
-      if (p && p.catch) p.catch(function () { ttsMark(i, 'done'); webSay(c, text, i, done); });
+      /* 재생이 시작되면 버튼 라벨을 되돌립니다(.on 표시는 markVoice가 담당). */
+      if (p && p.then) {
+        p.then(function () { ttsMark(i, 'done'); }, function () { ttsMark(i, 'done'); webSay(c, text, i, done); });
+      } else {
+        ttsMark(i, 'done');
+      }
     }, function () {
       if (token !== voiceToken) { ttsMark(i, 'done'); return; }
       ttsMark(i, 'done');
