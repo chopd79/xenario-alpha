@@ -106,6 +106,55 @@ module.exports = async function handler(req, res) {
   };
 
   if (mode === 'llm') {
+    /* OpenAI 호환 SSE(/openai/v1/chat/completions, stream:true) — 표준 data: 이벤트 */
+    var oaUrl = 'https://fal.run/openrouter/router/openai/v1/chat/completions';
+    var ctrl2 = new AbortController();
+    var t02 = Date.now();
+    var tm2 = setTimeout(function () { try { ctrl2.abort(); } catch (e) { } }, 25000);
+    var firstMs = null, toks = [], rawHead = '', status2 = 0;
+    try {
+      var r2 = await fetch(oaUrl, {
+        method: 'POST',
+        headers: { 'Authorization': 'Key ' + (process.env.FAL_KEY || ''), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: String(body.llm || 'google/gemini-2.5-flash-lite'),
+          messages: [{ role: 'system', content: '한국어로 두 문장 이내로 짧게 답하세요.' }, { role: 'user', content: text }],
+          stream: true, temperature: 0.9, max_tokens: 120
+        }),
+        signal: ctrl2.signal
+      });
+      status2 = r2.status;
+      var dec2 = new TextDecoder(), buf2 = '';
+      for await (var ch2 of r2.body) {
+        var s2 = dec2.decode(ch2, { stream: true });
+        if (rawHead.length < 500) rawHead += s2;
+        buf2 += s2;
+        var i2;
+        while ((i2 = buf2.indexOf('\n')) >= 0) {
+          var ln = buf2.slice(0, i2).trim(); buf2 = buf2.slice(i2 + 1);
+          if (ln.indexOf('data:') !== 0) continue;
+          var p2 = ln.slice(5).trim();
+          if (!p2 || p2 === '[DONE]') continue;
+          var j2; try { j2 = JSON.parse(p2); } catch (e) { continue; }
+          var dl = j2.choices && j2.choices[0] && j2.choices[0].delta && j2.choices[0].delta.content;
+          if (dl) {
+            if (firstMs == null) firstMs = Date.now() - t02;
+            toks.push(dl);
+            if (toks.length >= 40) { try { ctrl2.abort(); } catch (e) { } break; }
+          }
+        }
+        if (toks.length >= 40) break;
+      }
+    } catch (e) {
+      if (!toks.length) return fal.json(res, 200, { ok: false, mode: 'llm', status: status2, error: String((e && e.name) || e), raw: rawHead });
+    } finally { clearTimeout(tm2); }
+    return fal.json(res, 200, {
+      ok: true, mode: 'llm', status: status2, first_token_ms: firstMs, total_ms: Date.now() - t02,
+      text: toks.join(''), tokens: toks.length, raw: rawHead.slice(0, 300)
+    });
+  }
+
+  if (mode === 'llmold') {
     var out = await readSse('https://fal.run/openrouter/router/stream', {
       model: String(body.llm || 'google/gemini-2.5-flash-lite'),
       prompt: text,
