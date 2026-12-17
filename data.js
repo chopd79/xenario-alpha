@@ -2,7 +2,7 @@
    모든 인물·사건은 허구입니다. (15세 관람가 수준의 멜로·스릴러) */
 
 const XN = {
-  version: '0.1.6',
+  version: '0.1.8',
   chars: [
 
   /* ───────────────────────────── 1. 서연 ───────────────────────────── */
@@ -12,13 +12,13 @@ const XN = {
     tagline: '밤 11시 한강변, 비밀을 아는 여자',
     role: '당신은 3년 된 미제 사건을 아직 쫓는 형사',
     accent: '#E11D48', accent2: '#7F1D1D',
-    portrait: 'assets/cast-seoyeon-1.jpg',
+    portrait: 'assets/cast-seoyeon-1.jpg?v=0118',
     photos: [
-      { src: 'assets/cast-seoyeon-1.jpg', k: 'PORTRAIT', cap: '대표 포트레이트 · 한강, 23시', tags: ['#실사', '#클로즈업', '#한강'] },
-      { src: 'assets/cast-seoyeon-2.jpg', k: 'FULL BODY', cap: '전신 · 검은 트렌치와 하이힐', tags: ['#전신', '#스타일링', '#하이힐'] },
-      { src: 'assets/cast-seoyeon-3.jpg', k: 'SNAP', cap: '스냅 · 계단에 앉아, 새벽', tags: ['#스냅', '#필름', '#새벽'] },
-      { src: 'assets/cast-seoyeon-4.jpg', k: 'STORY', cap: '스토리 · 서초동 골목, 젖은 봉투', tags: ['#느와르', '#비', '#증거봉투'] },
-      { src: 'assets/cast-seoyeon-5.jpg', k: 'ELEGANT', cap: '무드 · 루프탑 이브닝', tags: ['#이브닝', '#블랙새틴', '#루프탑'] }
+      { src: 'assets/cast-seoyeon-1.jpg?v=0118', k: 'PORTRAIT', cap: '대표 포트레이트 · 한강, 23시', tags: ['#실사', '#클로즈업', '#한강'] },
+      { src: 'assets/cast-seoyeon-2.jpg?v=0118', k: 'FULL BODY', cap: '전신 · 검은 트렌치와 하이힐', tags: ['#전신', '#스타일링', '#하이힐'] },
+      { src: 'assets/cast-seoyeon-3.jpg?v=0118', k: 'SNAP', cap: '스냅 · 계단에 앉아, 새벽', tags: ['#스냅', '#필름', '#새벽'] },
+      { src: 'assets/cast-seoyeon-4.jpg?v=0118', k: 'STORY', cap: '스토리 · 서초동 골목, 젖은 봉투', tags: ['#느와르', '#비', '#증거봉투'] },
+      { src: 'assets/cast-seoyeon-5.jpg?v=0118', k: 'ELEGANT', cap: '무드 · 루프탑 이브닝', tags: ['#이브닝', '#블랙새틴', '#루프탑'] }
     ],
     voices: {},
     still: 'assets/scene-seoyeon.jpg',
@@ -303,13 +303,13 @@ const XN = {
     tagline: '비 오는 날 작업실, 둘만의 첫 곡',
     role: '당신은 그녀의 첫 곡을 함께 만들게 된 작곡가',
     accent: '#FB7185', accent2: '#9F1239',
-    portrait: 'assets/cast-harin-1.jpg',
+    portrait: 'assets/cast-harin-1.jpg?v=0118',
     photos: [
-      { src: 'assets/cast-harin-1.jpg', k: 'PORTRAIT', cap: '대표 포트레이트 · 작업실, 비 오는 밤', tags: ['#실사', '#클로즈업', '#작업실'] },
-      { src: 'assets/cast-harin-2.jpg', k: 'SNAP', cap: '스냅 · 스탠드 아래, 웃는 얼굴', tags: ['#스냅', '#작업실', '#밤'] },
-      { src: 'assets/scene-harin.jpg', k: 'STORY', cap: '스토리 · 피아노 앞의 두 사람', tags: ['#필름스틸', '#피아노', '#새벽작업'] },
-      { src: 'assets/cast-harin-4.jpg', k: 'DETAIL', cap: '디테일 · 건반에 놓인 손', tags: ['#디테일', '#건반', '#근접'] },
-      { src: 'assets/cast-harin-5.jpg', k: 'FILM CUT', cap: '필름컷 · 비 오는 창가', tags: ['#필름컷', '#비', '#시네마'] }
+      { src: 'assets/cast-harin-1.jpg?v=0118', k: 'PORTRAIT', cap: '대표 포트레이트 · 작업실, 비 오는 밤', tags: ['#실사', '#클로즈업', '#작업실'] },
+      { src: 'assets/cast-harin-2.jpg?v=0118', k: 'FULL BODY', cap: '전신 · 크림 니트와 스니커즈', tags: ['#전신', '#스타일링', '#작업실'] },
+      { src: 'assets/cast-harin-3.jpg?v=0118', k: 'SNAP', cap: '스냅 · 피아노 의자, 웃는 얼굴', tags: ['#스냅', '#웃음', '#기타'] },
+      { src: 'assets/cast-harin-4.jpg?v=0118', k: 'STORY', cap: '스토리 · 새벽 두 시의 피아노', tags: ['#스토리', '#피아노', '#새벽'] },
+      { src: 'assets/cast-harin-5.jpg?v=0118', k: 'ELEGANT', cap: '무드 · 블랙 새틴, 밤의 스튜디오', tags: ['#이브닝', '#블랙새틴', '#무드'] }
     ],
     voices: {},
     still: 'assets/scene-harin.jpg',
@@ -595,13 +595,13 @@ const XN = {
     tagline: '야근 끝자락, 그녀의 진짜 속마음',
     role: '당신은 같은 병원에서 일하는 동료 의사',
     accent: '#EF4444', accent2: '#991B1B',
-    portrait: 'assets/cast-jiwoo-1.jpg',
+    portrait: 'assets/cast-jiwoo-1.jpg?v=0118',
     photos: [
-      { src: 'assets/cast-jiwoo-1.jpg', k: 'PORTRAIT', cap: '대표 포트레이트 · 7층 복도, 수술 후', tags: ['#실사', '#클로즈업', '#병원'] },
-      { src: 'assets/cast-jiwoo-2.jpg', k: 'SNAP', cap: '스냅 · 의국 창가, 야근 중', tags: ['#스냅', '#야근', '#창가'] },
-      { src: 'assets/scene-jiwoo.jpg', k: 'STORY', cap: '스토리 · 복도 끝의 두 사람', tags: ['#필름스틸', '#복도', '#새벽'] },
-      { src: 'assets/cast-jiwoo-4.jpg', k: 'DETAIL', cap: '디테일 · 차트를 든 손', tags: ['#디테일', '#차트', '#근접'] },
-      { src: 'assets/cast-jiwoo-5.jpg', k: 'FILM CUT', cap: '필름컷 · 창밖의 도시', tags: ['#필름컷', '#도시', '#야경'] }
+      { src: 'assets/cast-jiwoo-1.jpg?v=0118', k: 'PORTRAIT', cap: '대표 포트레이트 · 7층 복도, 수술 후', tags: ['#실사', '#클로즈업', '#병원'] },
+      { src: 'assets/cast-jiwoo-2.jpg?v=0118', k: 'FULL BODY', cap: '전신 · 야간 복도, 백의와 스크럽', tags: ['#전신', '#백의', '#복도'] },
+      { src: 'assets/cast-jiwoo-3.jpg?v=0118', k: 'SNAP', cap: '스냅 · 당직실 창가, 커피 한 잔', tags: ['#스냅', '#야근', '#창가'] },
+      { src: 'assets/cast-jiwoo-4.jpg?v=0118', k: 'STORY', cap: '스토리 · 수술을 마친 새벽', tags: ['#스토리', '#수술복', '#새벽'] },
+      { src: 'assets/cast-jiwoo-5.jpg?v=0118', k: 'ELEGANT', cap: '무드 · 옥상, 블랙 홀터', tags: ['#이브닝', '#블랙드레스', '#야경'] }
     ],
     voices: {},
     still: 'assets/scene-jiwoo.jpg',
@@ -885,13 +885,13 @@ const XN = {
     tagline: '2099년 기억 거래상',
     role: '당신은 지우고 싶은 기억 하나를 들고 시장에 온 손님',
     accent: '#F43F5E', accent2: '#881337',
-    portrait: 'assets/cast-luna-1.jpg',
+    portrait: 'assets/cast-luna-1.jpg?v=0118',
     photos: [
-      { src: 'assets/cast-luna-1.jpg', k: 'PORTRAIT', cap: '대표 포트레이트 · 기억시장, 23:47', tags: ['#실사', '#클로즈업', '#네온'] },
-      { src: 'assets/cast-luna-2.jpg', k: 'DETAIL', cap: '디테일 · 은발과 네온', tags: ['#디테일', '#은발', '#근접'] },
-      { src: 'assets/scene-luna.jpg', k: 'STORY', cap: '스토리 · 기억 캡슐 앞에서', tags: ['#필름스틸', '#기억시장', '#2099'] },
-      { src: 'assets/cast-luna-4.jpg', k: 'CLOSE', cap: '클로즈 · 시장의 불빛 아래', tags: ['#클로즈', '#홀로그램', '#밤'] },
-      { src: 'assets/cast-luna-5.jpg', k: 'FILM CUT', cap: '필름컷 · 3번 구역', tags: ['#필름컷', '#네온', '#비'] }
+      { src: 'assets/cast-luna-1.jpg?v=0118', k: 'PORTRAIT', cap: '대표 포트레이트 · 기억시장, 23:47', tags: ['#실사', '#클로즈업', '#네온'] },
+      { src: 'assets/cast-luna-2.jpg?v=0118', k: 'FULL BODY', cap: '전신 · 네온 골목, 테크웨어', tags: ['#전신', '#테크웨어', '#네온'] },
+      { src: 'assets/cast-luna-3.jpg?v=0118', k: 'SNAP', cap: '스냅 · 좌판에 앉아, 기억 캡슐', tags: ['#스냅', '#기억캡슐', '#시장'] },
+      { src: 'assets/cast-luna-4.jpg?v=0118', k: 'STORY', cap: '스토리 · 기억 캡슐 벽 앞에서', tags: ['#스토리', '#2099', '#기억시장'] },
+      { src: 'assets/cast-luna-5.jpg?v=0118', k: 'ELEGANT', cap: '무드 · 블랙 새틴, 네온의 밤', tags: ['#이브닝', '#블랙새틴', '#네온'] }
     ],
     voices: {},
     still: 'assets/scene-luna.jpg',
@@ -1176,13 +1176,13 @@ const XN = {
     tagline: '달빛 서원의 금지된 약속',
     role: '당신은 서원에 머무는 유생',
     accent: '#DC2626', accent2: '#7F1D1D',
-    portrait: 'assets/cast-chaea-1.jpg',
+    portrait: 'assets/cast-chaea-1.jpg?v=0118',
     photos: [
-      { src: 'assets/cast-chaea-1.jpg', k: 'PORTRAIT', cap: '대표 포트레이트 · 달빛 서원', tags: ['#실사', '#클로즈업', '#달빛'] },
-      { src: 'assets/cast-chaea-2.jpg', k: 'DETAIL', cap: '디테일 · 비녀와 달빛', tags: ['#디테일', '#비녀', '#근접'] },
-      { src: 'assets/scene-chaea.jpg', k: 'STORY', cap: '스토리 · 서원 마당의 두 사람', tags: ['#필름스틸', '#서원', '#달'] },
-      { src: 'assets/cast-chaea-4.jpg', k: 'CLOSE', cap: '클로즈 · 마당의 달빛 아래', tags: ['#클로즈', '#달빛', '#한복'] },
-      { src: 'assets/cast-chaea-5.jpg', k: 'FILM CUT', cap: '필름컷 · 서원의 밤', tags: ['#필름컷', '#서원', '#밤'] }
+      { src: 'assets/cast-chaea-1.jpg?v=0118', k: 'PORTRAIT', cap: '대표 포트레이트 · 달빛 서원', tags: ['#실사', '#클로즈업', '#달빛'] },
+      { src: 'assets/cast-chaea-2.jpg?v=0118', k: 'FULL BODY', cap: '전신 · 서원 마당, 다홍 한복', tags: ['#전신', '#한복', '#달빛'] },
+      { src: 'assets/cast-chaea-3.jpg?v=0118', k: 'SNAP', cap: '스냅 · 툇마루에 앉아, 등불', tags: ['#스냅', '#등불', '#서원'] },
+      { src: 'assets/cast-chaea-4.jpg?v=0118', k: 'STORY', cap: '스토리 · 문 앞에서 든 편지', tags: ['#스토리', '#편지', '#달빛'] },
+      { src: 'assets/cast-chaea-5.jpg?v=0118', k: 'ELEGANT', cap: '무드 · 어깨선, 달빛 실크', tags: ['#이브닝', '#실크한복', '#달빛'] }
     ],
     voices: {},
     still: 'assets/scene-chaea.jpg',
