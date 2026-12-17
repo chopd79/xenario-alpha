@@ -75,34 +75,39 @@ async function render(castId, cfg, text) {
   for (var i = 0; i < list.length; i++) {
     var model = list[i];
     lastModel = model;
-    var remain = BUDGET_MS - (Date.now() - started);
-    if (remain < 2500) break;
-    var out;
-    try {
-      out = await synth(model, cfg, text, Math.min(BUDGET_MS, remain));
-    } catch (e) {
-      last = { status: 0, detail: (e && e.name === 'AbortError') ? 'timeout' : String((e && e.message) || e) };
-      continue;
-    }
-    var d = (out && out.data) || {};
-    var url = (d.audio && d.audio.url) || '';
-    if (out && out.ok && url) {
-      /* fal.media 의 오디오는 바이트 스트림이라 audioBytes 로 따로 받습니다. */
-      var got = await audioBytes(url);
-      if (got && got.buf && got.buf.length > 1200) {
-        return {
-          buf: got.buf,
-          type: got.type,
-          voice: cfg.voice_id,
-          model: model,
-          dur: d.duration_ms || 0,
-          ms: Date.now() - started
-        };
+    /* 같은 모델을 한 번 더 시도합니다 — fal 쪽 순간 오류(5xx·타임아웃)가 하루 중 드물게 있습니다. */
+    for (var attempt = 0; attempt < 2; attempt++) {
+      var remain = BUDGET_MS - (Date.now() - started);
+      if (remain < 2500) break;
+      var out;
+      try {
+        out = await synth(model, cfg, text, Math.min(BUDGET_MS, remain));
+      } catch (e) {
+        last = { status: 0, detail: (e && e.name === 'AbortError') ? 'timeout' : String((e && e.message) || e) };
+        continue;
       }
-      last = { status: out.status, detail: 'audio_download_failed' };
-      continue;
+      var d = (out && out.data) || {};
+      var url = (d.audio && d.audio.url) || '';
+      if (out && out.ok && url) {
+        /* fal.media 의 오디오는 바이트 스트림이라 audioBytes 로 따로 받습니다. */
+        var got = await audioBytes(url);
+        if (got && got.buf && got.buf.length > 1200) {
+          return {
+            buf: got.buf,
+            type: got.type,
+            voice: cfg.voice_id,
+            model: model,
+            dur: d.duration_ms || 0,
+            ms: Date.now() - started
+          };
+        }
+        last = { status: out.status, detail: 'audio_download_failed' };
+        continue;
+      }
+      last = { status: out ? out.status : 0, data: d, detail: fal.detail(d) };
+      /* 4xx(입력·보이스 오류)는 다시 보내도 같으니 다음 모델로 넘어갑니다. */
+      if (out && out.status >= 400 && out.status < 500) break;
     }
-    last = { status: out ? out.status : 0, data: d, detail: fal.detail(d) };
   }
   var err = new Error('tts_failed');
   err.status = last && last.status;

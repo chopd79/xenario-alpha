@@ -1149,6 +1149,22 @@
       if (old && old.url) { try { URL.revokeObjectURL(old.url); } catch (e) { } }
     }
   }
+  /* 한 번 실패(5xx·네트워크)하면 짧게 기다렸다가 한 번만 더 시도합니다. */
+  function ttsPost(init) {
+    return fetch(ttsTarget(), init).then(function (r) {
+      if (r.ok) return r;
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { }
+        var err = new Error('tts_' + r.status);
+        err.status = r.status;
+        err.detail = (j && (j.detail || j.error || j.fal_status)) || '';
+        throw err;
+      }, function () {
+        var e2 = new Error('tts_' + r.status); e2.status = r.status; throw e2;
+      });
+    });
+  }
   function ttsFetch(c, text) {
     var key = ttsKeyOf(c, text);
     if (ttsCache[key]) return Promise.resolve(ttsCache[key]);
@@ -1158,11 +1174,15 @@
     var ctrl = null, timer = null;
     try {
       ctrl = new AbortController(); init.signal = ctrl.signal;
-      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 22000);
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 26000);
     } catch (e) { }
     var clear = function () { if (timer) { clearTimeout(timer); timer = null; } };
-    ttsPending[key] = fetch(ttsTarget(), init).then(function (r) {
-      if (!r.ok) { var e = new Error('tts_' + r.status); e.status = r.status; throw e; }
+    ttsPending[key] = ttsPost(init).catch(function (e) {
+      if (!e || !e.status || e.status >= 500 || e.name === 'AbortError') {
+        return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return ttsPost(init); });
+      }
+      throw e;
+    }).then(function (r) {
       var voice = r.headers.get('x-tts-voice') || '';
       var model = r.headers.get('x-tts-model') || '';
       return r.blob().then(function (b) {
@@ -1177,7 +1197,7 @@
       function (e) {
         clear();
         delete ttsPending[key];
-        dbg('voice', { cast: c.id, text: text, kind: 'neural_fail', error: String((e && e.message) || e) });
+        dbg('voice', { cast: c.id, text: text, kind: 'neural_fail', error: String((e && e.message) || e), detail: (e && e.detail) || '' });
         throw e;
       });
     return ttsPending[key];
