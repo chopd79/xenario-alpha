@@ -24,8 +24,8 @@ module.exports = async function handler(req, res) {
     },
     tts: {
       endpoint: '/api/tts',
-      model: String(process.env.FAL_TTS_MODEL || 'fal-ai/minimax/speech-2.8-turbo'),
-      fallback: String(process.env.FAL_TTS_MODEL_FALLBACK || 'fal-ai/minimax/speech-2.8-hd'),
+      model: String(process.env.FAL_TTS_MODEL || 'fal-ai/minimax/speech-2.8-hd'),
+      fallback: String(process.env.FAL_TTS_MODEL_FALLBACK || 'fal-ai/minimax/speech-2.8-turbo'),
       language: 'Korean',
       voices: require('../lib/tts-casts').list()
     },

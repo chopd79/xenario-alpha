@@ -16,8 +16,8 @@ var AUDIO_MS = 12000;
 var CACHE_MAX = 60;
 
 function models() {
-  var primary = String(process.env.FAL_TTS_MODEL || 'fal-ai/minimax/speech-2.8-turbo').trim();
-  var fallback = String(process.env.FAL_TTS_MODEL_FALLBACK || 'fal-ai/minimax/speech-2.8-hd').trim();
+  var primary = String(process.env.FAL_TTS_MODEL || 'fal-ai/minimax/speech-2.8-hd').trim();
+  var fallback = String(process.env.FAL_TTS_MODEL_FALLBACK || 'fal-ai/minimax/speech-2.8-turbo').trim();
   var out = [];
   [primary, fallback].forEach(function (m) { if (m && out.indexOf(m) === -1) out.push(m); });
   return out;
