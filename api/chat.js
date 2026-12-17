@@ -16,8 +16,8 @@ var MAX_HISTORY_ITEM = 400;
 var BUDGET_MS = 22000;
 
 function chatModels() {
-  var primary = String(process.env.FAL_CHAT_MODEL || 'google/gemini-2.5-flash').trim();
-  var fallback = String(process.env.FAL_CHAT_MODEL_FALLBACK || 'google/gemini-2.5-flash-lite').trim();
+  var primary = String(process.env.FAL_CHAT_MODEL || 'google/gemini-2.5-flash-lite').trim();
+  var fallback = String(process.env.FAL_CHAT_MODEL_FALLBACK || 'google/gemini-3.8-flash').trim();
   var out = [];
   [primary, fallback].forEach(function (m) { if (m && out.indexOf(m) === -1) out.push(m); });
   return out;

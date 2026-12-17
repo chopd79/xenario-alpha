@@ -19,8 +19,8 @@ module.exports = async function handler(req, res) {
     models: { image_to_video: m.i2v, text_to_video: m.t2v },
     chat: {
       endpoint: 'openrouter/router',
-      model: String(process.env.FAL_CHAT_MODEL || 'google/gemini-2.5-flash'),
-      fallback: String(process.env.FAL_CHAT_MODEL_FALLBACK || 'google/gemini-2.5-flash-lite')
+      model: String(process.env.FAL_CHAT_MODEL || 'google/gemini-2.5-flash-lite'),
+      fallback: String(process.env.FAL_CHAT_MODEL_FALLBACK || 'google/gemini-3.8-flash')
     },
     duration_seconds: 5,
     resolution: fal.resolution(),
