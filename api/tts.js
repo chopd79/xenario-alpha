@@ -1,6 +1,9 @@
 'use strict';
 /* POST /api/tts — XENARIO 캐스트별 신경망 보이스 (fal.ai → MiniMax Speech 2.8)
-   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea', text: '…', diag?: 1 }
+   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea', text: '…', diag?: 1, stream?: 1 }
+   - stream=1 (또는 ?stream=1): fal 의 /stream 엔드포인트가 주는 MP3 바이트를 받는 즉시 브라우저로 흘려보냅니다
+     (첫 소리 ~0.7초, 예전 완성본 대기 3~6초 → 실시간 대화용). 만든 오디오는 서버 캐시에도 채워 둡니다.
+     GET /api/tts?cast=…&text=…&stream=1 로도 부를 수 있어 <audio src> 로 바로 재생할 수 있습니다.
    - FAL_KEY는 Vercel 환경변수에서만 읽고, 키 값은 응답·로그·오류에 싣지 않습니다.
    - 성공: 200 audio/mpeg (본문=MP3). diag=1 이면 200 JSON(오디오 URL·길이·모델·지연).
    - 실패: 502 JSON { ok:false, error, fal_status, detail } → 클라이언트는 Web Speech로 폴백.
@@ -12,8 +15,9 @@ var casts = require('../lib/tts-casts');
 var RUN_BASE = 'https://fal.run';
 var MAX_TEXT = 300;
 var BUDGET_MS = 15000;
+var STREAM_BUDGET_MS = 20000;
 var AUDIO_MS = 12000;
-var CACHE_MAX = 60;
+var CACHE_MAX = 60;  /* 문장 단위로 잘라 부르므로 예전보다 많은 문장이 오갑니다. */
 
 function models() {
   var primary = String(process.env.FAL_TTS_MODEL || 'fal-ai/minimax/speech-2.8-hd').trim();
@@ -32,6 +36,11 @@ function cachePut(key, val) {
     var oldest = CACHE.keys().next().value;
     CACHE.delete(oldest);
   }
+}
+
+/* 스트리밍 전용 모델 — 첫 청크가 가장 빠른 turbo 를 씁니다(보이스·속도·피치·감정 설정은 동일). */
+function streamModel() {
+  return String(process.env.FAL_TTS_STREAM_MODEL || 'fal-ai/minimax/speech-2.8-turbo').trim();
 }
 
 function buildInput(cfg, text, model) {
@@ -145,6 +154,65 @@ function sendAudio(res, hit) {
   res.end(hit.buf);
 }
 
+/* ── 스트리밍 합성 ─────────────────────────────────────────────────────────
+   fal 의 <모델>/stream 은 SSE 가 아니라 mp3 바이트를 그대로 흘려줍니다(first bytes: ID3, fffb).
+   받는 즉시 res.write 로 넘겨 브라우저가 첫 음절부터 재생하게 하고, 같은 문장은 캐시에 채워 둡니다. */
+async function streamSynthesis(cfg, text, key, res, started) {
+  var model = streamModel();
+  var input = buildInput(cfg, text, model);
+  delete input.output_format;   /* 스트리밍에서는 쓰지 않는 값 */
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, STREAM_BUDGET_MS);
+  var head = false;
+  try {
+    var r = await fetch(RUN_BASE + '/' + model + '/stream', {
+      method: 'POST',
+      headers: { 'Authorization': 'Key ' + (process.env.FAL_KEY || ''), 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+      signal: ctrl.signal
+    });
+    if (!r.ok || !r.body) {
+      var t = '';
+      try { t = await r.text(); } catch (e) { }
+      var err = new Error('tts_stream_' + r.status);
+      err.status = r.status;
+      err.detail = String(t).slice(0, 240);
+      err.model = model;
+      throw err;
+    }
+    var type = r.headers.get('content-type') || 'audio/mpeg';
+    if (!/^audio\//i.test(type)) type = 'audio/mpeg';
+    res.statusCode = 200;
+    res.setHeader('Content-Type', type);
+    res.setHeader('Cache-Control', 'public, max-age=604800');
+    res.setHeader('X-TTS-Voice', cfg.voice_id || '');
+    res.setHeader('X-TTS-Model', model);
+    res.setHeader('X-TTS-Stream', '1');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (res.flushHeaders) { try { res.flushHeaders(); } catch (e) { } }
+    head = true;
+    var parts = [], total = 0, firstAt = 0;
+    for await (var chunk of r.body) {
+      var buf = Buffer.from(chunk);
+      if (!firstAt) firstAt = Date.now() - started;
+      parts.push(buf); total += buf.length;
+      try { res.write(buf); } catch (e) { break; }
+    }
+    try { res.end(); } catch (e) { }
+    if (total > 1200) {
+      cachePut(key, {
+        buf: Buffer.concat(parts), type: type, voice: cfg.voice_id,
+        model: model, dur: Math.round(total / 16000 * 1000), ms: Date.now() - started
+      });
+    }
+    return { ok: total > 1200, bytes: total, first_ms: firstAt, ms: Date.now() - started, model: model };
+  } finally {
+    clearTimeout(timer);
+    if (!head) { /* 헤더를 보내기 전에 실패 → 호출한 쪽이 완성본 경로로 폴백합니다. */ }
+  }
+}
+
 module.exports = async function handler(req, res) {
   fal.applyCors(req, res);
   if (fal.preflight(req, res)) return;
@@ -159,7 +227,8 @@ module.exports = async function handler(req, res) {
     });
   }
   if (!fal.tokenOK(req)) return fal.json(res, 401, { ok: false, error: 'unauthorized' });
-  if (!fal.throttle(req, 60, 60 * 1000)) {
+  /* 문장 단위로 부르므로 한 번의 답장에 2~4번 옵니다. 여유를 두고 3배로 잡았습니다. */
+  if (!fal.throttle(req, 180, 60 * 1000)) {
     return fal.json(res, 429, { ok: false, error: 'rate_limited', message: '요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.' });
   }
 
@@ -172,6 +241,8 @@ module.exports = async function handler(req, res) {
   var castId = String(body.cast || q.cast || '').trim();
   var raw = body.text != null ? body.text : (q.text != null ? q.text : '');
   var diag = !!(body.diag || q.diag);
+  var wantStream = !!(body.stream === 1 || body.stream === '1' || body.stream === true ||
+    q.stream === '1' || q.stream === 1 || q.stream === 'true');
 
   var c = casts.get(castId);
   if (!c) {
@@ -186,6 +257,21 @@ module.exports = async function handler(req, res) {
     if (diag) return fal.json(res, 200, { ok: true, cast: c.id, voice: hit.voice, model: hit.model, duration_ms: hit.dur, bytes: hit.buf.length, cached: true });
     res.setHeader('X-TTS-Cache', 'hit');
     return sendAudio(res, hit);
+  }
+
+  /* 스트리밍: 첫 음절부터 흘려보내고, 실패하면(헤더 전) 아래 완성본 경로로 이어서 만듭니다. */
+  if (wantStream && !diag) {
+    var t0s = Date.now();
+    try {
+      var made2 = await streamSynthesis(c.cfg, text, key, res, t0s);
+      if (made2 && made2.ok) {
+        dbgStream(c.id, { stream: true, model: made2.model, first_ms: made2.first_ms, ms: made2.ms, bytes: made2.bytes, text: text });
+        return;
+      }
+    } catch (e) {
+      dbgStream(c.id, { stream: true, error: String((e && e.message) || e), status: (e && e.status) || 0, detail: (e && e.detail) || '', text: text });
+    }
+    if (res.headersSent) { try { res.end(); } catch (e2) { } return; }
   }
 
   if (!PENDING.has(key)) {
@@ -216,4 +302,13 @@ module.exports = async function handler(req, res) {
   }
 };
 
+/* 스트리밍 실패 기록(최근 20건, 키 값은 담지 않음) — /api/tts?diag=1 로 확인 */
+var STREAM_LOG = [];
+function dbgStream(cast, obj) {
+  obj.cast = cast; obj.at = new Date().toISOString();
+  STREAM_LOG.push(obj);
+  if (STREAM_LOG.length > 20) STREAM_LOG.shift();
+}
+
 module.exports.casts = casts;
+module.exports.streamLog = function () { return STREAM_LOG.slice(); };

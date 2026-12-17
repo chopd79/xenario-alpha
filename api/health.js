@@ -14,18 +14,22 @@ module.exports = async function handler(req, res) {
   return fal.json(res, 200, {
     ok: true,
     service: 'xenario-video-api',
-    version: '1.2.0',
+    version: '1.3.0',
     configured: fal.hasKey(),
     models: { image_to_video: m.i2v, text_to_video: m.t2v },
     chat: {
       endpoint: 'openrouter/router',
       model: String(process.env.FAL_CHAT_MODEL || 'google/gemini-2.5-flash-lite'),
-      fallback: String(process.env.FAL_CHAT_MODEL_FALLBACK || 'google/gemini-3.8-flash')
+      fallback: String(process.env.FAL_CHAT_MODEL_FALLBACK || 'google/gemini-3.8-flash'),
+      stream: '/api/chat?stream=1',
+      sentence_events: true
     },
     tts: {
       endpoint: '/api/tts',
       model: String(process.env.FAL_TTS_MODEL || 'fal-ai/minimax/speech-2.8-hd'),
       fallback: String(process.env.FAL_TTS_MODEL_FALLBACK || 'fal-ai/minimax/speech-2.8-turbo'),
+      stream_model: String(process.env.FAL_TTS_STREAM_MODEL || 'fal-ai/minimax/speech-2.8-turbo'),
+      stream: '/api/tts?stream=1',
       language: 'Korean',
       voices: require('../lib/tts-casts').list()
     },

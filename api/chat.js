@@ -1,15 +1,23 @@
 'use strict';
-/* POST /api/chat — XENARIO 1:1 실시간 일상대화 (fal.ai → openrouter/router LLM)
-   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea', message: '…', history: [{ role, content }] }
+/* POST /api/chat — XENARIO 1:1 실시간 일상대화 (fal.ai → openrouter LLM)
+   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea', message: '…', history: [{ role, content }], stream?: 1 }
    - FAL_KEY는 Vercel 환경변수에서만 읽습니다. 키 값은 응답·로그·오류에 싣지 않습니다.
-   - 성공: 200 { ok:true, reply, cast, model, usage }
-   - 실패(모델 오류·타임아웃 등): 5xx { ok:false, error } → 클라이언트는 기존 대사 엔진으로 자연스럽게 폴백합니다. */
+   - stream=1 (또는 ?stream=1): text/event-stream 으로 문장이 완성되는 즉시 흘려보냅니다.
+       data: {"type":"open"}
+       data: {"type":"s","i":0,"t":"…별거 없었어요.","at":812}   ← 문장 하나가 끝날 때마다
+       data: {"type":"e","reply":"…","model":"…","elapsed_ms":0,"usage":{}}  ← 마지막
+       data: {"type":"err","error":"llm_failed"}                  ← 실패(클라이언트는 기존 대사로 폴백)
+     클라이언트는 첫 문장이 오는 즉시 그 문장만 /api/tts 로 보내 음성을 만들기 시작합니다.
+   - stream 없이 부르면 예전과 같은 JSON: { ok:true, reply, cast, model, usage, sentences:[…] }
+   - 실패(모델 오류·타임아웃 등): 5xx { ok:false, error } → 클라이언트는 기존 대사 엔진으로 폴백합니다. */
 
 var fal = require('../lib/fal');
 var personas = require('../lib/chat-personas');
+var sentences = require('../lib/sentences');
 
 var RUN_BASE = 'https://fal.run';
 var ENDPOINT = 'openrouter/router';
+var OA_PATH = '/openrouter/router/openai/v1/chat/completions';
 var MAX_MESSAGE = 400;
 var MAX_HISTORY = 16;
 var MAX_HISTORY_ITEM = 400;
@@ -42,6 +50,26 @@ function normalizeHistory(raw) {
   return out;
 }
 
+function wantStream(req, body) {
+  var q = req.query || {};
+  var v = body.stream != null ? body.stream : q.stream;
+  return !!(v === 1 || v === '1' || v === true || v === 'true');
+}
+
+/* ── SSE ── */
+function sseOpen(res) {
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (res.flushHeaders) { try { res.flushHeaders(); } catch (e) { } }
+}
+function sseSend(res, obj) {
+  try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch (e) { }
+}
+
 async function askModel(model, system, prompt, ms) {
   var input = {
     model: model,
@@ -59,6 +87,121 @@ async function askModel(model, system, prompt, ms) {
   }, ms);
 }
 
+/* 토큰이 오는 대로 흘려보내는 호출 (OpenAI 호환 SSE). onDelta(글자) 로 전달합니다. */
+async function askModelStream(model, system, prompt, onDelta, ms) {
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, ms || 18000);
+  var status = 0, got = 0;
+  try {
+    var r = await fetch(RUN_BASE + OA_PATH, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Key ' + (process.env.FAL_KEY || ''),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: prompt }
+        ],
+        stream: true,
+        temperature: 0.9,
+        max_tokens: 220
+      }),
+      signal: ctrl.signal
+    });
+    status = r.status;
+    if (!r.ok || !r.body) {
+      var t = '';
+      try { t = await r.text(); } catch (e) { }
+      return { ok: false, status: status, detail: String(t).slice(0, 200), chars: got };
+    }
+    var dec = new TextDecoder();
+    var buf = '';
+    for await (var chunk of r.body) {
+      buf += dec.decode(chunk, { stream: true });
+      var nl;
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        var line = buf.slice(0, nl).trim();
+        buf = buf.slice(nl + 1);
+        if (!line || line.indexOf('data:') !== 0) continue;
+        var payload = line.slice(5).trim();
+        if (!payload || payload === '[DONE]') continue;
+        var j;
+        try { j = JSON.parse(payload); } catch (e) { continue; }
+        var d = j && j.choices && j.choices[0] && j.choices[0].delta;
+        var piece = d && d.content;
+        if (typeof piece === 'string' && piece) { got += piece.length; onDelta(piece); }
+        var fin = j && j.choices && j.choices[0] && j.choices[0].finish_reason;
+        if (fin) { try { ctrl.abort(); } catch (e) { } return { ok: true, status: status, detail: '', chars: got }; }
+      }
+    }
+    return { ok: got > 0, status: status, detail: got ? '' : 'empty_output', chars: got };
+  } catch (e) {
+    var aborted = (e && e.name === 'AbortError');
+    return { ok: got > 0, status: status, detail: aborted ? 'timeout' : String((e && e.message) || e), chars: got };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* 스트리밍 응답 — 문장이 끝나는 즉시 보냅니다. */
+async function handleStream(req, res, castId, system, prompt, started) {
+  sseOpen(res);
+  sseSend(res, { type: 'open', cast: castId });
+
+  var models = chatModels();
+  var raw = '', rest = '', sent = [], model = '';
+  var clientGone = false;
+  req.on('close', function () { clientGone = true; });
+
+  function feed(piece) {
+    raw += piece;
+    rest += piece;
+    var cut = sentences.take(rest);
+    rest = cut.rest;
+    for (var i = 0; i < cut.out.length; i++) {
+      sent.push(cut.out[i]);
+      if (!clientGone) sseSend(res, { type: 's', i: sent.length - 1, t: cut.out[i], at: Date.now() - started });
+    }
+  }
+
+  var last = null;
+  for (var m = 0; m < models.length; m++) {
+    var remain = BUDGET_MS - (Date.now() - started);
+    if (remain < 2500) break;
+    model = models[m];
+    var out = await askModelStream(model, system, prompt, feed, Math.min(16000, remain));
+    last = out;
+    if (raw) break;           /* 글자가 한 번이라도 왔으면 그 모델의 답을 씁니다. */
+    if (!out.ok && out.status >= 400 && out.status < 500) break;
+  }
+
+  /* 남은 조각까지 문장으로 내보냅니다. */
+  var tail = sentences.clean(rest);
+  if (tail) {
+    sent.push(tail);
+    if (!clientGone) sseSend(res, { type: 's', i: sent.length - 1, t: tail, at: Date.now() - started });
+  }
+
+  var reply = personas.cleanReply(castId, raw);
+  if (!reply) {
+    if (!clientGone) sseSend(res, {
+      type: 'err', error: 'llm_failed', model: model,
+      fal_status: (last && last.status) || 0, detail: String((last && last.detail) || '').slice(0, 200),
+      elapsed_ms: Date.now() - started
+    });
+    try { res.end(); } catch (e) { }
+    return;
+  }
+  if (!clientGone) sseSend(res, {
+    type: 'e', reply: reply, sentences: sent, cast: castId, model: model,
+    elapsed_ms: Date.now() - started, first_at: 0
+  });
+  try { res.end(); } catch (e) { }
+}
+
 module.exports = async function handler(req, res) {
   fal.applyCors(req, res);
   if (fal.preflight(req, res)) return;
@@ -72,7 +215,7 @@ module.exports = async function handler(req, res) {
     });
   }
   if (!fal.tokenOK(req)) return fal.json(res, 401, { ok: false, error: 'unauthorized' });
-  if (!fal.throttle(req, 30, 60 * 1000)) {
+  if (!fal.throttle(req, 40, 60 * 1000)) {
     return fal.json(res, 429, { ok: false, error: 'rate_limited', message: '요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.' });
   }
 
@@ -93,8 +236,19 @@ module.exports = async function handler(req, res) {
   var history = normalizeHistory(body.history);
   var system = personas.systemPrompt(castId);
   var prompt = personas.buildPrompt(castId, message, history);
-  var models = chatModels();
   var started = Date.now();
+
+  if (wantStream(req, body)) {
+    try {
+      return await handleStream(req, res, castId, system, prompt, started);
+    } catch (e) {
+      try { sseSend(res, { type: 'err', error: 'stream_failed', detail: String((e && e.message) || e).slice(0, 200) }); } catch (e2) { }
+      try { res.end(); } catch (e3) { }
+      return;
+    }
+  }
+
+  var models = chatModels();
   var deadline = started + BUDGET_MS;
   var last = null;
   var lastModel = '';
@@ -121,6 +275,7 @@ module.exports = async function handler(req, res) {
           ok: true,
           cast: castId,
           reply: reply,
+          sentences: sentences.all(reply),
           model: model,
           usage: d.usage || null,
           elapsed_ms: Date.now() - started
