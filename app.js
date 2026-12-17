@@ -1131,6 +1131,20 @@
       /* iOS 사파리는 DOM에 붙지 않은 <audio> 재생을 막는 경우가 있어 화면 밖에 붙여 둡니다. */
       ttsEl.style.display = 'none';
       if (document.body) document.body.appendChild(ttsEl);
+      /* 첫 소리가 난 순간을 기록합니다 — 요청 → 첫 음절까지의 실제 시간(TTFA) 측정용 */
+      try {
+        ttsEl.addEventListener('playing', function () {
+          var lv = liveVoice;
+          if (!lv || lv.firstAudioAt) return;
+          lv.firstAudioAt = xnNow();
+          var it = lv.items[lv.next] || {};
+          dbg('voice', {
+            cast: lv.c && lv.c.id, kind: 'ttfa',
+            ms: Math.round(lv.firstAudioAt - lv.t0),
+            sentence_index: lv.next, text: it.text || ''
+          });
+        });
+      } catch (e) { }
     } catch (e) { ttsEl = null; }
     return ttsEl;
   }
@@ -1206,6 +1220,161 @@
       });
     return ttsPending[key];
   }
+  /* ── 실시간 스트리밍 음성 ─────────────────────────────────────────────
+     AI 답변이 문장 단위로 도착하는 즉시, 그 문장만 /api/tts?stream=1 로 보내 첫 음절부터 재생합니다.
+     서버가 fal 의 오디오 스트림을 그대로 흘려보내므로 완성 MP3(3~6초)를 기다리지 않습니다.
+     - 첫 문장: <audio src=주소> 로 받는 즉시 재생(가장 빠름)
+     - 다음 문장: 도착하자마자 미리 받아(blob) 끊김 없이 이어 재생, 같은 문장은 캐시로 재과금 없음 */
+  var liveVoice = null;
+
+  function xnNow() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  function ttsStreamUrl(c, text) {
+    var t = ttsTarget();
+    if (!t) return '';
+    return t + '?cast=' + encodeURIComponent(c.id) + '&text=' + encodeURIComponent(text) + '&stream=1';
+  }
+
+  /* lib/sentences.js 와 같은 규칙 — 문장부호 뒤 공백, 긴 덩어리는 쉼표/70자에서 자릅니다. */
+  function xnCutAt(buf) {
+    var END = '…。？！!?.', SOFT = ',、';
+    for (var i = 0; i < buf.length; i++) {
+      var ch = buf.charAt(i), next = buf.charAt(i + 1);
+      if (END.indexOf(ch) >= 0) {
+        if (next === ' ' || next === '\n') return i + 1;
+        continue;
+      }
+      if (SOFT.indexOf(ch) >= 0 && i >= 44) return i + 1;
+      if (i >= 70 && ch === ' ') return i + 1;
+    }
+    return -1;
+  }
+  function xnCleanSent(s) {
+    s = String(s == null ? '' : s).trim();
+    if (!s) return '';
+    s = s.replace(/^[\s"'“”‘’「」『』]+/, '').replace(/[\s"'“”‘’「」『』]+$/, '');
+    s = s.replace(/\*[^*\n]{1,60}\*/g, ' ');
+    s = s.replace(/^[\s…]+/, function (m) { return /…/.test(m) ? '…' : ''; });
+    s = s.replace(/\s{2,}/g, ' ').trim();
+    if (!s || s === '…' || s === '.' || s === ',') return '';
+    return s;
+  }
+  function xnSplitSentences(text) {
+    var buf = String(text == null ? '' : text), out = [];
+    for (;;) {
+      var k = xnCutAt(buf);
+      if (k < 0) break;
+      var piece = buf.slice(0, k); buf = buf.slice(k);
+      var s = xnCleanSent(piece);
+      if (s) out.push(s);
+    }
+    var last = xnCleanSent(buf);
+    if (last) out.push(last);
+    return out;
+  }
+
+  function stopLiveVoice() {
+    var lv = liveVoice;
+    if (!lv) return;
+    liveVoice = null;
+    (lv.items || []).forEach(function (it) {
+      if (it.ctrl) { try { it.ctrl.abort(); } catch (e) { } }
+    });
+  }
+
+  function startLiveVoice(c, msgIdx, t0) {
+    stopLiveVoice();
+    liveVoice = { c: c, idx: msgIdx, items: [], next: 0, busy: false, t0: t0 || xnNow(), firstAudioAt: 0 };
+  }
+
+  /* 다음 문장 오디오를 미리 받아 둡니다(blob). 같은 문장은 캐시에 남겨 재클릭 시 즉시 재생. */
+  function prefetchLive(it) {
+    var c = it.c, text = it.text;
+    var key = ttsKeyOf(c, text);
+    if (ttsCache[key]) { it.blob = ttsCache[key].url; it.ready = true; return; }
+    if (!it.url) return;
+    var ctrl = null;
+    try { ctrl = new AbortController(); it.ctrl = ctrl; } catch (e) { }
+    it.promise = fetch(it.url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
+      if (!r.ok) throw new Error('tts_' + r.status);
+      return r.blob();
+    }).then(function (b) {
+      if (!b || b.size < 900) throw new Error('tts_empty');
+      it.blob = URL.createObjectURL(b);
+      it.ready = true;
+      ttsRemember(key, { url: it.blob, bytes: b.size, voice: c.id, model: 'stream', ms: 0 });
+      return it;
+    });
+    it.promise.catch(function (e) {
+      dbg('voice', { cast: c.id, text: text, kind: 'stream_prefetch_fail', error: String((e && e.message) || e) });
+    });
+  }
+
+  /* 문장 하나 재생 — 끝나면 cb. 자동재생이 막히면 그 문장만 Web Speech 로 읽습니다. */
+  function playLiveItem(it, cb) {
+    var el = ttsAudioEl();
+    var src = it.blob || it.url;
+    if (!el || !src) { cb(); return; }
+    var done = false;
+    var end = function () { if (done) return; done = true; el.onended = null; el.onerror = null; cb(); };
+    el.onended = end;
+    el.onerror = function () {
+      /* 스트림 주소 재생이 실패하면 받아 둔 blob 으로 한 번 더 시도합니다. */
+      if (it.blob && it.blob !== src) {
+        src = it.blob;
+        el.onerror = end;
+        try { el.src = it.blob; el.play(); } catch (e) { end(); }
+        return;
+      }
+      end();
+    };
+    try { el.pause(); } catch (e) { }
+    try { el.src = src; } catch (e) { end(); return; }
+    var p = null;
+    try { p = el.play(); } catch (e) { }
+    if (p && p.catch) {
+      p.catch(function () {
+        if (done) return;
+        dbg('voice', { cast: it.c.id, text: it.text, kind: 'stream_blocked' });
+        webSay(it.c, it.text, null, end);
+      });
+    }
+  }
+
+  function livePump() {
+    var lv = liveVoice;
+    if (!lv || lv.busy) return;
+    if (lv.next >= lv.items.length) return;   /* 아직 다음 문장이 오지 않음 */
+    var it = lv.items[lv.next];
+    lv.busy = true;
+    markVoice(lv.idx == null ? null : lv.idx);
+    var proceed = function () {
+      if (liveVoice !== lv) return;
+      lv.busy = false;
+      lv.next++;
+      if (lv.next >= lv.items.length) { markVoice(null); dbg('voice', { cast: lv.c && lv.c.id, kind: 'live_done', sentences: lv.items.length }); }
+      livePump();
+    };
+    if (it.ready && it.blob) return playLiveItem(it, proceed);
+    if (it.promise) {
+      it.promise.then(function () { playLiveItem(it, proceed); }, function () { playLiveItem(it, proceed); });
+      return;
+    }
+    playLiveItem(it, proceed);
+  }
+
+  /* 문장 하나를 큐에 넣고, 놀고 있으면 바로 재생을 시작합니다. */
+  function pushLiveSentence(c, text, idx) {
+    if (!liveVoice) startLiveVoice(c, idx);
+    var lv = liveVoice;
+    if (lv && idx != null) lv.idx = idx;
+    var it = { c: c, text: text, url: ttsStreamUrl(c, text) };
+    lv.items.push(it);
+    /* 첫 문장은 브라우저가 스트림을 받는 즉시 재생하고, 그다음 문장부터 미리 받아 둡니다. */
+    if (lv.items.length > 1) prefetchLive(it);
+    livePump();
+  }
+
   function ttsMark(i, state) {
     if (i == null) return;
     $$('#thread .vb').forEach(function (b) {
@@ -1214,8 +1383,58 @@
       else { b.classList.remove('load'); b.textContent = '🔊 음성'; }
     });
   }
-  /* 신경망 음성 재생 — 실패하면 그 문장만 Web Speech로 폴백합니다. */
+  /* 신경망 음성 재생 — 먼저 스트리밍 주소로 바로 틀어 보고, 안 되면 완성본 경로로 폴백합니다. */
   function neuralSay(c, text, i, token, done) {
+    ttsMark(i, 'load');
+    var hit = ttsCache[ttsKeyOf(c, text)];
+    if (hit && hit.url) {
+      var el0 = ttsAudioEl();
+      if (el0) { playSimple(c, text, i, token, done, hit.url); return; }
+    }
+    var url = ttsStreamUrl(c, text);
+    var el = ttsAudioEl();
+    if (!url || !el) { neuralSayBlob(c, text, i, token, done); return; }
+    var settled = false;
+    var fin = function (ok) {
+      if (settled) return;
+      settled = true;
+      try { el.onended = null; el.onerror = null; } catch (e) { }
+      ttsMark(i, 'done');
+      if (!ok) { neuralSayBlob(c, text, i, token, done); return; }
+      if (token === voiceToken && done) done();
+    };
+    el.onended = function () { fin(true); };
+    el.onerror = function () { fin(false); };
+    try { el.pause(); } catch (e) { }
+    try { el.src = url; } catch (e) { fin(false); return; }
+    dbg('voice', { cast: c.id, text: text, src: url, kind: 'neural_stream' });
+    var p = null;
+    try { p = el.play(); } catch (e) { }
+    if (p && p.catch) {
+      p.catch(function () {
+        if (settled) return;
+        settled = true;
+        try { el.onended = null; el.onerror = null; } catch (e) { }
+        ttsMark(i, 'done');
+        dbg('voice', { cast: c.id, text: text, src: '', kind: 'webspeech' });
+        webSay(c, text, i, done);
+      });
+    }
+  }
+
+  /* blob/캐시 주소 재생 */
+  function playSimple(c, text, i, token, done, url) {
+    var el = ttsAudioEl();
+    if (!el) { ttsMark(i, 'done'); webSay(c, text, i, done); return; }
+    var done2 = function () { ttsMark(i, 'done'); if (token === voiceToken && done) done(); };
+    try { el.pause(); } catch (e) { }
+    el.onended = done2;
+    el.onerror = function () { ttsMark(i, 'done'); if (token === voiceToken && done) done(); };
+    try { el.src = url; el.play(); } catch (e) { done2(); }
+  }
+
+  /* 완성본(한 번에 만든 MP3) 경로 — 스트리밍이 안 되는 환경의 폴백 */
+  function neuralSayBlob(c, text, i, token, done) {
     ttsMark(i, 'load');
     ttsFetch(c, text).then(function (o) {
       if (token !== voiceToken) { ttsMark(i, 'done'); return; }
@@ -1285,6 +1504,7 @@
     voiceToken++;
     voiceQueue = [];
     voicePlaying = false;
+    stopLiveVoice();
     if (voiceSrcNode) { try { voiceSrcNode.onended = null; voiceSrcNode.stop(0); } catch (e) { } voiceSrcNode = null; }
     if (ttsEl) { try { ttsEl.onended = null; ttsEl.onerror = null; ttsEl.pause(); ttsEl.currentTime = 0; } catch (e) { } }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
@@ -1626,6 +1846,106 @@
     }, base);
   }
 
+  /* ── 스트리밍 대화: 문장이 도착하는 즉시 말풍선 + 음성 ───────────────────
+     서버(/api/chat?stream=1)가 LLM 토큰을 받아 문장 단위로 흘려보내면, 첫 문장이 오는 즉시
+     그 문장만 /api/tts?stream=1 로 보내 첫 음절부터 재생합니다(문장 단위 파이프라이닝).
+     스트리밍이 막힌 백엔드(미니앱 중계·구버전)는 JSON 답을 문장으로 나눠 같은 방식으로 재생합니다. */
+  function chatStreamUrl() {
+    if (!WEB || typeof window.initialData !== 'undefined') return 'api/chat';
+    return VIDEO_API_BASE ? VIDEO_API_BASE + '/api/chat' : '';
+  }
+
+  function chatStream(c, message, history, cb) {
+    var url = chatStreamUrl();
+    if (!url) return Promise.reject(new Error('no_backend'));
+    var init = {
+      method: 'POST',
+      headers: apiHeaders(),
+      body: JSON.stringify({ cast: c.id, message: message, history: history, stream: 1 })
+    };
+    init.headers['Accept'] = 'text/event-stream, application/json';
+    var ctrl = null, timer = null;
+    var clear = function () { if (timer) { clearTimeout(timer); timer = null; } };
+    try {
+      ctrl = new AbortController(); init.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, CHAT_AI_TIMEOUT);
+    } catch (e) { }
+
+    var ended = false;
+    function handle(j) {
+      if (ended || !j) return;
+      if (j.type === 's' && j.t) { cb.onSentence(String(j.t), typeof j.i === 'number' ? j.i : null); return; }
+      if (j.type === 'e') { ended = true; cb.onDone(String(j.reply || ''), j); return; }
+      if (j.type === 'err') {
+        ended = true;
+        var e = new Error(j.error || 'llm_failed');
+        e.status = j.fal_status; e.detail = j.detail || '';
+        cb.onError(e);
+      }
+    }
+
+    return fetch(url, init).then(function (r) {
+      if (!r.ok) {
+        var err = new Error('chat_' + r.status);
+        err.status = r.status;
+        throw err;
+      }
+      var ct = String(r.headers.get('content-type') || '');
+      if (ct.indexOf('text/event-stream') < 0) {
+        /* 미니앱 중계나 구 백엔드가 JSON 으로 답한 경우 */
+        return r.json().then(function (j) {
+          if (!j || j.ok !== true || !j.reply) {
+            var e2 = new Error((j && j.error) || 'ai_failed');
+            e2.status = j && j.__http;
+            throw e2;
+          }
+          var sens = (j.sentences && j.sentences.length) ? j.sentences : xnSplitSentences(j.reply);
+          sens.forEach(function (s, i) { if (!ended) cb.onSentence(s, i); });
+          if (!ended) { ended = true; cb.onDone(String(j.reply), j); }
+        });
+      }
+      var reader = null;
+      try { reader = (r.body && r.body.getReader) ? r.body.getReader() : null; } catch (e) { reader = null; }
+      if (!reader) {
+        return r.text().then(function (t) {
+          String(t).split('\n').forEach(function (line) {
+            line = line.trim();
+            if (line.indexOf('data:') !== 0) return;
+            var p = line.slice(5).trim(); if (!p) return;
+            var j = null; try { j = JSON.parse(p); } catch (e) { return; }
+            handle(j);
+          });
+          if (!ended) { ended = true; cb.onError(new Error('stream_incomplete')); }
+        });
+      }
+      var dec = new TextDecoder();
+      var buf = '';
+      function pump() {
+        if (ended) return Promise.resolve();
+        return reader.read().then(function (res) {
+          if (ended) { try { reader.cancel(); } catch (e) { } return; }
+          if (res.done) {
+            if (!ended) { ended = true; cb.onError(new Error('stream_incomplete')); }
+            return;
+          }
+          buf += dec.decode(res.value, { stream: true });
+          var nl;
+          while ((nl = buf.indexOf('\n')) >= 0) {
+            var line = buf.slice(0, nl).trim();
+            buf = buf.slice(nl + 1);
+            if (line.indexOf('data:') !== 0) continue;
+            var p = line.slice(5).trim(); if (!p) continue;
+            var j = null; try { j = JSON.parse(p); } catch (e) { continue; }
+            handle(j);
+            if (ended) return;
+          }
+          return pump();
+        });
+      }
+      return pump();
+    }).then(function () { clear(); }, function (e) { clear(); throw e; });
+  }
+
   function sendChat() {
     var inp = $('#chatIn'); if (!inp) return;
     var txt = inp.value.trim(); if (!txt) return;
@@ -1641,18 +1961,73 @@
     typing(true);
     clearTimeout(chatTimer);
     var seq = ++chatSeq;
-    var t0 = Date.now();
-    chatAi(c, txt, history).then(function (r) {
-      if (seq !== chatSeq) return;
+    var t0 = xnNow();
+    var acc = '', msgIdx = -1, done = false, firstAt = 0, ttsAt = 0;
+
+    function addSentence(text, n) {
+      if (seq !== chatSeq || done || !text) return;
+      if (!firstAt) firstAt = xnNow();
+      if (msgIdx < 0) {
+        typing(false);
+        msgIdx = pushMsg(c, { r: 'her', t: '' });
+        renderChat();
+        if (VOICE_ON) startLiveVoice(c, msgIdx, t0);
+      }
+      acc = acc ? (acc + ' ' + text) : text;
+      var st = chatOf(c);
+      if (st.m[msgIdx]) { st.m[msgIdx].t = acc; save('xn.chat.' + c.id, st); }
+      renderChat();
+      if (VOICE_ON) { ttsAt = xnNow(); pushLiveSentence(c, text, msgIdx); }
+      dbg('chat', { cast: c.id, kind: 'stream_sentence', i: n, at: Math.round(xnNow() - t0), t: text });
+    }
+
+    function finish(reply, meta) {
+      if (seq !== chatSeq || done) return;
+      done = true;
       typing(false);
-      dbg('chat', { cast: c.id, user: txt, lines: [r.reply], kind: 'ai', model: r.model, ms: Date.now() - t0 });
-      if (cur().id === c.id) herSay(c, r.reply, true, false);
-      else pushMsg(c, { r: 'her', t: r.reply });
-    }, function (err) {
-      if (seq !== chatSeq) return;
-      dbg('ai', { cast: c.id, ok: false, error: String((err && err.message) || err), status: err && err.status, ms: Date.now() - t0 });
-      scriptedReply(c, txt, seq);
-    });
+      var finalText = String(reply || acc || '').trim();
+      if (!finalText) { fail(new Error('empty_reply')); return; }
+      if (msgIdx < 0) { herSay(c, finalText, false, false); }
+      else {
+        var st = chatOf(c);
+        if (st.m[msgIdx]) { st.m[msgIdx].t = finalText; save('xn.chat.' + c.id, st); }
+        renderChat();
+      }
+      dbg('chat', {
+        cast: c.id, user: txt, lines: [finalText], kind: 'ai_stream',
+        model: (meta && meta.model) || '',
+        first_sentence_ms: firstAt ? Math.round(firstAt - t0) : 0,
+        ms: Math.round(xnNow() - t0)
+      });
+    }
+
+    function fail(err) {
+      if (seq !== chatSeq || done) return;
+      if (acc) {   /* 일부 문장은 이미 읽어 줬습니다 — 그대로 두고 마칩니다. */
+        done = true; typing(false);
+        dbg('ai', { cast: c.id, ok: false, partial: true, error: String((err && err.message) || err), ms: Math.round(xnNow() - t0) });
+        return;
+      }
+      done = true;
+      dbg('ai', { cast: c.id, ok: false, kind: 'stream_fail', error: String((err && err.message) || err), status: err && err.status, detail: (err && err.detail) || '', ms: Math.round(xnNow() - t0) });
+      /* 스트리밍이 안 되면 예전 비스트리밍 호출 → 그래도 안 되면 기존 대사 엔진 */
+      chatAi(c, txt, history).then(function (r) {
+        if (seq !== chatSeq) return;
+        typing(false);
+        var iLine = herSay(c, r.reply, false, false);
+        if (VOICE_ON && cur().id === c.id) {
+          startLiveVoice(c, iLine, t0);
+          xnSplitSentences(r.reply).forEach(function (s) { pushLiveSentence(c, s, iLine); });
+        }
+        dbg('chat', { cast: c.id, user: txt, lines: [r.reply], kind: 'ai', model: r.model, ms: Math.round(xnNow() - t0) });
+      }, function (err2) {
+        if (seq !== chatSeq) return;
+        dbg('ai', { cast: c.id, ok: false, error: String((err2 && err2.message) || err2), status: err2 && err2.status, ms: Math.round(xnNow() - t0) });
+        scriptedReply(c, txt, seq);
+      });
+    }
+
+    chatStream(c, txt, history, { onSentence: addSentence, onDone: finish, onError: fail }).catch(fail);
   }
 
   function requestPhoto(fromText) {
