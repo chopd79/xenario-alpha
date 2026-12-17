@@ -783,8 +783,7 @@
     return h;
   }
 
-  function apiJson(path, opts, ms) {
-    if (!VIDEO_API_BASE) return Promise.reject(new Error('no_backend'));
+  function jsonFetchUrl(url, opts, ms) {
     var o = {}, k;
     for (k in (opts || {})) o[k] = opts[k];
     o.cache = o.cache || 'no-store';
@@ -794,7 +793,7 @@
       o.signal = ctrl.signal;
       timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, ms || 10000);
     } catch (e) { }
-    return fetch(VIDEO_API_BASE + path, o).then(function (r) {
+    return fetch(url, o).then(function (r) {
       if (timer) clearTimeout(timer);
       return r.text().then(function (t) {
         var j;
@@ -805,6 +804,11 @@
         return j;
       });
     }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+
+  function apiJson(path, opts, ms) {
+    if (!VIDEO_API_BASE) return Promise.reject(new Error('no_backend'));
+    return jsonFetchUrl(VIDEO_API_BASE + path, opts, ms);
   }
 
   function apiHealth(force) {
@@ -1435,12 +1439,18 @@
   }
 
   function chatAi(c, message, history) {
-    if (!VIDEO_API_BASE) return Promise.reject(new Error('no_backend'));
-    return apiJson('/api/chat', {
+    var init = {
       method: 'POST',
       headers: apiHeaders(),
       body: JSON.stringify({ cast: c.id, message: message, history: history })
-    }, CHAT_AI_TIMEOUT).then(function (j) {
+    };
+    /* 미니앱은 페이지가 네트워크에서 차단되어 있어 자체 백엔드(app.py) api/chat으로 중계하고,
+       웹(Vercel·GitHub Pages)에서는 Vercel /api/chat을 바로 부릅니다. */
+    var p;
+    if (!WEB || typeof window.initialData !== 'undefined') p = jsonFetchUrl('api/chat', init, CHAT_AI_TIMEOUT);
+    else if (!VIDEO_API_BASE) return Promise.reject(new Error('no_backend'));
+    else p = jsonFetchUrl(VIDEO_API_BASE + '/api/chat', init, CHAT_AI_TIMEOUT);
+    return p.then(function (j) {
       if (!j || j.ok !== true || !j.reply || typeof j.reply !== 'string') {
         var e = new Error((j && j.error) || 'ai_failed');
         e.status = j && j.__http;
