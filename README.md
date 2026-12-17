@@ -6,6 +6,7 @@ CAST 5인(서연·하린·지우·루나·채아)과 함께하는 인터랙티�
 - 공식 주소: https://xenario-alpha.vercel.app/
 - 미러: https://chopd79.github.io/xenario-alpha/
 - 구성: `index.html` · `styles.css` · `app.js` · `data.js` · `chatplus.js` · `voices.js` · `assets/` (인물/장면 이미지, 5초 MP4 클립 + WebP 폴백, 사운드, 대화 음성 팩 5개(324문장), 로고/파비콘)
+- v0.2.0: **1:1 채팅 실시간 AI 일상대화** — `POST /api/chat`(fal.ai `openrouter/router`, 기본 `google/gemini-2.5-flash`)이 캐스트별 세계관·성격·말투로 상대가 방금 한 말에 바로 반응하는 1~3문장 메신저 대화를 생성. 이전 대화(`history`) 문맥 유지 · 응답 중 `입력 중…` 타이핑 인디케이터 · 동적 대사는 Web Speech API(한국어 여성 음성)로 바로 읽기 · 실패 시 기존 대사 엔진 v2로 자동 폴백 · 추천 질문에 일상 질문 2종 추가
 - v0.1.9: 루나 5번째 무드 컷을 2099 네온 라운지의 `사이버글램`(홀로그램 크롭 재킷·하이슬릿 테크웨어 드레스·네온 라인 부츠)으로 새로 생성해 교체(ELEGANT → CYBER GLAM, 캡션·태그 갱신) · 모든 영상 플레이어를 무한 반복 → 1회 재생 후 정지로 변경하고 재생/일시정지(▶/⏸) 버튼 추가(시나리오 생성 카드·컬렉션 전체화면 공통)
 - v0.1.8: CAST 5인 전원 실사 사진 5장씩 완성(대표 포트레이트·전신·스냅·스토리·섹시 무드 컷) — 하린·지우·루나·채아의 나머지 컷을 동일 인물 기준으로 새로 생성해 교체, 갤러리 캡션/태그 갱신
 - v0.1.6: 시나리오 선택지에 `제나리오 추천 답변`(rec) 표시 + 반짝임 효과, 대화 엔진 v2(주제·감정·맥락·중복 방지·되묻기), 캐스트별 고정 여성 음성(사전 녹음 MP3를 Web Audio로 재생), 영상 시작부터 소리 재생(muted=false), 영상 프롬프트 영문 시각 묘사 전용(한글 자막 굽기 방지), XENARIO 심볼 로고·파비콘
@@ -14,13 +15,14 @@ CAST 5인(서연·하린·지우·루나·채아)과 함께하는 인터랙티�
 
 ## AI 영상 생성 백엔드 (Vercel + fal.ai)
 
-`api/` 아래 Serverless Functions 3개가 `🎬 장면 영상 생성`을 실제 AI 영상으로 만듭니다. 백엔드가 없거나 실패하면 기존 사전 제작 컷으로 자동 폴백합니다.
+`api/` 아래 Serverless Functions 4개가 `🎬 장면 영상 생성`(실제 AI 영상)과 `💬 1:1 채팅`(실시간 AI 일상대화)을 처리합니다. 백엔드가 없거나 실패하면 기존 사전 제작 컷·규칙 기반 대사로 자동 폴백합니다.
 
 | 엔드포인트 | 하는 일 |
 | --- | --- |
 | `POST /api/generate-video` | fal.ai 큐에 생성 요청 제출 → `request_id` · `status_url` · `response_url` 반환 (이미지 URL이 있으면 image-to-video, 없으면 text-to-video) |
 | `GET /api/video-status?request_id=…` | `IN_QUEUE` · `IN_PROGRESS` · `COMPLETED` 상태와 완성된 MP4 `video.url` 반환 |
-| `GET /api/health` | `FAL_KEY` 등록 여부(`configured: true/false`)만 반환 — 키 값은 절대 노출하지 않음 |
+| `POST /api/chat` | `{ cast, message, history }` → 캐스트 페르소나 시스템 프롬프트 + 대화 문맥으로 fal.ai `openrouter/router` LLM 호출 → `{ ok:true, reply, cast, model, usage }` (실패 시 5xx → 클라이언트가 기존 대사로 폴백) |
+| `GET /api/health` | `FAL_KEY` 등록 여부(`configured: true/false`)와 채팅 모델 설정 반환 — 키 값은 절대 노출하지 않음 |
 
 모든 `/api/*` 응답에 CORS 헤더가 붙습니다(`https://chopd79.github.io`는 오리진 에코, 그 외에는 `*`, `OPTIONS` preflight 포함).
 
@@ -32,6 +34,8 @@ CAST 5인(서연·하린·지우·루나·채아)과 함께하는 인터랙티�
 | `FAL_VIDEO_MODEL_I2V` | | 기본 `minimax/h3-max-turbo/image-to-video` |
 | `FAL_VIDEO_MODEL_T2V` | | 기본 `minimax/h3-max-turbo/text-to-video` |
 | `FAL_VIDEO_RESOLUTION` | | `480P` · `768P` · `1080P` (기본 `768P`) |
+| `FAL_CHAT_MODEL` | | `/api/chat` 기본 모델 (기본 `google/gemini-2.5-flash`) |
+| `FAL_CHAT_MODEL_FALLBACK` | | 첫 모델 실패 시 재시도 모델 (기본 `google/gemini-2.5-flash-lite`) |
 | `XENARIO_API_TOKEN` | | 넣으면 `x-xenario-token` 헤더가 일치해야 통과(공개 엔드포인트 보호용) |
 
 ### 배포 3단계

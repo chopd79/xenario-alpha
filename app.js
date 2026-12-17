@@ -1171,7 +1171,8 @@
     if (!job) { voicePlaying = false; markVoice(null); return; }
     markVoice(job.idx);
     var a = audioCtx();
-    if (!a) { webSay(job.c, job.text, job.idx, function () { playQueue(token); }); return; }
+    /* 사전 녹음 팩에 없는 새 동적 대사(AI 응답)는 Web Speech로 바로 읽어 줍니다. */
+    if (!a || !job.url) { dbg('voice', { cast: job.c.id, text: job.text, src: '', kind: 'webspeech' }); webSay(job.c, job.text, job.idx, function () { playQueue(token); }); return; }
     if (a.state === 'suspended') { try { a.resume(); } catch (e) { } }
     loadBuf(job.url).then(function (buf) {
       if (token !== voiceToken) return;
@@ -1308,7 +1309,7 @@
     if (on) {
       if (el && el.parentNode) return;
       el = document.createElement('div'); el.id = 'typing'; el.className = 'msg';
-      el.innerHTML = '<div class="av2"><img src="' + cur().portrait + '" alt=""></div><div class="bub typing"><i></i><i></i><i></i></div>';
+      el.innerHTML = '<div class="av2"><img src="' + cur().portrait + '" alt=""></div><div class="bub typing" role="status" aria-label="입력 중"><span class="tt">입력 중…</span><i></i><i></i><i></i></div>';
       t.appendChild(el); scrollThread();
     } else if (el && el.parentNode) { el.parentNode.removeChild(el); }
   }
@@ -1416,23 +1417,46 @@
     return i;
   }
 
+  /* ── 실시간 AI 일상대화 (Vercel /api/chat → fal.ai openrouter/router) ──
+     이전 대화(history)를 함께 보내 문맥을 기억하게 하고, 응답이 오면 말풍선 + 음성(Web Speech)으로 읽어 줍니다.
+     백엔드가 없거나 응답이 실패하면 아래 scriptedReply(기존 대사 엔진)로 자연스럽게 폴백합니다. */
   var chatSeq = 0;
-  function sendChat() {
-    var inp = $('#chatIn'); if (!inp) return;
-    var txt = inp.value.trim(); if (!txt) return;
-    var c = cur();
-    stopVoice();
-    if (/사진|모습|보여|얼굴|셀카/.test(txt)) { inp.value = ''; pushMsg(c, { r: 'me', t: txt }); renderChat(); requestPhoto(true); return; }
-    inp.value = '';
-    pushMsg(c, { r: 'me', t: txt });
-    renderChat();
-    var i2 = $('#chatIn'); if (i2) i2.focus();
+  var CHAT_AI_TIMEOUT = 26000;
+
+  function chatHistoryOf(st, maxN) {
+    var arr = (st && st.m) || [];
+    var out = [];
+    for (var i = arr.length - 1; i >= 0 && out.length < (maxN || 14); i--) {
+      var m = arr[i];
+      if (!m || m.img || !m.t) continue;
+      out.unshift({ role: m.r === 'me' ? 'user' : 'assistant', content: String(m.t).slice(0, 350) });
+    }
+    return out;
+  }
+
+  function chatAi(c, message, history) {
+    if (!VIDEO_API_BASE) return Promise.reject(new Error('no_backend'));
+    return apiJson('/api/chat', {
+      method: 'POST',
+      headers: apiHeaders(),
+      body: JSON.stringify({ cast: c.id, message: message, history: history })
+    }, CHAT_AI_TIMEOUT).then(function (j) {
+      if (!j || j.ok !== true || !j.reply || typeof j.reply !== 'string') {
+        var e = new Error((j && j.error) || 'ai_failed');
+        e.status = j && j.__http;
+        throw e;
+      }
+      return { reply: String(j.reply).trim(), model: j.model || '', usage: j.usage || null };
+    });
+  }
+
+  /* AI 응답을 받지 못했을 때의 폴백 — 기존 규칙 기반 대화 엔진(v2) */
+  function scriptedReply(c, txt, seq) {
     var st = chatOf(c);
     var reply = composeReply(c, txt, st);
     save('xn.chat.' + c.id, st);
     typing(true);
     clearTimeout(chatTimer);
-    var seq = ++chatSeq;
     var base = 700 + Math.min(1300, txt.length * 45);
     chatTimer = setTimeout(function () {
       if (seq !== chatSeq) return;
@@ -1448,6 +1472,35 @@
         }, 850 + Math.random() * 650);
       }
     }, base);
+  }
+
+  function sendChat() {
+    var inp = $('#chatIn'); if (!inp) return;
+    var txt = inp.value.trim(); if (!txt) return;
+    var c = cur();
+    stopVoice();
+    if (/사진|모습|보여|얼굴|셀카/.test(txt)) { inp.value = ''; pushMsg(c, { r: 'me', t: txt }); renderChat(); requestPhoto(true); return; }
+    inp.value = '';
+    var st0 = chatOf(c);
+    var history = chatHistoryOf(st0, 14);
+    pushMsg(c, { r: 'me', t: txt });
+    renderChat();
+    var i2 = $('#chatIn'); if (i2) i2.focus();
+    typing(true);
+    clearTimeout(chatTimer);
+    var seq = ++chatSeq;
+    var t0 = Date.now();
+    chatAi(c, txt, history).then(function (r) {
+      if (seq !== chatSeq) return;
+      typing(false);
+      dbg('chat', { cast: c.id, user: txt, lines: [r.reply], kind: 'ai', model: r.model, ms: Date.now() - t0 });
+      if (cur().id === c.id) herSay(c, r.reply, true, false);
+      else pushMsg(c, { r: 'her', t: r.reply });
+    }, function (err) {
+      if (seq !== chatSeq) return;
+      dbg('ai', { cast: c.id, ok: false, error: String((err && err.message) || err), status: err && err.status, ms: Date.now() - t0 });
+      scriptedReply(c, txt, seq);
+    });
   }
 
   function requestPhoto(fromText) {

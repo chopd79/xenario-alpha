@@ -343,7 +343,8 @@ html[data-wide] body{min-height:100dvh}
 .msg.pic .bub{padding:6px 6px 8px;background:rgba(255,255,255,.06)}
 .msg.pic .bub img{width:190px;max-width:100%;border-radius:11px;aspect-ratio:3/4;object-fit:cover;object-position:center 20%}
 .msg.pic .cap{font-size:11.5px;color:var(--dim);margin-top:6px;padding:0 3px}
-.typing{display:flex;gap:4px;padding:14px 15px}
+.typing{display:flex;gap:4px;padding:12px 15px;align-items:center}
+.typing .tt{font-size:12px;color:var(--dim);letter-spacing:.01em;margin-right:3px}
 .typing i{width:5px;height:5px;border-radius:50%;background:#DBA9B6;animation:blink 1.2s infinite}
 .typing i:nth-child(2){animation-delay:.18s}
 .typing i:nth-child(3){animation-delay:.36s}

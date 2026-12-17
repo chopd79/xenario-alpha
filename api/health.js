@@ -14,9 +14,14 @@ module.exports = async function handler(req, res) {
   return fal.json(res, 200, {
     ok: true,
     service: 'xenario-video-api',
-    version: '1.0.0',
+    version: '1.1.0',
     configured: fal.hasKey(),
     models: { image_to_video: m.i2v, text_to_video: m.t2v },
+    chat: {
+      endpoint: 'openrouter/router',
+      model: String(process.env.FAL_CHAT_MODEL || 'google/gemini-2.5-flash'),
+      fallback: String(process.env.FAL_CHAT_MODEL_FALLBACK || 'google/gemini-2.5-flash-lite')
+    },
     duration_seconds: 5,
     resolution: fal.resolution(),
     token_required: !!process.env.XENARIO_API_TOKEN,
