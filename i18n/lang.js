@@ -22,7 +22,7 @@
   window.XN_LANG = lang;
   window.XN_LANGS = CODES;
   if (lang !== 'ko') {
-    var v = window.XN_BUILD || '0303';
+    var v = window.XN_BUILD || '0304';
     document.write('<script src="i18n/xn-' + lang + '.js?v=' + v + '"><\/script>');
   }
 })();

@@ -2153,7 +2153,7 @@
         return '<button class="' + (collFilter === s[0] ? 'on' : '') + '" data-f="' + s[0] + '">' + esc(s[1]) + '</button>';
       }).join('') + '</div>' + body +
       '<div class="footnote">' + esc(T('coll.note')) + '<br>' +
-      '<a href="prompt:' + esc(T('prompt.addScene')) + '">' + esc(T('home.reqCast')) + '</a></div>';
+      '<a href="prompt:' + esc(T('prompt.addScene')) + '">' + esc(T('home.reqScene')) + '</a></div>';
 
     $$('#view-coll .seg button').forEach(function (b) {
       b.onclick = function () { collFilter = b.getAttribute('data-f'); renderColl(); };
