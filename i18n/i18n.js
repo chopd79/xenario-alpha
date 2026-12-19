@@ -424,7 +424,11 @@
   var mem = null;
   function data() {
     if (mem) return mem;
-    var base = { chars: (window.XN && window.XN.chars) || [], samples: (window.XN && window.XN.samples) || [], version: (window.XN && window.XN.version) || '' };
+    /* data.js 는 `const XN` (전역 어휘 바인딩) 이라 window.XN 이 비어 있을 수 있습니다. */
+    var raw = null;
+    try { raw = (typeof XN !== 'undefined' && XN) ? XN : (window.XN || null); } catch (e) { raw = window.XN || null; }
+    raw = raw || {};
+    var base = { chars: raw.chars || [], samples: raw.samples || [], version: raw.version || '' };
     var cp = window.XN_CHATPLUS || {};
     if (LANG !== 'ko' && window.XN_I18N && window.XN_I18N[LANG]) {
       var p = window.XN_I18N[LANG];
