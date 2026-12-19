@@ -2239,7 +2239,7 @@
     if (!h || h === '#' || h === '#/' || h === '#/play') {
       try { history.replaceState({ p: pathNow() }, '', location.pathname + location.search + '#' + pathNow()); } catch (e) { }
     }
-    var bh = $('#brandHome'); if (bh) bh.onclick = goHome;
+    var bh = $('#brandHome'); if (bh) { bh.onclick = goHome; bh.setAttribute('aria-label', T('hdr.home')); }
     var ls = $('#langSel');
     if (ls) {
       ls.value = LANG;

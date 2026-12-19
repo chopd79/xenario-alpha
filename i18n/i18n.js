@@ -168,7 +168,7 @@
     },
     ja: {
       'lang.label': '言語',
-      'nav.play': 'シナリオ', 'nav.chat': '1対1チャット', 'nav.coll': '生成コレクション',
+      'nav.play': 'シナリオ', 'nav.chat': '1対1チャット', 'nav.coll': 'コレクション',
       'hdr.home': 'XENARIO ホームへ', 'hdr.alpha': 'ALPHA TEST', 'hdr.live': '5 CAST · LIVE',
       'btn.start': 'シナリオを始める', 'btn.resume': '続きから · 第{n}話', 'btn.replay': 'もう一度',
       'btn.chat': '1対1チャット', 'btn.more': '{name}と話を続ける',
