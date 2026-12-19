@@ -1,8 +1,8 @@
 {
   "name": "xenario-alpha",
-  "version": "0.1.2",
+  "version": "0.3.0",
   "private": true,
-  "description": "XENARIO Alpha Test 웹 데모 (GitHub Pages) + Vercel Serverless Functions (fal.ai 영상 생성)",
+  "description": "XENARIO Alpha Test — 5개국어(ko·en·ja·zh·vi) 인터랙티브 시나리오 · 1:1 음성 채팅 · AI 장면 생성 (GitHub Pages + Vercel Functions)",
   "engines": {
     "node": "22.x"
   },

@@ -4,7 +4,10 @@
 (function () {
   'use strict';
 
-  var CH = XN.chars;
+  var XND = XNI.data();
+  var CH = XND.chars;
+  var T = XNI.t;
+  var LANG = XNI.lang;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); };
@@ -12,8 +15,13 @@
   /* ── 시나리오 레지스트리 (캐스트별 메인 + 샘플) ── */
   var SC = [];
   CH.forEach(function (c) { SC.push({ sid: c.id + '-main', castId: c.id, sc: c.scenario, main: true }); });
-  (XN.samples || []).forEach(function (s) { SC.push({ sid: s.id, castId: s.castId, sc: s, main: false }); });
+  (XND.samples || []).forEach(function (s) { SC.push({ sid: s.id, castId: s.castId, sc: s, main: false }); });
   function scBySid(sid) { for (var i = 0; i < SC.length; i++) if (SC[i].sid === sid) return SC[i]; return SC[0]; }
+  /* 화수·재생 버튼 문구 (언어별) */
+  function epCount(n) { return T('ep.count', { n: n }); }
+  function playLabelOf(p) { return p.done ? T('btn.replay') : (p.s > 0 ? T('btn.resume', { n: p.s + 1 }) : T('btn.start')); }
+  function isMe(w) { return w === '\uB098' || w === 'YOU' || w === '나'; }
+  function photoTotal() { var n = 0; CH.forEach(function (c) { n += photosOf(c).length; }); return n; }
   var SAMPLES = ['seoyeon-main', 'sample-harin-radio', 'sample-jiwoo-blackout'];
 
   /* ── storage ── */
@@ -191,7 +199,7 @@
 
     var cardsHTML = CH.map(function (x) {
       var xp = playOfSid(mainSid(x)), pn = photosOf(x).length;
-      return '<div class="card" data-cast="' + x.id + '" role="button" tabindex="0" aria-label="' + esc(x.name) + ' 프로필 · 사진 ' + pn + '장 보기">' +
+      return '<div class="card" data-cast="' + x.id + '" role="button" tabindex="0" aria-label="' + esc(T('card.aria', { name: x.name, n: pn })) + '">' +
         '<span class="thumb">' +
           '<img src="' + x.portrait + '" alt="' + esc(x.name) + '">' +
           '<span class="pc">📷 ' + pn + '</span></span>' +
@@ -201,8 +209,8 @@
           '<div class="tagline">' + esc(x.genre) + ' · ' + esc(x.tagline) + '</div>' +
           '<div class="meta">' +
             '<span class="dots">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<i class="' + (n <= (xp.done ? 6 : xp.s + 1) ? 'f' : '') + '"></i>'; }).join('') + '</span>' +
-            (xp.done ? 'END' : (xp.s + 1) + '/' + x.scenario.scenes.length + '화') +
-            '<span class="go">' + (xp.done ? '다시' : (xp.s > 0 || xp.react ? '이어서' : '프로필')) + ' ▸</span>' +
+            (xp.done ? T('ep.done') : T('ep.progress', { i: xp.s + 1, n: x.scenario.scenes.length })) +
+            '<span class="go">' + (xp.done ? T('card.goAgain') : (xp.s > 0 || xp.react ? T('card.goResume') : T('card.goProfile'))) + ' ▸</span>' +
           '</div>' +
         '</div></div>';
     }).join('');
@@ -213,7 +221,7 @@
         '<span class="sno">SAMPLE ' + ('0' + (k + 1)).slice(-2) + '</span>' +
         '<span class="sth"><img src="' + cc.portrait + '" alt=""></span>' +
         '<span class="sbody"><b>' + esc(st.sc.title) + '</b>' +
-          '<span class="sl">' + esc(cc.name) + ' · ' + esc(st.sc.tag) + ' · ' + st.sc.scenes.length + '화</span>' +
+          '<span class="sl">' + esc(cc.name) + ' · ' + esc(st.sc.tag) + ' · ' + epCount(st.sc.scenes.length) + '</span>' +
           '<span class="sg">' + esc(st.sc.logline) + '</span></span>' +
         '<span class="sgo">' + (sp.done ? '↺' : '▶') + '</span></button>';
     }).join('');
@@ -227,17 +235,17 @@
           '<p>' + esc(c.role) + '</p>' +
           '<div class="quote">' + esc(c.quote) + '</div>' +
           '<div class="hero-cta">' +
-            '<button class="btn" id="heroPlay">' + (p.done ? '다시 플레이' : (p.s > 0 ? '이어서 하기 · ' + (p.s + 1) + '화' : '시나리오 시작')) + '</button>' +
-            '<button class="btn ghost" id="heroChat">1:1 채팅</button>' +
+            '<button class="btn" id="heroPlay">' + esc(playLabelOf(p)) + '</button>' +
+            '<button class="btn ghost" id="heroChat">' + esc(T('btn.chat')) + '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="sec-h"><h2>CAST</h2><em>5인의 캐스트</em><span class="more">사진 25장</span></div>' +
+      '<div class="sec-h"><h2>CAST</h2><em>' + esc(T('home.castSub')) + '</em><span class="more">' + esc(T('home.photoCount', { n: photoTotal() })) + '</span></div>' +
       '<div class="cards">' + cardsHTML + '</div>' +
-      '<div class="sec-h"><h2>시나리오 샘플</h2><em>PLAYABLE</em><span class="more">3개 · 바로 플레이</span></div>' +
+      '<div class="sec-h"><h2>' + esc(T('home.samples')) + '</h2><em>PLAYABLE</em><span class="more">' + esc(T('home.samplesMore', { n: SAMPLES.length })) + '</span></div>' +
       '<div class="samples">' + samplesHTML + '</div>' +
-      '<div class="footnote">XENARIO Alpha Test v' + XN.version + ' · 등장인물·사건은 모두 가상입니다.<br>' +
-      '<a href="prompt:제나리오 알파 테스트에 새 캐스트를 한 명 추가해줘">＋ 새 캐스트 추가 요청</a></div>';
+      '<div class="footnote">' + T('home.footnote', { v: XND.version }) + '<br>' +
+      '<a href="prompt:' + esc(T('prompt.addCast')) + '">' + esc(T('home.reqCast')) + '</a></div>';
 
     $('#heroPlay').onclick = function () { openPlay(mainSid(c)); };
     $('#heroChat').onclick = function () { setTab('chat'); };
@@ -260,15 +268,15 @@
     var i = Math.max(0, Math.min(n - 1, UI.castI || 0));
     var p = ps[i], mp = playOfSid(mainSid(c));
     var thumbs = ps.map(function (x, j) {
-      return '<button class="cv-thumb' + (j === i ? ' on' : '') + '" data-cv="' + j + '" aria-label="' + esc(c.name) + ' 사진 ' + (j + 1) + ' ' + esc(x.k || 'PHOTO') + '" aria-pressed="' + (j === i ? 'true' : 'false') + '">' +
+      return '<button class="cv-thumb' + (j === i ? ' on' : '') + '" data-cv="' + j + '" aria-label="' + esc(T('cast.photoAria', { name: c.name, j: j + 1 })) + ' ' + esc(x.k || 'PHOTO') + '" aria-pressed="' + (j === i ? 'true' : 'false') + '">' +
         '<img src="' + x.src + '" alt=""><span class="tn">' + ('0' + (j + 1)).slice(-2) + '</span></button>';
     }).join('');
     var tags = (p.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
-    var playLabel = mp.done ? '다시 플레이' : (mp.s > 0 ? '이어서 하기 · ' + (mp.s + 1) + '화' : '시나리오 시작');
+    var playLabel = playLabelOf(mp);
 
     host.innerHTML =
       '<div class="casttop">' +
-        '<button class="ibtn" id="castBack" aria-label="홈으로">←</button>' +
+        '<button class="ibtn" id="castBack" aria-label="' + esc(T('hdr.home')) + '">←</button>' +
         '<div class="ct-t"><b>' + esc(c.name) + '</b><span>' + esc(c.genre) + ' · ' + esc(c.tag) + '</span></div>' +
         '<span class="chip acc">' + n + ' PHOTOS</span>' +
       '</div>' +
@@ -277,12 +285,12 @@
           '<div class="cv-stage">' +
             '<img id="cvImg" src="' + p.src + '" alt="' + esc(p.cap || c.name) + '">' +
             '<span class="cv-num">' + esc(p.k || 'PHOTO') + ' ' + ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + n).slice(-2) + '</span>' +
-            '<button class="cv-zoom" id="cvZoom" type="button">⤢ 크게 보기</button>' +
-            (n > 1 ? '<button class="cv-arn l" id="cvPrev" type="button" aria-label="이전 사진">‹</button><button class="cv-arn r" id="cvNext" type="button" aria-label="다음 사진">›</button>' : '') +
+            '<button class="cv-zoom" id="cvZoom" type="button">' + esc(T('cast.large')) + '</button>' +
+            (n > 1 ? '<button class="cv-arn l" id="cvPrev" type="button" aria-label="' + esc(T('cast.prev')) + '">‹</button><button class="cv-arn r" id="cvNext" type="button" aria-label="' + esc(T('cast.next')) + '">›</button>' : '') +
           '</div>' +
           '<div class="cv-cap"><div class="cct"><div class="cap">' + esc(p.cap || '') + '</div><div class="tags">' + tags + '</div></div></div>' +
           '<div class="cv-thumbs">' + thumbs + '</div>' +
-          '<div class="cv-hint">사진을 누르면 선택 · 큰 사진을 누르면 전체 화면으로 확대됩니다</div>' +
+          '<div class="cv-hint">' + esc(T('cast.hint')) + '</div>' +
         '</div>' +
         '<div class="cast-side">' +
           '<div class="cast-info">' +
@@ -293,13 +301,13 @@
           '</div>' +
           '<div class="cast-actions">' +
             '<button class="btn" id="castPlay">' + playLabel + '</button>' +
-            '<button class="btn ghost" id="castChat">1:1 채팅</button>' +
+            '<button class="btn ghost" id="castChat">' + esc(T('btn.chat')) + '</button>' +
           '</div>' +
           '<div class="cast-sc">' +
             '<div class="sc-k">SCENARIO · ' + esc(c.scenario.tag) + '</div>' +
             '<b>' + esc(c.scenario.title) + '</b>' +
             '<p>' + esc(c.scenario.logline) + '</p>' +
-            '<div class="sc-meta">' + c.scenario.scenes.length + '화 · ' + (mp.done ? '엔딩 완료' : (mp.s + 1) + '화 진행 중') + '</div>' +
+            '<div class="sc-meta">' + epCount(c.scenario.scenes.length) + ' · ' + (mp.done ? T('sc.done') : T('sc.inProgress', { n: mp.s + 1 })) + '</div>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -321,8 +329,8 @@
   function meters(p) {
     var a = Math.max(0, Math.min(100, p.aff)), t = Math.max(0, Math.min(100, p.ten));
     return '<div class="meters">' +
-      '<div class="meter aff"><div class="mh">HOT · 호감도<b>' + a + '</b></div><div class="bar"><i style="width:' + a + '%"></i></div></div>' +
-      '<div class="meter ten"><div class="mh">TENSE · 긴장도<b>' + t + '</b></div><div class="bar"><i style="width:' + t + '%"></i></div></div>' +
+      '<div class="meter aff"><div class="mh">' + esc(T('meter.hot')) + '<b>' + a + '</b></div><div class="bar"><i style="width:' + a + '%"></i></div></div>' +
+      '<div class="meter ten"><div class="mh">' + esc(T('meter.ten')) + '<b>' + t + '</b></div><div class="bar"><i style="width:' + t + '%"></i></div></div>' +
       '</div>';
   }
 
@@ -345,7 +353,7 @@
     }
 
     var dlgHTML = (sc.dlg || []).map(function (d) {
-      if (d.w === '나') return '<div class="dlg me"><div class="txt"><div class="nm">YOU</div><div class="ln">' + esc(d.t) + '</div></div></div>';
+      if (isMe(d.w)) return '<div class="dlg me"><div class="txt"><div class="nm">YOU</div><div class="ln">' + esc(d.t) + '</div></div></div>';
       return '<div class="dlg"><div class="who"><img src="' + c.portrait + '" alt=""></div>' +
         '<div class="txt"><div class="nm">' + esc(d.w) + '</div><div class="ln">' + esc(d.t) + '</div></div></div>';
     }).join('');
@@ -363,27 +371,27 @@
       }
       choicesHTML = '<div class="choices">' + sc.choices.map(function (ch, i) {
         var rec = i === recIdx;
-        return '<button class="ch' + (rec ? ' rec' : '') + '" data-ch="' + i + '"' + (rec ? ' aria-label="제나리오 추천 답변: ' + esc(ch.t) + '"' : '') + '>' +
+        return '<button class="ch' + (rec ? ' rec' : '') + '" data-ch="' + i + '"' + (rec ? ' aria-label="' + esc(T('rec.aria', { t: ch.t })) + '"' : '') + '>' +
           '<span class="n">0' + (i + 1) + '</span>' +
           '<span class="ct"><span class="cx">' + esc(ch.t) + '</span>' +
-            (rec ? '<span class="recb"><i aria-hidden="true">✦</i>제나리오 추천 답변</span>' : '') +
+            (rec ? '<span class="recb"><i aria-hidden="true">✦</i>' + esc(T('rec.label')) + '</span>' : '') +
           '</span>' +
           (rec ? '<span class="shine" aria-hidden="true"></span><span class="spark s1" aria-hidden="true"></span><span class="spark s2" aria-hidden="true"></span><span class="spark s3" aria-hidden="true"></span>' : '') +
           '<span class="arw">▸</span></button>';
       }).join('') + '</div>' +
-        '<div class="freerow"><input id="freeIn" type="text" maxlength="120" placeholder="직접 대사 입력 — 하고 싶은 말을 적어보세요"><button class="send" id="freeSend">↑</button></div>';
+        '<div class="freerow"><input id="freeIn" type="text" maxlength="120" placeholder="' + esc(T('free.placeholder')) + '"><button class="send" id="freeSend">↑</button></div>';
     } else {
       choicesHTML = '<div class="nextrow"><button class="nextbtn" id="nextBtn">' +
-        (p.s >= sc0.scenes.length - 1 ? '엔딩 보기 ▸' : '다음 장면 ▸ (' + (sc.n + 1) + '화 ' + esc(sc0.scenes[p.s + 1].title) + ')') +
+        (p.s >= sc0.scenes.length - 1 ? esc(T('next.ending')) : esc(T('next.scene', { n: sc.n + 1, title: sc0.scenes[p.s + 1].title }))) +
         '</button></div>';
     }
 
     var media = mediaFor(c, sc);
 
     host.innerHTML =
-      '<div class="playtop"><button class="ibtn" id="backBtn" aria-label="뒤로">←</button>' +
+      '<div class="playtop"><button class="ibtn" id="backBtn" aria-label="' + esc(T('aria.back')) + '">←</button>' +
         '<div class="ttl"><b>' + esc(sc0.title) + '</b><span>' + esc(c.name) + ' · ' + esc(st.main ? c.genre : sc0.tag) + '</span></div>' +
-        '<button class="ibtn" id="playGal" aria-label="사진">📷</button>' +
+        '<button class="ibtn" id="playGal" aria-label="' + esc(T('aria.photo')) + '">📷</button>' +
         '<span class="chip acc">' + esc(sc.ch) + '</span></div>' +
       '<div class="play-wrap">' +
         '<div class="stage">' +
@@ -403,15 +411,15 @@
           reactHTML +
           choicesHTML +
           '<div class="tools">' +
-            '<div class="th"><i></i>SCENE GENERATION · 이 장면을 이미지/영상으로</div>' +
+            '<div class="th"><i></i>' + esc(T('tools.title')) + '</div>' +
             '<div class="tbtn-row">' +
-              '<button class="tbtn" id="genPhoto">📷 장면 사진 생성</button>' +
-              '<button class="tbtn vid" id="genVideo">🎬 장면 영상 생성</button>' +
+              '<button class="tbtn" id="genPhoto">' + esc(T('tools.photo')) + '</button>' +
+              '<button class="tbtn vid" id="genVideo">' + esc(T('tools.video')) + '</button>' +
             '</div>' +
-            '<div class="promptbox" id="promptBox"><input id="promptIn" type="text" maxlength="120" placeholder="프롬프트 직접 입력 (예: 비 내리는 골목, 클로즈업, 시네마틱)">' +
-            '<div class="hint">입력한 프롬프트가 캡션·태그에 반영됩니다. 비워두면 이 장면 기본 연출로 생성됩니다.</div></div>' +
-            '<div class="apibox"><input id="apiIn" type="text" spellcheck="false" placeholder="AI 백엔드 주소 (예: https://xenario-alpha.vercel.app)" value="' + esc(VIDEO_API_BASE) + '">' +
-              '<button class="tbtn" id="apiGo">연결</button></div>' +
+            '<div class="promptbox" id="promptBox"><input id="promptIn" type="text" maxlength="120" placeholder="' + esc(T('tools.promptPh')) + '">' +
+            '<div class="hint">' + esc(T('tools.promptHint')) + '</div></div>' +
+            '<div class="apibox"><input id="apiIn" type="text" spellcheck="false" placeholder="' + esc(T('api.placeholder')) + '" value="' + esc(VIDEO_API_BASE) + '">' +
+              '<button class="tbtn" id="apiGo">' + esc(T('api.connect')) + '</button></div>' +
             '<div class="hint" id="apiSt">' + esc(apiStatusText()) + '</div>' +
           '</div>' +
           '<div id="mediaHost"></div>' +
@@ -496,14 +504,14 @@
           '<h2>' + esc(e.title) + '</h2><span class="tag">' + esc(e.tag) + '</span></div>' +
         '<div class="etext">' + e.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
         '<div class="estats">' +
-          '<div><span>호감도</span><b style="color:#FF8EA8">' + p.aff + '</b></div>' +
-          '<div><span>긴장도</span><b style="color:#FF9B8A">' + p.ten + '</b></div>' +
-          '<div><span>선택</span><b>' + (p.picks || 0) + '</b></div>' +
+          '<div><span>' + esc(T('end.aff')) + '</span><b style="color:#FF8EA8">' + p.aff + '</b></div>' +
+          '<div><span>' + esc(T('end.ten')) + '</span><b style="color:#FF9B8A">' + p.ten + '</b></div>' +
+          '<div><span>' + esc(T('end.picks')) + '</span><b>' + (p.picks || 0) + '</b></div>' +
         '</div>' +
         '<div class="eacts">' +
-          '<button class="btn sm" id="chatGo">💬 ' + esc(c.name) + '와 이야기 계속</button>' +
-          '<button class="btn ghost sm" id="replay">↺ 처음부터</button>' +
-          '<button class="btn ghost sm" id="collGo">🎞️ 컬렉션</button>' +
+          '<button class="btn sm" id="chatGo">💬 ' + esc(T('btn.more', { name: c.name })) + '</button>' +
+          '<button class="btn ghost sm" id="replay">' + esc(T('end.replay')) + '</button>' +
+          '<button class="btn ghost sm" id="collGo">' + esc(T('end.coll')) + '</button>' +
         '</div>' +
       '</div>';
   }
@@ -531,10 +539,10 @@
     var inner;
     if (it.kind === 'video') {
       inner = '<div class="fimg clip">' + videoMediaHTML(it, c0) +
-        '<span class="vbadge">' + (it.videoUrl ? (it.ver >= 2 ? '🎬 AI 5s · FAL' : '🎬 AI 5s · 이전 버전') : '🎬 5s CLIP') + '</span>' +
+        '<span class="vbadge">' + (it.videoUrl ? (it.ver >= 2 ? '🎬 AI 5s · FAL' : esc(T('media.prevVer'))) : esc(T('media.clip'))) + '</span>' +
         '<div class="vctl">' +
-          '<button class="snd" type="button" data-snd="' + it.id + '" data-vid="vid-' + it.id + '" data-aud="aud-' + it.id + '" aria-label="사운드">🔈</button>' +
-          '<button class="pp" type="button" aria-label="재생" aria-pressed="false">▶</button>' +
+          '<button class="snd" type="button" data-snd="' + it.id + '" data-vid="vid-' + it.id + '" data-aud="aud-' + it.id + '" aria-label="' + esc(T('media.sound')) + '">🔈</button>' +
+          '<button class="pp" type="button" aria-label="' + esc(T('media.play')) + '" aria-pressed="false">▶</button>' +
         '</div>' +
         (it.videoUrl ? '' : '<audio id="aud-' + it.id + '" src="' + (c0.clipAudio || '') + '" preload="none"></audio>') + '</div>';
     } else {
@@ -543,11 +551,11 @@
     }
     var tags = (it.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
     return '<div class="frame">' + inner +
-      '<div class="fbody"><div class="fh"><span class="live">● GENERATED</span> · SCENE ' + ('0' + it.scene).slice(-2) + ' · ' + (it.kind === 'video' ? 'VIDEO 5s' : 'STILL') + '</div>' +
+      '<div class="fbody"><div class="fh"><span class="live">● GENERATED</span> · SCENE ' + ('0' + it.scene).slice(-2) + ' · ' + (it.kind === 'video' ? T('media.video') : T('media.still')) + '</div>' +
       '<div class="cap">' + esc(it.cap) + '</div><div class="tags">' + tags + '</div>' +
       (it.kind === 'video' && it.videoUrl && !(it.ver >= 2)
-        ? '<div class="stale">이전 버전에서 만든 영상이라 자막이 함께 구워졌을 수 있어요 · 다시 생성하면 깨끗한 영상으로 만들어집니다</div>' : '') +
-      '<div class="save">🎞️ 컬렉션에 저장됨 · ' + esc(it.at) + '</div></div></div>';
+        ? '<div class="stale">' + esc(T('media.stale')) + '</div>' : '') +
+      '<div class="save">' + esc(T('media.saved', { at: it.at })) + '</div></div></div>';
   }
 
   function clipMediaHTML(sfx, c, poster) {
@@ -578,7 +586,7 @@
     b.classList.toggle('on', on);
     b.textContent = on ? '🔊' : '🔈';
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
+    b.setAttribute('aria-label', on ? T('media.sndOn') : T('media.sndOff'));
   }
 
   /* 재생/일시정지 버튼(▶ / ⏸)의 표시를 실제 재생 상태와 맞춥니다.
@@ -592,7 +600,7 @@
     b.classList.toggle('on', playing);
     b.textContent = playing ? '⏸' : '▶';
     b.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    b.setAttribute('aria-label', playing ? '일시정지' : '재생');
+    b.setAttribute('aria-label', playing ? T('media.pause') : T('media.play'));
   }
 
   /* 재생/일시정지 버튼: 1회 재생이 끝난 뒤(ended) 누르면 처음부터 다시 재생합니다. */
@@ -752,7 +760,7 @@
     if (!txt) return out;
     var words = txt.replace(/[^\w가-힣\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }).slice(0, 3);
     words.forEach(function (w) { out.push('#' + w); });
-    out.push('#커스텀');
+    out.push(T('prompt.custom'));
     return out;
   }
 
@@ -824,11 +832,11 @@
   }
 
   function apiStatusText() {
-    if (!VIDEO_API_BASE) return 'AI 백엔드 미연결 · 지금은 사전 제작 5초 컷으로 재생됩니다.';
-    if (API.on) return 'AI 연결됨 · fal.ai 실시간 생성 (완료까지 보통 1~3분)';
-    if (API.checked && API.reach) return '백엔드는 응답하지만 FAL_KEY가 아직 없어요 · 사전 제작 컷으로 재생';
-    if (API.checked) return 'AI 백엔드에 연결하지 못했어요 · 주소를 확인해 주세요';
-    return 'AI 백엔드 확인 중…';
+    if (!VIDEO_API_BASE) return T('api.none');
+    if (API.on) return T('api.on');
+    if (API.checked && API.reach) return T('api.noKey');
+    if (API.checked) return T('api.fail');
+    return T('api.checking');
   }
 
   /* 화면을 열면 기본 백엔드(/api/health)를 자동 확인하고 상태 문구를 갱신합니다.
@@ -851,12 +859,11 @@
     save('xn.apiBase', v);
     API.checked = false; API.on = false; API.reach = false;
     var st = $('#apiSt');
-    if (!v) { if (st) st.textContent = apiStatusText(); toast('AI 백엔드 주소를 비웠어요 · 사전 제작 컷으로 재생'); return; }
-    if (st) st.textContent = 'AI 백엔드 확인 중…';
+    if (!v) { if (st) st.textContent = apiStatusText(); toast(T('api.toastEmpty')); return; }
+    if (st) st.textContent = T('api.checking');
     apiHealth(true).then(function (on) {
       var s = $('#apiSt'); if (s) s.textContent = apiStatusText();
-      toast(on ? 'AI 영상 생성 연결됨 · fal.ai 실시간 생성'
-        : (API.reach ? '백엔드는 응답하지만 FAL_KEY가 아직 없어요' : 'AI 백엔드에 연결하지 못했어요 · 주소를 확인해 주세요'));
+      toast(on ? T('api.toastOn') : (API.reach ? T('api.toastNoKey') : T('api.toastFail')));
     });
   }
 
@@ -938,8 +945,8 @@
     var tag = $('#genTag');
     if (tag) tag.textContent = ctx.kind === 'photo' ? 'IMAGE ENGINE · STILL' : 'VIDEO ENGINE · 5 SEC';
     var msgs = ctx.kind === 'photo'
-      ? ['장면의 빛과 그림자를 읽는 중…', '카메라 앵글을 잡는 중…', '프레임을 렌더링하는 중…', '색 보정 중…']
-      : ['장면의 움직임을 설계하는 중…', '시네마틱 컷을 만드는 중…', '프레임을 이어 붙이는 중…', '영상 인코딩 중…'];
+      ? [T('gen.read'), T('gen.angle'), T('gen.render'), T('gen.grade')]
+      : [T('gen.motion'), T('gen.cut'), T('gen.stitch'), T('gen.encode')];
     var pct = 0, mi = 0;
     setGenMsg(msgs[0]);
     setGenBar(2);
@@ -959,7 +966,7 @@
   function aiVideo(ctx) {
     genBusy = true;
     var started = Date.now(), pct = 4, tick = null;
-    setGenMsg('AI 백엔드 확인 중…');
+    setGenMsg(T('api.checking'));
     setGenBar(pct);
     tick = setInterval(function () { pct = Math.min(93, pct + 1.4); setGenBar(pct); }, 900);
 
@@ -967,17 +974,17 @@
     var fallback = function (code) {
       stopTick(); genBusy = false;
       dropGenBox(ctx);
-      var msg = code === 'not_configured' ? 'AI 백엔드에 FAL_KEY가 아직 없어요 · 사전 제작 컷으로 재생합니다'
-        : code === 'rate_limited' ? '요청이 너무 잦아요 · 사전 제작 컷으로 재생합니다'
-          : code === 'timeout' ? 'AI 생성이 오래 걸려 멈췄어요 · 사전 제작 컷으로 재생합니다'
-            : 'AI 생성 실패 · 사전 제작 컷으로 재생합니다';
+      var msg = code === 'not_configured' ? T('gen.fbNoKey')
+        : code === 'rate_limited' ? T('gen.fbRate')
+          : code === 'timeout' ? T('gen.fbTimeout')
+            : T('gen.fbFail');
       toast(msg);
       fakeGen(ctx, 2600);
     };
 
     apiHealth().then(function (on) {
       if (!on) throw { code: 'not_configured' };
-      setGenMsg('AI 영상 생성 요청 중… · fal.ai');
+      setGenMsg(T('gen.request'));
       setGenBar(8);
       var payload = {
         prompt: videoPromptOf(ctx.c, ctx.sc, ctx.prompt),
@@ -988,7 +995,7 @@
       return apiJson('/api/generate-video', { method: 'POST', headers: apiHeaders(), body: JSON.stringify(payload) }, 12000);
     }).then(function (j) {
       if (!j || j.ok === false || !j.request_id) throw { code: (j && (j.error || j.message)) || 'submit_failed' };
-      setGenMsg('AI 영상 생성 중… 대기열에 들어갔어요');
+      setGenMsg(T('gen.queued'));
       return pollVideo(j, started);
     }).then(function (video) {
       stopTick(); genBusy = false;
@@ -1019,9 +1026,9 @@
           var sec = Math.round(elapsed / 1000);
           if (j.status === 'IN_QUEUE') {
             var pos = typeof j.queue_position === 'number' ? j.queue_position : 0;
-            setGenMsg('AI 영상 생성 중… 대기열 ' + (pos + 1) + '번째 · ' + sec + '초');
+            setGenMsg(T('gen.queuePos', { p: pos + 1, s: sec }));
           } else {
-            setGenMsg('AI 영상 생성 중… 프레임을 만드는 중 · ' + sec + '초');
+            setGenMsg(T('gen.frames', { s: sec }));
           }
           setTimeout(loop, tries < 20 ? 3000 : 6000);
         }, function () {
@@ -1045,7 +1052,7 @@
       asset: kind === 'photo' ? c.still : (ai ? (absUrl(c.still) || c.clip) : c.clip),
       scene: sc.n,
       cap: prompt ? base.cap + ' — “' + prompt + '”' : base.cap,
-      tags: promptTags(prompt, (base.tags || []).concat(ai ? ['#AI생성', '#fal'] : [])),
+      tags: promptTags(prompt, (base.tags || []).concat(ai ? [T('prompt.aiTag'), '#fal'] : [])),
       crop: base.crop || { x: '50%', y: '40%', z: 1 },
       prompt: prompt || '', at: todayLabel() + ' ' + nowHM(), src: 'scene', ver: 2,
       place: sc.place
@@ -1057,7 +1064,7 @@
     else added = collAdd(item);
     dropGenBox(ctx);
     mediaHostRender(stt);
-    toast(added ? (ai ? 'AI 영상 완료 · 보관함에 저장했어요' : '생성 완료 · 컬렉션에 저장했어요') : '컬렉션에 이미 저장된 장면이에요');
+    toast(added ? (ai ? T('toast.aiDone') : T('toast.genDone')) : T('toast.already'));
   }
 
   /* ═════════════════ 음성 (미리 녹음된 여성 MP3 · Web Audio) ═════════════════
@@ -1154,7 +1161,7 @@
     if (!WEB || typeof window.initialData !== 'undefined') return 'api/tts';
     return VIDEO_API_BASE ? VIDEO_API_BASE + '/api/tts' : '';
   }
-  function ttsKeyOf(c, text) { return c.id + '\u0001' + text; }
+  function ttsKeyOf(c, text) { return LANG + '\u0001' + c.id + '\u0001' + text; }
   function ttsRemember(key, obj) {
     ttsCache[key] = obj; ttsOrder.push(key);
     while (ttsOrder.length > TTS_CACHE_MAX) {
@@ -1186,7 +1193,7 @@
     var key = ttsKeyOf(c, text);
     if (ttsCache[key]) return Promise.resolve(ttsCache[key]);
     if (ttsPending[key]) return ttsPending[key];
-    var init = { method: 'POST', headers: apiHeaders(), body: JSON.stringify({ cast: c.id, text: text }) };
+    var init = { method: 'POST', headers: apiHeaders(), body: JSON.stringify({ cast: c.id, text: text, lang: LANG }) };
     var t0 = Date.now();
     var ctrl = null, timer = null;
     try {
@@ -1232,14 +1239,15 @@
   function ttsStreamUrl(c, text) {
     var t = ttsTarget();
     if (!t) return '';
-    return t + '?cast=' + encodeURIComponent(c.id) + '&text=' + encodeURIComponent(text) + '&stream=1';
+    return t + '?cast=' + encodeURIComponent(c.id) + '&text=' + encodeURIComponent(text) + '&lang=' + encodeURIComponent(LANG) + '&stream=1';
   }
 
   /* lib/sentences.js 와 같은 규칙 — 문장부호 뒤 공백, 긴 덩어리는 쉼표/70자에서 자릅니다. */
   function xnCutAt(buf) {
-    var END = '…。？！!?.', SOFT = ',、';
+    var END = '…。？！!?.', SOFT = ',、', CJK_END = '。？！';
     for (var i = 0; i < buf.length; i++) {
       var ch = buf.charAt(i), next = buf.charAt(i + 1);
+      if (CJK_END.indexOf(ch) >= 0) return i + 1;
       if (END.indexOf(ch) >= 0) {
         if (next === ' ' || next === '\n') return i + 1;
         continue;
@@ -1388,8 +1396,8 @@
     if (i == null) return;
     $$('#thread .vb').forEach(function (b) {
       if (b.getAttribute('data-v') !== String(i)) return;
-      if (state === 'load') { b.classList.add('load'); b.textContent = '🔊 준비 중'; }
-      else { b.classList.remove('load'); b.textContent = '🔊 음성'; }
+      if (state === 'load') { b.classList.add('load'); b.textContent = T('voice.ready'); }
+      else { b.classList.remove('load'); b.textContent = T('voice.label'); }
     });
   }
   /* 신경망 음성 재생 — 먼저 스트리밍 주소로 바로 틀어 보고, 안 되면 완성본 경로로 폴백합니다. */
@@ -1528,7 +1536,7 @@
   }
   /* MP3가 없을 때만 쓰는 Web Speech 폴백 — 한국어 여성 음성을 고정합니다. */
   function webSay(c, text, i, done) {
-    if (!window.speechSynthesis) { toast('이 브라우저에서는 음성 합성을 쓸 수 없어요'); if (done) done(); return; }
+    if (!window.speechSynthesis) { toast(T('voice.noSynth')); if (done) done(); return; }
     var clean = String(text).replace(/[“”"]/g, '').replace(/…/g, ', ').trim();
     var u = new SpeechSynthesisUtterance(clean);
     var v = koFemale(); if (v) u.voice = v;
@@ -1587,8 +1595,15 @@
   function speakLine(c, text, i) { speak(c, [text], [i], false); }
 
   /* ═════════════════ chat ═════════════════ */
-  function heyOf(c) { return { seoyeon: '형사님', harin: '선배', jiwoo: '선생님', luna: '손님', chaea: '공자님' }[c.id] || '당신'; }
-  function plusOf(c) { return (window.XN_CHATPLUS || {})[c.id] || { ask: [], short: [], sad: [], happy: [], angry: [], bridge: [], question: [], name: [], topic: [] }; }
+  var HEY = {
+    ko: { seoyeon: '형사님', harin: '선배', jiwoo: '선생님', luna: '손님', chaea: '공자님' },
+    en: { seoyeon: 'Detective', harin: 'Sunbae', jiwoo: 'Doctor', luna: 'Customer', chaea: 'Scholar' },
+    ja: { seoyeon: '刑事さん', harin: '先輩', jiwoo: '先生', luna: '客', chaea: '公子' },
+    zh: { seoyeon: '刑警先生', harin: '前辈', jiwoo: '老师', luna: '客人', chaea: '公子' },
+    vi: { seoyeon: 'anh cảnh sát', harin: 'tiền bối', jiwoo: 'bác sĩ', luna: 'khách', chaea: 'công tử' }
+  };
+  function heyOf(c) { var m = HEY[LANG] || HEY.ko; return m[c.id] || c.name; }
+  function plusOf(c) { return (XND.chatplus || {})[c.id] || { ask: [], short: [], sad: [], happy: [], angry: [], bridge: [], question: [], name: [], topic: [], bye: [], hi: [] }; }
 
   function renderChat() {
     var c = cur(), st = chatOf(c);
@@ -1607,33 +1622,33 @@
       if (m.r === 'me') return '<div class="msg me"><div class="bub">' + esc(m.t) + '<span class="t">' + esc(m.ts || '') + '</span></div></div>';
       return '<div class="msg"><div class="av2"><img src="' + c.portrait + '" alt=""></div>' +
         '<div class="bub">' + esc(m.t) + '<span class="t">' + esc(m.ts || '') + '</span>' +
-        '<button class="vb" data-v="' + i + '" aria-pressed="false" title="음성 듣기">🔊 음성</button></div></div>';
+        '<button class="vb" data-v="' + i + '" aria-pressed="false" title="' + esc(T('voice.title')) + '">' + esc(T('voice.label')) + '</button></div></div>';
     }).join('');
 
     var plus = plusOf(c);
     var ctx = st.ctx || {};
     var chips = c.chat.sug.slice();
     if (ctx.lastTopic != null && c.chat.rules[ctx.lastTopic]) {
-      var cl = ['아까 그 얘기 더 해줘', c.chat.sug[0], '지금 뭐 해요?'];
+      var cl = [T('chat.talkAbout'), c.chat.sug[0], T('chat.whatNow')];
       chips = cl.filter(function (x, j) { return cl.indexOf(x) === j; }).slice(0, 3);
     }
 
     $('#view-chat').innerHTML =
       '<div class="chattop">' +
-        '<button class="mini-b" id="chatGalA" aria-label="' + esc(c.name) + ' 사진 보기"><img class="mini" src="' + c.portrait + '" alt=""></button>' +
-        '<div class="who"><b>' + esc(c.name) + ', ' + c.age + '</b><span>' + esc(c.genre) + ' · 사진 ' + pn + '장</span></div>' +
+        '<button class="mini-b" id="chatGalA" aria-label="' + esc(T('chat.photoAria', { name: c.name })) + '"><img class="mini" src="' + c.portrait + '" alt=""></button>' +
+        '<div class="who"><b>' + esc(c.name) + (LANG === 'ko' ? ', ' : ' · ') + c.age + '</b><span>' + esc(T('chat.sub', { genre: c.genre, n: pn })) + '</span></div>' +
         '<div class="acts">' +
-          '<button class="iconbtn vtg' + (VOICE_ON ? ' on' : '') + '" id="voiceTg" aria-pressed="' + (VOICE_ON ? 'true' : 'false') + '" title="음성 자동재생">' + (VOICE_ON ? '🔊' : '🔇') + '</button>' +
-          '<button class="iconbtn" id="chatGal" title="사진 ' + pn + '장">🖼</button>' +
-          '<button class="iconbtn" id="chatPlay" title="시나리오">🎭</button>' +
-          '<button class="iconbtn" id="chatCam" title="사진">📸</button>' +
+          '<button class="iconbtn vtg' + (VOICE_ON ? ' on' : '') + '" id="voiceTg" aria-pressed="' + (VOICE_ON ? 'true' : 'false') + '" title="' + esc(T('chat.voiceTitle')) + '">' + (VOICE_ON ? '🔊' : '🔇') + '</button>' +
+          '<button class="iconbtn" id="chatGal" title="' + esc(T('chat.galTitle', { n: pn })) + '">🖼</button>' +
+          '<button class="iconbtn" id="chatPlay" title="' + esc(T('chat.scTitle')) + '">🎭</button>' +
+          '<button class="iconbtn" id="chatCam" title="' + esc(T('chat.photoTitle')) + '">📸</button>' +
         '</div></div>' +
       (VOICE_ON
-        ? '<div class="vbar"><span>🔊 음성 자동재생 켜짐 · 신경망 보이스</span><span>AI 답변은 캐릭터 전용 신경망 음성으로 읽어 줍니다 · <b>🔊 음성</b>을 누르면 다시 들을 수 있어요</span></div>'
-        : '<div class="vbar off"><span>🔇 음성 자동재생 꺼짐</span><span><b>🔊 음성</b> 버튼으로 한 줄씩 신경망 음성으로 들을 수 있어요</span></div>') +
-      '<div class="thread" id="thread"><div class="daymark">' + todayLabel() + ' · 1:1</div>' + bubbles + '</div>' +
+        ? '<div class="vbar">' + T('chat.vbarOn') + '</div>'
+        : '<div class="vbar off">' + T('chat.vbarOff') + '</div>') +
+      '<div class="thread" id="thread"><div class="daymark">' + esc(T('chat.daymark', { date: todayLabel() })) + '</div>' + bubbles + '</div>' +
       '<div class="sugs" id="sugs">' + chips.map(function (s) { return '<button class="sug">' + esc(s) + '</button>'; }).join('') + '</div>' +
-      '<div class="composer"><input id="chatIn" type="text" maxlength="200" placeholder="' + esc(c.name) + '에게 말 걸기"><button class="shot" id="chatShot">📸</button><button class="send" id="chatSend">↑</button></div>';
+      '<div class="composer"><input id="chatIn" type="text" maxlength="200" placeholder="' + esc(T('chat.placeholder', { name: c.name })) + '"><button class="shot" id="chatShot">📸</button><button class="send" id="chatSend">↑</button></div>';
 
     $('#chatPlay').onclick = function () { openPlay(mainSid(c)); };
     $('#chatCam').onclick = function () { requestPhoto(); };
@@ -1644,7 +1659,7 @@
       VOICE_ON = !VOICE_ON; save('xn.voice', VOICE_ON);
       if (!VOICE_ON) stopVoice();
       renderChat();
-      toast(VOICE_ON ? '음성 자동재생 켜짐' : '음성 자동재생 꺼짐');
+      toast(VOICE_ON ? T('toast.voiceOn') : T('toast.voiceOff'));
     };
     $('#chatSend').onclick = sendChat;
     $('#chatIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendChat(); } });
@@ -1684,7 +1699,7 @@
     if (on) {
       if (el && el.parentNode) return;
       el = document.createElement('div'); el.id = 'typing'; el.className = 'msg';
-      el.innerHTML = '<div class="av2"><img src="' + cur().portrait + '" alt=""></div><div class="bub typing" role="status" aria-label="입력 중"><span class="tt">입력 중…</span><i></i><i></i><i></i></div>';
+      el.innerHTML = '<div class="av2"><img src="' + cur().portrait + '" alt=""></div><div class="bub typing" role="status" aria-label="' + esc(T('chat.typing')) + '"><span class="tt">' + esc(T('chat.typing')) + '…</span><i></i><i></i><i></i></div>';
       t.appendChild(el); scrollThread();
     } else if (el && el.parentNode) { el.parentNode.removeChild(el); }
   }
@@ -1694,16 +1709,19 @@
      1~2개의 말풍선을 고릅니다. 최근에 쓴 문장은 다시 쓰지 않고(중복 방지),
      대화가 끊기지 않도록 되묻기 질문을 자연스럽게 섞습니다. */
   var EMOTION_RES = {
-    sad: /(슬프|슬퍼|우울|외로|힘들|지쳐|지친|피곤|속상|불안|무서|걱정|아파|아프|눈물|포기|그만두)/,
-    happy: /(기뻐|기쁘|행복|신나|즐거|웃겨|좋은 일|잘 됐|성공|합격|뿌듯|설레|칭찬)/,
-    angry: /(화나|화가|짜증|빡치|열받|싫어|미워|억울|분해)/
+    sad: /(슬프|슬퍼|우울|외로|힘들|지쳐|지친|피곤|속상|불안|무서|걱정|아파|아프|눈물|포기|그만두|sad|tired|lonely|depress|hard|hurt|안 잡|つら|疲|寂|悲|难过|累|孤独|buồn|mệt|cô đơn)/i,
+    happy: /(기뻐|기쁘|행복|신나|즐거|웃겨|좋은 일|잘 됐|성공|합격|뿌듯|설레|칭찬|happy|great|good news|excited|glad|fun|嬉し|楽しい|幸せ|うれし|开心|高兴|太好了|幸福|vui|hạnh phúc|tốt quá)/i,
+    angry: /(화나|화가|짜증|빡치|열받|싫어|미워|억울|분해|angry|annoy|furious|hate|mad|怒|腹立|むかつ|生气|烦|讨厌|tức|giận|ghét)/i
   };
-  var SHORT_RE = /^(응|어|아|음|흠|네|넵|예|그래|그래요|ㅇㅇ|ㅋㅋ|ㅎㅎ|아니|아니요|몰라|좋아|싫어|맞아|글쎄|뭐|왜|헐)+$/;
-  var TALK_RE = /(아까|방금|그 얘기|그얘기|그거|그건|전에 말한|조금 전)/;
+  var SHORT_RE = /^(응|어|아|음|흠|네|넵|예|그래|그래요|ㅇㅇ|ㅋㅋ|ㅎㅎ|아니|아니요|몰라|좋아|싫어|맞아|글쎄|뭐|왜|헐|ok|okay|yes|no|yeah|sure|hmm|mm|lol|うん|はい|え|いや|そう|嗯|是|不是|好|không|ừ|vâng|thôi)+$/i;
+  var TALK_RE = /(아까|방금|그 얘기|그얘기|그거|그건|전에 말한|조금 전|earlier|before|that thing|you said|さっき|この前|그 말|刚才|之前|nãy|lúc nãy|vừa nói)/i;
+  /* 1:1 채팅에서 사진을 보내 달라는 말 — 언어별 */
+  var PHOTO_RE = /(사진|모습|보여|얼굴|셀카|photo|picture|pic|selfie|look like|写真|見せて|사진|照片|发张|看看你|ảnh|hình|gửi ảnh)/i;
 
   function isQuestion(t) {
     var s = String(t).trim();
-    if (/[?？]/.test(s)) return true;
+    if (/[?？¿]/.test(s)) return true;
+    if (/(\b(what|why|how|when|where|who|which|do you|did you|are you|can you|will you|could you|would you)\b|か？|ですか|ますか|吗|呢|什么|为什么|怎么|哪儿|谁|không\?|gì|sao|đâu|ai)\s*$/i.test(s)) return true;
     var core = s.replace(/[\s.!~ㅋㅎ]+$/, '').replace(/(요|까|죠|니|냐|래|지|오)\s*$/, '');
     return /(뭐|무슨|왜|어떻게|어때|언제|어디|누구|몇|맞|있|없|할래|줄래|싶|줄 수|할 수|인가|일까|건가)$/.test(core) ||
       /^(뭐|왜|어디|언제|누구)/.test(core);
@@ -1746,13 +1764,13 @@
     var mood = null;
     for (var k in EMOTION_RES) if (EMOTION_RES[k].test(t)) { mood = k; break; }
     var topic = topicOf(c, t);
-    var callRe = new RegExp('^\\s*(' + c.name + '|' + heyOf(c) + ')(아|야|님)?\\s*[,.!~?！]*\\s*$');
+    var callRe = new RegExp('^\\s*(' + c.name + '|' + heyOf(c) + ')(아|야|님)?\\s*[,.!~?！]*\\s*$', 'i');
     var nameHit = callRe.test(t);
     var talk = TALK_RE.test(t);
 
     var pool = null, kind = 'generic';
-    var bye = /(잘 자|잘자|자러|굿나잇|good ?night|이제 잘|낮에 봐|내일 봐|바이|안녕히|잘 쉬)/i.test(t);
-    var hi = !bye && /^(안녕|하이|ㅎㅇ|반가|왔어|왔어요|출근|퇴근)/.test(t);
+    var bye = /(잘 자|잘자|자러|굿나잇|good ?night|이제 잘|낮에 봐|내일 봐|바이|안녕히|잘 쉬|goodnight|good night|see you|bye|おやすみ|また明日|さよなら|おやす|晚安|再见|明天见|ngủ ngon|tạm biệt|mai gặp)/i.test(t);
+    var hi = !bye && /(^|\s)(안녕|하이|ㅎㅇ|반가|왔어|왔어요|출근|퇴근|hi|hello|hey|good morning|good evening|こんにちは|こんばんは|おはよう|你好|早|晚上好|chào|xin chào)/i.test(t);
     if (bye && plus.bye && plus.bye.length) { pool = plus.bye; kind = 'bye'; }
     else if (hi && plus.hi && plus.hi.length) { pool = plus.hi; kind = 'hi'; }
     else if (nameHit && plus.name.length) { pool = plus.name; kind = 'name'; }
@@ -1813,7 +1831,7 @@
     var init = {
       method: 'POST',
       headers: apiHeaders(),
-      body: JSON.stringify({ cast: c.id, message: message, history: history })
+      body: JSON.stringify({ cast: c.id, message: message, history: history, lang: LANG })
     };
     /* 미니앱은 페이지가 네트워크에서 차단되어 있어 자체 백엔드(app.py) api/chat으로 중계하고,
        웹(Vercel·GitHub Pages)에서는 Vercel /api/chat을 바로 부릅니다. */
@@ -1870,7 +1888,7 @@
     var init = {
       method: 'POST',
       headers: apiHeaders(),
-      body: JSON.stringify({ cast: c.id, message: message, history: history, stream: 1 })
+      body: JSON.stringify({ cast: c.id, message: message, history: history, lang: LANG, stream: 1 })
     };
     init.headers['Accept'] = 'text/event-stream, application/json';
     var ctrl = null, timer = null;
@@ -1960,7 +1978,7 @@
     var txt = inp.value.trim(); if (!txt) return;
     var c = cur();
     stopVoice();
-    if (/사진|모습|보여|얼굴|셀카/.test(txt)) { inp.value = ''; pushMsg(c, { r: 'me', t: txt }); renderChat(); requestPhoto(true); return; }
+    if (PHOTO_RE.test(txt)) { inp.value = ''; pushMsg(c, { r: 'me', t: txt }); renderChat(); requestPhoto(true); return; }
     inp.value = '';
     var st0 = chatOf(c);
     var history = chatHistoryOf(st0, 14);
@@ -2041,7 +2059,7 @@
 
   function requestPhoto(fromText) {
     var c = cur();
-    if (!fromText) pushMsg(c, { r: 'me', t: '지금 모습 사진 보내줘' });
+    if (!fromText) pushMsg(c, { r: 'me', t: T('chat.askPhoto') });
     renderChat();
     typing(true);
     clearTimeout(chatTimer);
@@ -2061,11 +2079,11 @@
       save('xn.chatpic.' + c.id, n);
       var item = {
         id: 'chat-' + c.id + '-' + n, c: c.id, kind: 'photo', asset: shot.src, scene: 0,
-        cap: ph.cap, tags: ['#1:1채팅', '#' + c.tag.toLowerCase(), '#스틸컷'],
+        cap: ph.cap, tags: [T('coll.picTag'), '#' + c.tag.toLowerCase(), T('coll.stillTag')],
         crop: { x: '50%', y: '26%', z: 1 }, prompt: '', at: todayLabel() + ' ' + nowHM(), src: 'chat', place: 'CHAT'
       };
       var added = collAdd(item);
-      if (added) toast('사진을 받았어요 · 컬렉션에 저장');
+      if (added) toast(T('toast.photoSaved'));
     }, 1100 + Math.random() * 700);
   }
 
@@ -2077,17 +2095,17 @@
     var i = Math.max(0, Math.min(ps.length - 1, UI.gal.i));
     var p = ps[i];
     host.innerHTML =
-      '<div class="galh"><button class="galbrand" id="galHome" type="button" aria-label="XENARIO 홈으로"><img class="mark sm" src="assets/logo-xenario.svg" alt=""><span>XENARIO</span></button>' +
+      '<div class="galh"><button class="galbrand" id="galHome" type="button" aria-label="' + esc(T('hdr.home')) + '"><img class="mark sm" src="assets/logo-xenario.svg" alt=""><span>XENARIO</span></button>' +
         '<div class="gw"><b>' + esc(c.name) + '</b><span>' + esc(c.genre) + ' · ' + ps.length + ' PHOTOS</span></div>' +
-        '<button class="lbx" id="galX" aria-label="닫기">✕</button></div>' +
+        '<button class="lbx" id="galX" aria-label="' + esc(T('aria.close')) + '">✕</button></div>' +
       '<div class="galm">' +
         '<img src="' + p.src + '" alt="' + esc(p.cap || c.name) + '">' +
-        (ps.length > 1 ? '<button class="garn l" id="galPrev" aria-label="이전 사진">‹</button><button class="garn r" id="galNext" aria-label="다음 사진">›</button>' : '') +
+        (ps.length > 1 ? '<button class="garn l" id="galPrev" aria-label="' + esc(T('cast.prev')) + '">‹</button><button class="garn r" id="galNext" aria-label="' + esc(T('cast.next')) + '">›</button>' : '') +
         '<span class="ganum">' + esc(p.k || 'PHOTO') + ' ' + ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + ps.length).slice(-2) + '</span>' +
       '</div>' +
       '<div class="galf"><div class="cap">' + esc(p.cap || '') + '</div>' +
         '<div class="tags">' + (p.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
-        '<div class="galdots">' + ps.map(function (x, j) { return '<button class="gd' + (j === i ? ' on' : '') + '" data-gd="' + j + '" aria-label="' + (j + 1) + '번째 사진"></button>'; }).join('') + '</div>' +
+        '<div class="galdots">' + ps.map(function (x, j) { return '<button class="gd' + (j === i ? ' on' : '') + '" data-gd="' + j + '" aria-label="' + esc(T('gal.nth', { n: j + 1 })) + '"></button>'; }).join('') + '</div>' +
       '</div>' +
       '<div class="galts">' + ps.map(function (x, j) {
         return '<button class="gti' + (j === i ? ' on' : '') + '" data-gt="' + j + '"><img src="' + x.src + '" alt=""></button>';
@@ -2108,7 +2126,7 @@
     var list = collFilter === 'all' ? all : all.filter(function (i) { return i.kind === collFilter; });
     var body;
     if (!list.length) {
-      body = '<div class="empty"><b>아직 생성한 장면이 없어요</b><p>시나리오에서 <b style="display:inline;font-family:var(--f-body);font-size:12.5px">📷 장면 사진 생성</b> 또는 <b style="display:inline;font-family:var(--f-body);font-size:12.5px">🎬 장면 영상 생성</b>을 눌러 보세요.<br>1:1 채팅에서 받은 스틸컷도 여기에 쌓입니다.</p></div>';
+      body = '<div class="empty"><b>' + esc(T('coll.emptyTitle')) + '</b><p>' + T('coll.emptyBody') + '</p></div>';
     } else {
       body = '<div class="grid">' + list.map(function (it) {
         var c = byId(it.c);
@@ -2123,12 +2141,12 @@
     }
 
     $('#view-coll').innerHTML =
-      '<div class="sec-h"><h2>생성 보관함</h2><em>COLLECTION</em><span class="more">' + all.length + '개</span></div>' +
-      '<div class="seg">' + [['all', '전체'], ['photo', '📷 사진'], ['video', '🎬 영상']].map(function (s) {
-        return '<button class="' + (collFilter === s[0] ? 'on' : '') + '" data-f="' + s[0] + '">' + s[1] + '</button>';
+      '<div class="sec-h"><h2>' + esc(T('coll.title')) + '</h2><em>COLLECTION</em><span class="more">' + esc(T('coll.count', { n: all.length })) + '</span></div>' +
+      '<div class="seg">' + [['all', T('coll.all')], ['photo', T('coll.photo')], ['video', T('coll.video')]].map(function (s) {
+        return '<button class="' + (collFilter === s[0] ? 'on' : '') + '" data-f="' + s[0] + '">' + esc(s[1]) + '</button>';
       }).join('') + '</div>' + body +
-      '<div class="footnote">AI 백엔드(Vercel + fal.ai)가 연결되면 장면 영상이 실시간으로 생성되고, 미연결이거나 실패하면 사전 제작 컷으로 재생됩니다.<br>' +
-      '<a href="prompt:제나리오 알파 테스트에 새 장면 영상과 사진을 더 만들어서 넣어줘">＋ 새 장면 소재 요청</a></div>';
+      '<div class="footnote">' + esc(T('coll.note')) + '<br>' +
+      '<a href="prompt:' + esc(T('prompt.addScene')) + '">' + esc(T('home.reqCast')) + '</a></div>';
 
     $$('#view-coll .seg button').forEach(function (b) {
       b.onclick = function () { collFilter = b.getAttribute('data-f'); renderColl(); };
@@ -2143,19 +2161,19 @@
     var media = it.kind === 'video'
       ? videoMediaHTML(it, c, 'lb-' + it.id) +
         '<div class="vctl">' +
-          '<button class="snd big" type="button" data-snd="lb-' + it.id + '" data-vid="vid-lb-' + it.id + '" data-aud="aud-lb-' + it.id + '">🔈 사운드</button>' +
-          '<button class="pp big" type="button" aria-label="재생" aria-pressed="false">▶</button>' +
+          '<button class="snd big" type="button" data-snd="lb-' + it.id + '" data-vid="vid-lb-' + it.id + '" data-aud="aud-lb-' + it.id + '">🔈 ' + esc(T('media.sound')) + '</button>' +
+          '<button class="pp big" type="button" aria-label="' + esc(T('media.play')) + '" aria-pressed="false">▶</button>' +
         '</div>' +
         (it.videoUrl ? '' : '<audio id="aud-lb-' + it.id + '" src="' + (c.clipAudio || '') + '" preload="none"></audio>')
       : '<img src="' + it.asset + '" alt="">';
-    lb.innerHTML = '<div class="lbh"><button class="lbbrand" id="lbHome" type="button" aria-label="XENARIO 홈으로"><img class="mark sm" src="assets/logo-xenario.svg" alt=""><span>XENARIO</span></button>' +
-      '<b>' + esc(c.name) + ' · ' + (it.kind === 'video' ? '영상' : '사진') + '</b>' +
+    lb.innerHTML = '<div class="lbh"><button class="lbbrand" id="lbHome" type="button" aria-label="' + esc(T('hdr.home')) + '"><img class="mark sm" src="assets/logo-xenario.svg" alt=""><span>XENARIO</span></button>' +
+      '<b>' + esc(c.name) + ' · ' + (it.kind === 'video' ? esc(T('coll.videoLabel')) : esc(T('coll.photoLabel'))) + '</b>' +
       '<button class="lbx" id="lbx">✕</button></div>' +
       '<div class="lbm">' + media + '</div>' +
       '<div class="lbf"><div class="cap">' + esc(it.cap) + '</div>' +
       '<div class="tags">' + (it.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
-      '<div class="meta">' + esc(it.place || '') + ' · ' + esc(it.at) + (it.prompt ? ' · 프롬프트 반영' : '') + (it.videoUrl ? ' · AI 생성(fal.ai)' : '') +
-      '<button class="del" id="lbDel">삭제</button></div></div>';
+      '<div class="meta">' + esc(it.place || '') + ' · ' + esc(it.at) + (it.prompt ? ' · ' + esc(T('coll.promptUsed')) : '') + (it.videoUrl ? ' · ' + esc(T('coll.aiMade')) : '') +
+      '<button class="del" id="lbDel">' + esc(T('coll.del')) + '</button></div></div>';
     lb.classList.add('on');
     bindSound(lb);
     bindVideoFallback(lb);
@@ -2163,7 +2181,7 @@
     $('#lbHome').onclick = function () { lb.classList.remove('on'); lb.innerHTML = ''; go('/play'); };
     $('#lbDel').onclick = function () {
       collRemove(it.id); lb.classList.remove('on'); lb.innerHTML = '';
-      toast('보관함에서 삭제했어요'); renderColl();
+      toast(T('toast.deleted')); renderColl();
       var key = 'xn.gen.' + c.id + '.' + it.scene;
       if (it.src === 'scene') { var stt = load(key, { photo: null, video: null }); stt[it.kind] = null; save(key, stt); }
     };
@@ -2171,9 +2189,14 @@
 
   /* ═════════════════ tabs / render ═════════════════ */
   function renderTabs() {
+    var LAB = { play: T('nav.play'), chat: T('nav.chat'), coll: T('nav.coll') };
     $$('#navseg .nv').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-tab') === UI.tab);
-      b.onclick = function () { setTab(b.getAttribute('data-tab')); };
+      var tab = b.getAttribute('data-tab');
+      var lab = b.querySelector('i');
+      if (lab && LAB[tab]) lab.textContent = LAB[tab];
+      b.setAttribute('aria-label', LAB[tab] || tab);
+      b.classList.toggle('on', tab === UI.tab);
+      b.onclick = function () { setTab(tab); };
     });
   }
 
@@ -2210,6 +2233,13 @@
       try { history.replaceState({ p: pathNow() }, '', location.pathname + location.search + '#' + pathNow()); } catch (e) { }
     }
     var bh = $('#brandHome'); if (bh) bh.onclick = goHome;
+    var ls = $('#langSel');
+    if (ls) {
+      ls.value = LANG;
+      ls.setAttribute('aria-label', T('lang.label'));
+      ls.onchange = function () { XNI.setLang(ls.value); };
+    }
+    try { document.title = 'XENARIO · Alpha Test · ' + XNI.label; } catch (e) { }
     window.addEventListener('popstate', applyRoute);
     window.addEventListener('hashchange', function () { applyRoute(); });
     document.addEventListener('keydown', function (e) {

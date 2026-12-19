@@ -14,14 +14,16 @@ module.exports = async function handler(req, res) {
   return fal.json(res, 200, {
     ok: true,
     service: 'xenario-video-api',
-    version: '1.3.0',
+    version: '1.4.0',
     configured: fal.hasKey(),
     models: { image_to_video: m.i2v, text_to_video: m.t2v },
+    languages: require('../lib/chat-personas').LANGS,
     chat: {
       endpoint: 'openrouter/router',
       model: String(process.env.FAL_CHAT_MODEL || 'google/gemini-2.5-flash-lite'),
       fallback: String(process.env.FAL_CHAT_MODEL_FALLBACK || 'google/gemini-3.8-flash'),
       stream: '/api/chat?stream=1',
+      languages: require('../lib/chat-personas').LANGS,
       sentence_events: true
     },
     tts: {
@@ -30,8 +32,16 @@ module.exports = async function handler(req, res) {
       fallback: String(process.env.FAL_TTS_MODEL_FALLBACK || 'fal-ai/minimax/speech-2.8-turbo'),
       stream_model: String(process.env.FAL_TTS_STREAM_MODEL || 'fal-ai/minimax/speech-2.8-turbo'),
       stream: '/api/tts?stream=1',
-      language: 'Korean',
-      voices: require('../lib/tts-casts').list()
+      languages: ['ko', 'en', 'ja', 'zh', 'vi'],
+      language_boost: require('../lib/tts-casts').BOOST,
+      voices: require('../lib/tts-casts').list('ko'),
+      voices_by_lang: {
+        ko: require('../lib/tts-casts').list('ko'),
+        en: require('../lib/tts-casts').list('en'),
+        ja: require('../lib/tts-casts').list('ja'),
+        zh: require('../lib/tts-casts').list('zh'),
+        vi: require('../lib/tts-casts').list('vi')
+      }
     },
     duration_seconds: 5,
     resolution: fal.resolution(),

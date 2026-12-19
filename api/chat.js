@@ -1,6 +1,7 @@
 'use strict';
 /* POST /api/chat — XENARIO 1:1 실시간 일상대화 (fal.ai → openrouter LLM)
-   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea', message: '…', history: [{ role, content }], stream?: 1 }
+   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea', message: '…', history: [{ role, content }], lang?: 'ko'|'en'|'ja'|'zh'|'vi', stream?: 1 }
+   - lang 을 주면 그 언어의 페르소나·대화 규칙으로, 그 언어로만 답합니다(기본 ko). 추천 답변(suggestions)도 그 언어입니다.
    - FAL_KEY는 Vercel 환경변수에서만 읽습니다. 키 값은 응답·로그·오류에 싣지 않습니다.
    - stream=1 (또는 ?stream=1): text/event-stream 으로 문장이 완성되는 즉시 흘려보냅니다.
        data: {"type":"open"}
@@ -147,9 +148,9 @@ async function askModelStream(model, system, prompt, onDelta, ms) {
 }
 
 /* 스트리밍 응답 — 문장이 끝나는 즉시 보냅니다. */
-async function handleStream(req, res, castId, system, prompt, started) {
+async function handleStream(req, res, castId, system, prompt, started, lang) {
   sseOpen(res);
-  sseSend(res, { type: 'open', cast: castId });
+  sseSend(res, { type: 'open', cast: castId, lang: lang });
 
   var models = chatModels();
   var raw = '', rest = '', sent = [], model = '';
@@ -189,7 +190,7 @@ async function handleStream(req, res, castId, system, prompt, started) {
     if (!clientGone) sseSend(res, { type: 's', i: sent.length - 1, t: tail, at: Date.now() - started });
   }
 
-  var reply = personas.cleanReply(castId, raw);
+  var reply = personas.cleanReply(castId, raw, lang);
   if (!reply) {
     if (!clientGone) sseSend(res, {
       type: 'err', error: 'llm_failed', model: model,
@@ -200,7 +201,8 @@ async function handleStream(req, res, castId, system, prompt, started) {
     return;
   }
   if (!clientGone) sseSend(res, {
-    type: 'e', reply: reply, sentences: sent, cast: castId, model: model,
+    type: 'e', reply: reply, sentences: sent, cast: castId, lang: lang, model: model,
+    suggestions: personas.suggestions(castId, lang),
     elapsed_ms: Date.now() - started, first_at: 0
   });
   try { res.end(); } catch (e) { }
@@ -229,8 +231,9 @@ module.exports = async function handler(req, res) {
   }
   body = body || {};
 
+  var lang = personas.normLang(body.lang || (req.query && req.query.lang) || 'ko');
   var castId = String(body.cast || '').trim();
-  var cast = personas.get(castId);
+  var cast = personas.get(castId, lang);
   if (!cast) {
     return fal.json(res, 400, { ok: false, error: 'unknown_cast', message: 'cast는 seoyeon·harin·jiwoo·luna·chaea 중 하나여야 합니다.' });
   }
@@ -238,13 +241,13 @@ module.exports = async function handler(req, res) {
   if (!message) return fal.json(res, 400, { ok: false, error: 'missing_message', message: 'message가 필요합니다.' });
 
   var history = normalizeHistory(body.history);
-  var system = personas.systemPrompt(castId);
-  var prompt = personas.buildPrompt(castId, message, history);
+  var system = personas.systemPrompt(castId, lang);
+  var prompt = personas.buildPrompt(castId, message, history, lang);
   var started = Date.now();
 
   if (wantStream(req, body)) {
     try {
-      return await handleStream(req, res, castId, system, prompt, started);
+      return await handleStream(req, res, castId, system, prompt, started, lang);
     } catch (e) {
       try { sseSend(res, { type: 'err', error: 'stream_failed', detail: String((e && e.message) || e).slice(0, 200) }); } catch (e2) { }
       try { res.end(); } catch (e3) { }
@@ -273,12 +276,14 @@ module.exports = async function handler(req, res) {
     if (out && out.ok) {
       var d = out.data || {};
       var rawReply = typeof d.output === 'string' ? d.output : (d.data && typeof d.data.output === 'string' ? d.data.output : '');
-      var reply = personas.cleanReply(castId, rawReply);
+      var reply = personas.cleanReply(castId, rawReply, lang);
       if (reply) {
         return fal.json(res, 200, {
           ok: true,
           cast: castId,
+          lang: lang,
           reply: reply,
+          suggestions: personas.suggestions(castId, lang),
           sentences: sentences.all(reply),
           model: model,
           usage: d.usage || null,

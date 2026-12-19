@@ -680,3 +680,23 @@ html[data-wide] body{min-height:100dvh}
 }
 .frame .stale{margin-top:8px;font-size:10.5px;line-height:1.55;color:#FFC9A8;background:rgba(255,146,94,.10);
   border:1px solid rgba(255,146,94,.28);border-radius:9px;padding:7px 9px}
+
+/* ───────────── 언어 선택기 (5개국어) ───────────── */
+.langwrap{display:inline-flex;align-items:center;margin-left:2px}
+.langsel{
+  appearance:none;-webkit-appearance:none;-moz-appearance:none;
+  font-family:var(--f-num);font-size:11px;letter-spacing:.06em;line-height:1.2;
+  color:var(--txt);background:rgba(255,255,255,.06);border:1px solid var(--line-2);
+  border-radius:100px;padding:4px 20px 4px 9px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23BFA8AD' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 7px center;
+}
+.langsel:hover{background-color:rgba(255,255,255,.1);color:#fff}
+.langsel:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.langsel option{background:#141011;color:#F4ECEE}
+.navseg .nv i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hdr-right .live-t{white-space:nowrap}
+@media (max-width:400px){
+  .hdr-right .live-t{display:none}
+  .langsel{padding:4px 18px 4px 8px}
+}

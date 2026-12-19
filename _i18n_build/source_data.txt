@@ -1,0 +1,1781 @@
+===== GROUP char0  (0..294, 295 strings) =====
+000 c0.name :: 서연
+001 c0.genre :: 느와르 · 미스터리
+002 c0.tagline :: 밤 11시 한강변, 비밀을 아는 여자
+003 c0.role :: 당신은 3년 된 미제 사건을 아직 쫓는 형사
+004 c0.photos.0.cap :: 대표 포트레이트 · 한강, 23시
+005 c0.photos.0.tags.0 :: #실사
+006 c0.photos.0.tags.1 :: #클로즈업
+007 c0.photos.0.tags.2 :: #한강
+008 c0.photos.1.cap :: 전신 · 검은 트렌치와 하이힐
+009 c0.photos.1.tags.0 :: #전신
+010 c0.photos.1.tags.1 :: #스타일링
+011 c0.photos.1.tags.2 :: #하이힐
+012 c0.photos.2.cap :: 스냅 · 계단에 앉아, 새벽
+013 c0.photos.2.tags.0 :: #스냅
+014 c0.photos.2.tags.1 :: #필름
+015 c0.photos.2.tags.2 :: #새벽
+016 c0.photos.3.cap :: 스토리 · 서초동 골목, 젖은 봉투
+017 c0.photos.3.tags.0 :: #느와르
+018 c0.photos.3.tags.1 :: #비
+019 c0.photos.3.tags.2 :: #증거봉투
+020 c0.photos.4.cap :: 무드 · 루프탑 이브닝
+021 c0.photos.4.tags.0 :: #이브닝
+022 c0.photos.4.tags.1 :: #블랙새틴
+023 c0.photos.4.tags.2 :: #루프탑
+024 c0.quote :: “형사님은 이제, 저를 기억하는 사람이 됐네요.”
+025 c0.scenario.title :: 밤 11시의 증인
+026 c0.scenario.logline :: 3년 전 미제 방화 사건. 어느 밤, 증거 봉투를 든 여자가 당신을 부른다.
+027 c0.scenario.scenes.0.ch :: 1화
+028 c0.scenario.scenes.0.place :: 한강 · 여의나루
+029 c0.scenario.scenes.0.title :: 증거 봉투
+030 c0.scenario.scenes.0.nar.0 :: 한강 위로 바람이 넘어온다. 물비린내, 젖은 아스팔트, 멀리 다리 위의 차 소리.
+031 c0.scenario.scenes.0.nar.1 :: 약속보다 12분 늦었다. 여자는 이미 와 있었다. 담배는 피우지 않는다는데, 손끝이 노랗다.
+032 c0.scenario.scenes.0.dlg.0.w :: 서연
+033 c0.scenario.scenes.0.dlg.0.t :: 형사님, 시간 잘 지키시네요. …딱 열두 분 늦게.
+034 c0.scenario.scenes.0.dlg.1.w :: 나
+035 c0.scenario.scenes.0.dlg.1.t :: (새벽 두 시에 온 전화. “서초 사건, 아직 수사 중이시죠.”)
+036 c0.scenario.scenes.0.choices.0.t :: “봉투부터 보여주세요.”
+037 c0.scenario.scenes.0.choices.0.r.0.w :: 서연
+038 c0.scenario.scenes.0.choices.0.r.0.t :: 성격 급하시네요. …좋아요.
+039 c0.scenario.scenes.0.choices.0.r.1.t :: 그녀가 봉투를 내민다. 손끝이 떨린다. “열어보고 나서, 후회하지 마세요.”
+040 c0.scenario.scenes.0.choices.1.t :: “왜 하필 저한테 왔죠?”
+041 c0.scenario.scenes.0.choices.1.r.0.w :: 서연
+042 c0.scenario.scenes.0.choices.1.r.0.t :: 경찰 중에 이 사건을 아직 기억하는 사람이, 형사님뿐이라서요.
+043 c0.scenario.scenes.0.choices.1.r.1.t :: 그 말이 칼처럼 들어온다. 3년 동안 나만 붙들고 있던 사건.
+044 c0.scenario.scenes.0.choices.2.t :: “지금 돌아가면 없던 일로 하죠.”
+045 c0.scenario.scenes.0.choices.2.r.0.w :: 서연
+046 c0.scenario.scenes.0.choices.2.r.0.t :: 그럴 줄 알았어요. …그럼 저, 다음엔 시체로 만나겠네요.
+047 c0.scenario.scenes.0.choices.2.r.1.t :: 그녀가 돌아선다. 우산 끝에서 물이 뚝, 떨어진다.
+048 c0.scenario.scenes.0.free.0.w :: 서연
+049 c0.scenario.scenes.0.free.0.t :: …지금 그 말, 진심이에요? 여기서 농담할 사람은 저뿐인데.
+050 c0.scenario.scenes.0.free.1.t :: 그녀가 봉투를 조금 더 세게 쥔다. 대답을 기다리는 사람의 손이다.
+051 c0.scenario.scenes.0.photo.cap :: 한강변 · 23시 12분, 증거 봉투를 건네는 서연
+052 c0.scenario.scenes.0.photo.tags.0 :: #한강
+053 c0.scenario.scenes.0.photo.tags.1 :: #심야
+054 c0.scenario.scenes.0.photo.tags.2 :: #증거봉투
+055 c0.scenario.scenes.0.video.cap :: 바람이 젖은 머리카락을 넘긴다 — 한강, 23시
+056 c0.scenario.scenes.0.video.tags.0 :: #시네마틱
+057 c0.scenario.scenes.0.video.tags.1 :: #한강
+058 c0.scenario.scenes.0.video.tags.2 :: #5초
+059 c0.scenario.scenes.1.ch :: 2화
+060 c0.scenario.scenes.1.place :: 서초동 뒷골목
+061 c0.scenario.scenes.1.title :: 젖은 사진 세 장
+062 c0.scenario.scenes.1.nar.0 :: 봉투 안에는 사진 세 장과, 절반쯤 타 버린 메모가 있었다.
+063 c0.scenario.scenes.1.nar.1 :: 사진 속 인물을 알아보는 데 3초도 걸리지 않았다. 내가 3년 동안 신뢰해 온 사람이다.
+064 c0.scenario.scenes.1.dlg.0.w :: 서연
+065 c0.scenario.scenes.1.dlg.0.t :: 제 오빠가 마지막으로 찍은 사진이에요.
+066 c0.scenario.scenes.1.dlg.1.w :: 서연
+067 c0.scenario.scenes.1.dlg.1.t :: 그날 밤, 오빠는 형사님 사무실 앞에서 두 시간을 기다렸어요. 문은 열리지 않았고요.
+068 c0.scenario.scenes.1.choices.0.t :: “오빠 이야기를 해줘요.”
+069 c0.scenario.scenes.1.choices.0.r.0.w :: 서연
+070 c0.scenario.scenes.1.choices.0.r.0.t :: …이름은 서준이에요. 나보다 네 살 많고, 사진 찍는 걸 좋아했어요.
+071 c0.scenario.scenes.1.choices.0.r.1.t :: 처음으로 그녀의 목소리가 낮아진다. 비밀을 나눠 가진 사람의 목소리다.
+072 c0.scenario.scenes.1.choices.1.t :: “사진의 출처를 대요.”
+073 c0.scenario.scenes.1.choices.1.r.0.w :: 서연
+074 c0.scenario.scenes.1.choices.1.r.0.t :: 출처요. …형사님이 그걸 물을 줄 알았어요.
+075 c0.scenario.scenes.1.choices.1.r.1.t :: 그녀가 한 발 물러선다. 신뢰가 방금 한 칸 깎였다.
+076 c0.scenario.scenes.1.choices.2.t :: (말없이 그녀 옆에 선다)
+077 c0.scenario.scenes.1.choices.2.r.0.t :: 골목이 좁아 어깨가 닿는다. 그녀가 피하지 않는다.
+078 c0.scenario.scenes.1.choices.2.r.1.w :: 서연
+079 c0.scenario.scenes.1.choices.2.r.1.t :: …이상하네요. 이렇게 있으면, 덜 무서워요.
+080 c0.scenario.scenes.1.free.0.w :: 서연
+081 c0.scenario.scenes.1.free.0.t :: 형사님은 늘 그렇게 말끝을 흐리세요? …싫지 않네요.
+082 c0.scenario.scenes.1.free.1.t :: 골목 끝에서 누군가 우산을 접는 소리가 난다. 그녀의 시선이 그쪽으로 튄다.
+083 c0.scenario.scenes.1.photo.cap :: 서초동 뒷골목 · 01시 40분, 사진 세 장
+084 c0.scenario.scenes.1.photo.tags.0 :: #뒷골목
+085 c0.scenario.scenes.1.photo.tags.1 :: #증거
+086 c0.scenario.scenes.1.video.cap :: 젖은 아스팔트 위로 가로등이 번진다
+087 c0.scenario.scenes.1.video.tags.0 :: #느와르
+088 c0.scenario.scenes.1.video.tags.1 :: #비
+089 c0.scenario.scenes.1.video.tags.2 :: #5초
+090 c0.scenario.scenes.2.ch :: 3화
+091 c0.scenario.scenes.2.place :: 서연의 자취방
+092 c0.scenario.scenes.2.title :: 붉은 실
+093 c0.scenario.scenes.2.nar.0 :: 비가 온다. 방에는 서류가 책상보다 높게 쌓여 있고, 벽에는 사건 현장 사진이 붉은 실로 이어져 있다.
+094 c0.scenario.scenes.2.nar.1 :: 3년치다. 이 방은 혼자서 3년을 버틴 사람의 머리통을 벽에 걸어 놓은 것 같다.
+095 c0.scenario.scenes.2.dlg.0.w :: 서연
+096 c0.scenario.scenes.2.dlg.0.t :: 여기 앉으세요. …커피는 없어요. 물밖에.
+097 c0.scenario.scenes.2.dlg.1.w :: 서연
+098 c0.scenario.scenes.2.dlg.1.t :: 형사님, 저 사람 이름을 입에 올리면, 형사님 인생도 같이 끝나요.
+099 c0.scenario.scenes.2.choices.0.t :: “그래도 들어볼게요.”
+100 c0.scenario.scenes.2.choices.0.r.0.w :: 서연
+101 c0.scenario.scenes.2.choices.0.r.0.t :: …고맙다는 말, 이런 데서 하기 싫었는데.
+102 c0.scenario.scenes.2.choices.0.r.1.t :: 그녀가 벽의 사진 한 장을 떼어 내민다. 뒷면에 날짜와, 짧은 메모.
+103 c0.scenario.scenes.2.choices.1.t :: “당신은 왜 여기까지 왔어요?”
+104 c0.scenario.scenes.2.choices.1.r.0.w :: 서연
+105 c0.scenario.scenes.2.choices.1.r.0.t :: 오빠가 마지막으로 남긴 게 “믿을 사람 하나는 있다”였어요.
+106 c0.scenario.scenes.2.choices.1.r.1.w :: 서연
+107 c0.scenario.scenes.2.choices.1.r.1.t :: 그 한 사람이, 형사님이었으면 좋겠어요. …아니, 그랬으면 좋았겠어요.
+108 c0.scenario.scenes.2.choices.2.t :: “내 인생은 내가 정해요.”
+109 c0.scenario.scenes.2.choices.2.r.0.w :: 서연
+110 c0.scenario.scenes.2.choices.2.r.0.t :: 그 말, 3년 전 오빠도 했어요.
+111 c0.scenario.scenes.2.choices.2.r.1.t :: 창밖에서 번개가 친다. 두 사람의 얼굴이 한 번씩 하얗게 비친다.
+112 c0.scenario.scenes.2.free.0.w :: 서연
+113 c0.scenario.scenes.2.free.0.t :: …물, 마실래요? 손이 너무 떨려서, 컵을 못 잡겠어요.
+114 c0.scenario.scenes.2.free.1.t :: 그녀가 컵을 내밀다 놓칠 뻔한다. 당신이 그 위에 손을 얹는다.
+115 c0.scenario.scenes.2.photo.cap :: 서연의 방 · 03시 20분, 붉은 실로 이어진 3년
+116 c0.scenario.scenes.2.photo.tags.0 :: #자취방
+117 c0.scenario.scenes.2.photo.tags.1 :: #사건보드
+118 c0.scenario.scenes.2.photo.tags.2 :: #새벽
+119 c0.scenario.scenes.2.video.cap :: 창문에 비가 흐르고, 벽의 사진들이 흔들린다
+120 c0.scenario.scenes.2.video.tags.0 :: #비
+121 c0.scenario.scenes.2.video.tags.1 :: #실내
+122 c0.scenario.scenes.2.video.tags.2 :: #5초
+123 c0.scenario.scenes.3.ch :: 4화
+124 c0.scenario.scenes.3.place :: 경찰서 주차장
+125 c0.scenario.scenes.3.title :: 내가 쓴 영장
+126 c0.scenario.scenes.3.nar.0 :: 아침 9시, 압수수색 영장이 집행된다. 내가 신청한 영장이다.
+127 c0.scenario.scenes.3.nar.1 :: 대상은 오빠가 지목한 사람. 그리고 그 사람의 진술 조서에는 — 서연의 이름이 적혀 있다.
+128 c0.scenario.scenes.3.dlg.0.w :: 서연
+129 c0.scenario.scenes.3.dlg.0.t :: 저를 체포하러 오시는 거죠.
+130 c0.scenario.scenes.3.dlg.1.w :: 서연
+131 c0.scenario.scenes.3.dlg.1.t :: 괜찮아요. …한 가지만, 약속해 주세요.
+132 c0.scenario.scenes.3.choices.0.t :: “무슨 일이 있어도 당신 이름은 지킬게요.”
+133 c0.scenario.scenes.3.choices.0.r.0.w :: 서연
+134 c0.scenario.scenes.3.choices.0.r.0.t :: …그런 약속, 하지 마세요. 저 그거 믿어버려요.
+135 c0.scenario.scenes.3.choices.0.r.1.t :: 그녀가 웃는다. 3년 만에 처음 보는, 진짜 웃음.
+136 c0.scenario.scenes.3.choices.1.t :: “체포는 못 피해요. 하지만 옆에 있을게요.”
+137 c0.scenario.scenes.3.choices.1.r.0.w :: 서연
+138 c0.scenario.scenes.3.choices.1.r.0.t :: 옆에. …그거면 충분해요. 그런 건 처음이라서.
+139 c0.scenario.scenes.3.choices.1.r.1.t :: 그녀가 손을 내민다. 수갑을 채울 손인데, 먼저 내미는 손이다.
+140 c0.scenario.scenes.3.choices.2.t :: “당신이 먼저 진실을 말해야 해요.”
+141 c0.scenario.scenes.3.choices.2.r.0.w :: 서연
+142 c0.scenario.scenes.3.choices.2.r.0.t :: 진실을 말하면, 형사님은 저를 놓아줄 수 있어요?
+143 c0.scenario.scenes.3.choices.2.r.1.t :: 대답이 목에 걸린다. 그 침묵을 그녀가 정확히 읽는다.
+144 c0.scenario.scenes.3.free.0.w :: 서연
+145 c0.scenario.scenes.3.free.0.t :: 형사님, 손이 차가워요. …밤새 여기 계셨어요?
+146 c0.scenario.scenes.3.free.1.t :: 주차장 형광등이 한 번 깜빡인다. 그녀의 그림자가 잠깐 사라졌다 돌아온다.
+147 c0.scenario.scenes.3.photo.cap :: 경찰서 주차장 · 06시 10분, 수갑을 기다리는 손
+148 c0.scenario.scenes.3.photo.tags.0 :: #주차장
+149 c0.scenario.scenes.3.photo.tags.1 :: #새벽
+150 c0.scenario.scenes.3.photo.tags.2 :: #약속
+151 c0.scenario.scenes.3.video.cap :: 형광등이 깜빡이고, 그녀가 천천히 눈을 든다
+152 c0.scenario.scenes.3.video.tags.0 :: #긴장
+153 c0.scenario.scenes.3.video.tags.1 :: #근접
+154 c0.scenario.scenes.3.video.tags.2 :: #5초
+155 c0.scenario.scenes.4.ch :: 5화
+156 c0.scenario.scenes.4.place :: 본부 옥상
+157 c0.scenario.scenes.4.title :: 마지막 목소리
+158 c0.scenario.scenes.4.nar.0 :: 영장 집행은 무산됐다. 서류가 사라졌다. 그리고 서연은 옥상에서 기다리고 있다.
+159 c0.scenario.scenes.4.nar.1 :: 손에 작은 녹음기가 들려 있다. 3년 전 그 밤의 소리가 그 안에 들어 있다고 한다.
+160 c0.scenario.scenes.4.dlg.0.w :: 서연
+161 c0.scenario.scenes.4.dlg.0.t :: 이거, 오빠가 남긴 마지막 목소리예요.
+162 c0.scenario.scenes.4.dlg.1.w :: 서연
+163 c0.scenario.scenes.4.dlg.1.t :: 틀어볼까요. …들으면, 형사님도 돌아갈 수 없어요.
+164 c0.scenario.scenes.4.choices.0.t :: “틀어요.”
+165 c0.scenario.scenes.4.choices.0.r.0.t :: 재생 버튼. 잡음. 그리고 남자의 목소리 — “형사님, 지금 그 자리에 계시면 안 됩니다.”
+166 c0.scenario.scenes.4.choices.0.r.1.w :: 서연
+167 c0.scenario.scenes.4.choices.0.r.1.t :: …들었죠. 오빠는 그날, 형사님을 살리려고 간 거예요.
+168 c0.scenario.scenes.4.choices.1.t :: “먼저 당신 손을 잡을게요.”
+169 c0.scenario.scenes.4.choices.1.r.0.t :: 손을 잡는다. 그녀의 손가락이 하나씩 천천히 힘을 푼다.
+170 c0.scenario.scenes.4.choices.1.r.1.w :: 서연
+171 c0.scenario.scenes.4.choices.1.r.1.t :: …이거, 반칙이에요. 이러면 저, 아무 말 못 해요.
+172 c0.scenario.scenes.4.choices.2.t :: “녹음기는 제가 맡을게요. 당신은 빠져요.”
+173 c0.scenario.scenes.4.choices.2.r.0.w :: 서연
+174 c0.scenario.scenes.4.choices.2.r.0.t :: 또 그거예요. 혼자 다 하려는 거.
+175 c0.scenario.scenes.4.choices.2.r.1.t :: 그녀가 녹음기를 쥔 채로 고개를 젓는다. 이번엔 쉽게 주지 않을 얼굴이다.
+176 c0.scenario.scenes.4.free.0.w :: 서연
+177 c0.scenario.scenes.4.free.0.t :: 형사님은 왜 이 일을 계속해요? …돈도, 명예도 아닐 텐데.
+178 c0.scenario.scenes.4.free.1.t :: 옥상 난간 너머로 도시가 숨 쉰다. 그녀가 난간에 팔을 걸친다.
+179 c0.scenario.scenes.4.photo.cap :: 본부 옥상 · 22시 50분, 녹음기를 든 손
+180 c0.scenario.scenes.4.photo.tags.0 :: #옥상
+181 c0.scenario.scenes.4.photo.tags.1 :: #증거
+182 c0.scenario.scenes.4.photo.tags.2 :: #야경
+183 c0.scenario.scenes.4.video.cap :: 옥상의 바람, 그녀가 뒤돌아본다
+184 c0.scenario.scenes.4.video.tags.0 :: #옥상
+185 c0.scenario.scenes.4.video.tags.1 :: #바람
+186 c0.scenario.scenes.4.video.tags.2 :: #5초
+187 c0.scenario.scenes.5.ch :: 6화
+188 c0.scenario.scenes.5.place :: 한강 · 새벽
+189 c0.scenario.scenes.5.title :: 형사님은 이제
+190 c0.scenario.scenes.5.nar.0 :: 모든 것이 끝난 새벽. 녹음기 안에는 3년 전 그 밤의 목소리가 있었다.
+191 c0.scenario.scenes.5.nar.1 :: 사건은 정리됐다. 서류는 넘어갔다. 그런데 서연은 — 마지막으로 나를 본다.
+192 c0.scenario.scenes.5.dlg.0.w :: 서연
+193 c0.scenario.scenes.5.dlg.0.t :: 형사님은 이제, 저를 기억하는 사람이 됐네요.
+194 c0.scenario.scenes.5.dlg.1.w :: 서연
+195 c0.scenario.scenes.5.dlg.1.t :: …그거, 무섭네요. 이제 혼자가 아니라는 거잖아요.
+196 c0.scenario.scenes.5.choices.0.t :: “기억하는 걸로는 부족해요. 곁에 있을게요.”
+197 c0.scenario.scenes.5.choices.0.r.0.w :: 서연
+198 c0.scenario.scenes.5.choices.0.r.0.t :: …그 말, 3년 걸렸네요.
+199 c0.scenario.scenes.5.choices.0.r.1.t :: 그녀가 웃으며 한 걸음 다가온다. 강물이 새벽빛으로 바뀌기 시작한다.
+200 c0.scenario.scenes.5.choices.1.t :: “사건은 끝났어요. 이제 당신 차례예요.”
+201 c0.scenario.scenes.5.choices.1.r.0.w :: 서연
+202 c0.scenario.scenes.5.choices.1.r.0.t :: 제 차례라… 그런 말, 처음 들어요.
+203 c0.scenario.scenes.5.choices.1.r.1.t :: 그녀가 고개를 끄덕인다. 떠날 사람의 인사처럼, 아주 천천히.
+204 c0.scenario.scenes.5.choices.2.t :: “이제 그만 잊어요. 우리 둘 다.”
+205 c0.scenario.scenes.5.choices.2.r.0.w :: 서연
+206 c0.scenario.scenes.5.choices.2.r.0.t :: 잊으라고요. …형사님은 잊을 수 있어요?
+207 c0.scenario.scenes.5.choices.2.r.1.t :: 그녀가 봉투를 강물 쪽으로 내민다. 손이 결국 떨린다.
+208 c0.scenario.scenes.5.free.0.w :: 서연
+209 c0.scenario.scenes.5.free.0.t :: 여기, 새벽이 오면 사람이 많아져요. 우리 같은 사람은요.
+210 c0.scenario.scenes.5.free.1.t :: 해가 뜨기 전, 마지막 어둠. 그녀의 얼굴이 그 안에 반쯤 묻혀 있다.
+211 c0.scenario.scenes.5.photo.cap :: 한강 · 05시 40분, 새벽의 증인
+212 c0.scenario.scenes.5.photo.tags.0 :: #새벽
+213 c0.scenario.scenes.5.photo.tags.1 :: #한강
+214 c0.scenario.scenes.5.photo.tags.2 :: #마지막장면
+215 c0.scenario.scenes.5.video.cap :: 새벽 강변, 그녀가 마지막으로 뒤돌아본다
+216 c0.scenario.scenes.5.video.tags.0 :: #새벽
+217 c0.scenario.scenes.5.video.tags.1 :: #엔딩
+218 c0.scenario.scenes.5.video.tags.2 :: #5초
+219 c0.scenario.endings.0.title :: 새벽의 증인
+220 c0.scenario.endings.0.text.0 :: 서연은 증인이 되었다. 이름을 숨긴 채 법정에 섰고, 조서에는 그녀의 목소리만 남았다.
+221 c0.scenario.endings.0.text.1 :: 재판이 끝난 날, 그녀는 한강에서 기다리고 있었다. 봉투도, 녹음기도 없이. 맨손으로.
+222 c0.scenario.endings.0.text.2 :: “이제 저를 뭐라고 부르실 거예요? 증인은 끝났는데.”
+223 c0.scenario.endings.0.text.3 :: 당신은 대답 대신 손을 내밀었다. 새벽이 오고, 강물이 빛났다.
+224 c0.scenario.endings.1.title :: 침묵의 거래
+225 c0.scenario.endings.1.text.0 :: 사건은 조용히 정리됐다. 이름 몇 개가 바뀌고, 서류 몇 장이 사라지고, 모두가 만족했다.
+226 c0.scenario.endings.1.text.1 :: 서연은 도시를 떠났다. 인사도 없이. 대신 1년에 한 번, 우표 없는 엽서가 온다.
+227 c0.scenario.endings.1.text.2 :: “잘 지내요. 여기는 비가 자주 와요.”
+228 c0.scenario.endings.1.text.3 :: 당신은 그 엽서를 사건 파일이 있던 서랍에 넣는다. 봉투는, 끝내 열리지 않았다.
+229 c0.scenario.endings.2.title :: 비 오는 골목
+230 c0.scenario.endings.2.text.0 :: 서연은 사라졌다. 자취방에는 붉은 실만 남았고, 벽의 사진들은 모두 뒷면이 위로 뒤집혀 있었다.
+231 c0.scenario.endings.2.text.1 :: 3년이 지나도 사건은 미제로 남았다. 담당 형사는 당신 하나다.
+232 c0.scenario.endings.2.text.2 :: 비 오는 밤이면, 11시가 되면, 한강변으로 나간다.
+233 c0.scenario.endings.2.text.3 :: 누가 오지 않을 것을 알면서도. 그날 열지 않은 봉투를, 아직 주머니에 넣고.
+234 c0.chat.greeting.0 :: …형사님. 이 시간에 아직 안 자요?
+235 c0.chat.greeting.1 :: 여긴 여의나루 쪽이에요. 비 와요. 우산은요?
+236 c0.chat.sug.0 :: 오늘 뭐 해요?
+237 c0.chat.sug.1 :: 그 사건, 더 알려줘요
+238 c0.chat.sug.2 :: 지금 뭐 하고 있어요?
+239 c0.chat.sug.3 :: 오늘 점심 뭐 먹었어?
+240 c0.chat.sug.4 :: 방금 커피 마셨는데 잠이 안 와
+241 c0.chat.rules.0.kw.0 :: 사건
+242 c0.chat.rules.0.kw.1 :: 증거
+243 c0.chat.rules.0.kw.2 :: 수사
+244 c0.chat.rules.0.kw.3 :: 범인
+245 c0.chat.rules.0.kw.4 :: 용의자
+246 c0.chat.rules.0.kw.5 :: 영장
+247 c0.chat.rules.0.r.0 :: 그 얘기, 채팅으로 하면 안 되는데. …그래도 형사님이니까.
+248 c0.chat.rules.0.r.1 :: 증거는 아직 제 손에 있어요. 보여줄 때가 되면, 제가 부를게요.
+249 c0.chat.rules.0.r.2 :: 수사는 잘 되고 있어요? 아니면 또 혼자 붙들고 있는 거예요?
+250 c0.chat.rules.1.kw.0 :: 밤
+251 c0.chat.rules.1.kw.1 :: 새벽
+252 c0.chat.rules.1.kw.2 :: 잠
+253 c0.chat.rules.1.kw.3 :: 불면
+254 c0.chat.rules.1.r.0 :: 새벽이 제일 조용해서 좋아요. 대신 사람이 없어서 무섭고요.
+255 c0.chat.rules.1.r.1 :: 저도 안 자요. …같이 안 자는 사람이 있다는 건, 이상하게 위로가 되네요.
+256 c0.chat.rules.1.r.2 :: 이 시간에 전화하면 받아줄 거예요? 말은 안 해도 돼요.
+257 c0.chat.rules.2.kw.0 :: 위험
+258 c0.chat.rules.2.kw.1 :: 다쳐
+259 c0.chat.rules.2.kw.2 :: 조심
+260 c0.chat.rules.2.kw.3 :: 걱정
+261 c0.chat.rules.2.r.0 :: 걱정하는 목소리, 처음 들어요. 좀 어색하네요.
+262 c0.chat.rules.2.r.1 :: 저는 괜찮아요. …아니, 별로 안 괜찮아요. 근데 형사님한테까지 그러면 안 되잖아요.
+263 c0.chat.rules.2.r.2 :: 조심할게요. 대신 형사님도요. 저보다 형사님이 더 위험한 사람이에요.
+264 c0.chat.rules.3.kw.0 :: 좋아
+265 c0.chat.rules.3.kw.1 :: 보고
+266 c0.chat.rules.3.kw.2 :: 보고싶
+267 c0.chat.rules.3.kw.3 :: 마음
+268 c0.chat.rules.3.kw.4 :: 고백
+269 c0.chat.rules.3.kw.5 :: 설레
+270 c0.chat.rules.3.r.0 :: …그 말, 지금 하면 안 되는 거 알아요?
+271 c0.chat.rules.3.r.1 :: 저 그런 거 잘 못 받아요. 받아본 적이 없어서.
+272 c0.chat.rules.3.r.2 :: 한강, 지금 나와요. 말로 하면 못 할 것 같으니까.
+273 c0.chat.rules.4.kw.0 :: 미안
+274 c0.chat.rules.4.kw.1 :: 잘못
+275 c0.chat.rules.4.kw.2 :: 고마
+276 c0.chat.rules.4.r.0 :: 미안하다는 말, 제일 싫어해요. 대신 다음에 한 번 더 와 줘요.
+277 c0.chat.rules.4.r.1 :: 고마운 건 저예요. 3년 만에, 누가 제 말을 끝까지 들어줬으니까.
+278 c0.chat.rules.5.kw.0 :: 뭐 해
+279 c0.chat.rules.5.kw.1 :: 뭐하
+280 c0.chat.rules.5.kw.2 :: 지금
+281 c0.chat.rules.5.kw.3 :: 어디
+282 c0.chat.rules.5.r.0 :: 창문에 붙어서 비 보는 중이에요. 형사님은요?
+283 c0.chat.rules.5.r.1 :: 컵라면 끓였는데, 3분을 넘겨서 불었어요. 인생이 다 그렇죠 뭐.
+284 c0.chat.rules.5.r.2 :: 사진 정리하고 있어요. 오빠가 찍은 것들. …오늘은 여기까지만 할래요.
+285 c0.chat.generic.0 :: …그래서요? 말 끝까지 해 주세요. 저는 끝까지 듣는 사람이 좋아요.
+286 c0.chat.generic.1 :: 지금 그 말, 메모해 뒀어요. 나중에 한 번 더 생각할게요.
+287 c0.chat.generic.2 :: 형사님 목소리는 안 들리는데, 글씨는 차분해서 좋네요.
+288 c0.chat.generic.3 :: 오늘은 좀 늦을 것 같아요. 미리 말해 두는 거예요, 기다리지 말라고.
+289 c0.chat.generic.4 :: 밖에 나가면 조심하세요. …그냥 하는 말이에요.
+290 c0.chat.generic.5 :: 저는 원래 이렇게 말이 없어요. 형사님 앞에서만 좀 그래요.
+291 c0.chat.photo.0.line :: 지금? …잠깐만.
+292 c0.chat.photo.0.cap :: 한강 · 지금, 조금 젖은 채로
+293 c0.chat.photo.1.line :: 바로 찍었어요. 화장 안 했는데, 봐줄 거죠?
+294 c0.chat.photo.1.cap :: 집 앞 · 불 꺼진 골목
+
+===== GROUP char1  (295..591, 297 strings) =====
+000 c1.name :: 하린
+001 c1.genre :: 감성 로맨스
+002 c1.tagline :: 비 오는 날 작업실, 둘만의 첫 곡
+003 c1.role :: 당신은 그녀의 첫 곡을 함께 만들게 된 작곡가
+004 c1.photos.0.cap :: 대표 포트레이트 · 작업실, 비 오는 밤
+005 c1.photos.0.tags.0 :: #실사
+006 c1.photos.0.tags.1 :: #클로즈업
+007 c1.photos.0.tags.2 :: #작업실
+008 c1.photos.1.cap :: 전신 · 크림 니트와 스니커즈
+009 c1.photos.1.tags.0 :: #전신
+010 c1.photos.1.tags.1 :: #스타일링
+011 c1.photos.1.tags.2 :: #작업실
+012 c1.photos.2.cap :: 스냅 · 피아노 의자, 웃는 얼굴
+013 c1.photos.2.tags.0 :: #스냅
+014 c1.photos.2.tags.1 :: #웃음
+015 c1.photos.2.tags.2 :: #기타
+016 c1.photos.3.cap :: 스토리 · 새벽 두 시의 피아노
+017 c1.photos.3.tags.0 :: #스토리
+018 c1.photos.3.tags.1 :: #피아노
+019 c1.photos.3.tags.2 :: #새벽
+020 c1.photos.4.cap :: 무드 · 블랙 새틴, 밤의 스튜디오
+021 c1.photos.4.tags.0 :: #이브닝
+022 c1.photos.4.tags.1 :: #블랙새틴
+023 c1.photos.4.tags.2 :: #무드
+024 c1.quote :: “이 노래, 아직 제목이 없어요. 선배가 지어줄래요?”
+025 c1.scenario.title :: 둘만의 첫 곡
+026 c1.scenario.logline :: 비가 오는 밤, 세 시간짜리 작업실 계약. 그녀에게는 마지막 무대가 걸려 있다.
+027 c1.scenario.scenes.0.ch :: 1화
+028 c1.scenario.scenes.0.place :: 망원동 · 작업실
+029 c1.scenario.scenes.0.title :: 세 시간 계약
+030 c1.scenario.scenes.0.nar.0 :: 비가 오는 밤. 낡은 작업실 창문이 빗물에 흐려진다. 피아노 한 대, 기타 한 대, 식은 커피 세 잔.
+031 c1.scenario.scenes.0.nar.1 :: 의뢰는 단순했다. “무명 싱어송라이터, 곡 하나만. 세 시간.”
+032 c1.scenario.scenes.0.dlg.0.w :: 하린
+033 c1.scenario.scenes.0.dlg.0.t :: 선배님, 저… 노래를 못 하겠어요.
+034 c1.scenario.scenes.0.dlg.1.w :: 하린
+035 c1.scenario.scenes.0.dlg.1.t :: 세 달째 아무것도 안 써졌어요. 그런데 모레 무대가 있거든요.
+036 c1.scenario.scenes.0.choices.0.t :: “그럼 오늘은 노래 안 해도 돼요.”
+037 c1.scenario.scenes.0.choices.0.r.0.w :: 하린
+038 c1.scenario.scenes.0.choices.0.r.0.t :: …네? 그게 무슨.
+039 c1.scenario.scenes.0.choices.0.r.1.t :: “그냥 앉아 있어요. 나 먼저 쳐볼게.” 피아노 뚜껑을 연다.
+040 c1.scenario.scenes.0.choices.1.t :: “무대, 몇 시예요?”
+041 c1.scenario.scenes.0.choices.1.r.0.w :: 하린
+042 c1.scenario.scenes.0.choices.1.r.0.t :: 모레 여덟 시요. 30분인데… 관객이 몇 명 올지도 모르겠어요.
+043 c1.scenario.scenes.0.choices.1.r.1.t :: 그녀가 웃으려다 실패한다. 그 얼굴이 오히려 더 정직하다.
+044 c1.scenario.scenes.0.choices.2.t :: “세 시간이면 충분해요. 시작하죠.”
+045 c1.scenario.scenes.0.choices.2.r.0.w :: 하린
+046 c1.scenario.scenes.0.choices.2.r.0.t :: …네, 알겠어요. 잘 부탁드립니다.
+047 c1.scenario.scenes.0.choices.2.r.1.t :: 그녀가 기타를 무릎에 올린다. 줄을 몇 번 튕기고, 다시 놓는다.
+048 c1.scenario.scenes.0.free.0.w :: 하린
+049 c1.scenario.scenes.0.free.0.t :: 선배님은… 왜 저 같은 사람을 만나 주세요?
+050 c1.scenario.scenes.0.free.1.t :: 빗소리가 잠깐 커진다. 그녀가 커피잔을 두 손으로 감싼다.
+051 c1.scenario.scenes.0.photo.cap :: 망원동 작업실 · 21시 40분, 식은 커피 세 잔
+052 c1.scenario.scenes.0.photo.tags.0 :: #작업실
+053 c1.scenario.scenes.0.photo.tags.1 :: #비
+054 c1.scenario.scenes.0.photo.tags.2 :: #첫만남
+055 c1.scenario.scenes.0.video.cap :: 피아노를 누르는 그녀, 창밖의 비
+056 c1.scenario.scenes.0.video.tags.0 :: #로맨스
+057 c1.scenario.scenes.0.video.tags.1 :: #피아노
+058 c1.scenario.scenes.0.video.tags.2 :: #5초
+059 c1.scenario.scenes.1.ch :: 2화
+060 c1.scenario.scenes.1.place :: 작업실
+061 c1.scenario.scenes.1.title :: 첫 코드
+062 c1.scenario.scenes.1.nar.0 :: 세 시간 중 한 시간이 지났다. 그녀는 아직 한 소절도 부르지 못했다.
+063 c1.scenario.scenes.1.nar.1 :: 대신 피아노 위에 짧은 메모를 남겼다. “비가 그치면, 하고 싶은 말이 생길 것 같아서.”
+064 c1.scenario.scenes.1.dlg.0.w :: 하린
+065 c1.scenario.scenes.1.dlg.0.t :: 저, 노래 말고 이야기부터 해도 돼요?
+066 c1.scenario.scenes.1.dlg.1.w :: 하린
+067 c1.scenario.scenes.1.dlg.1.t :: 3년 전에, 아버지가 돌아가셨거든요. 그날도 비가 왔어요.
+068 c1.scenario.scenes.1.choices.0.t :: “그날 이야기, 들려줄래요?”
+069 c1.scenario.scenes.1.choices.0.r.0.w :: 하린
+070 c1.scenario.scenes.1.choices.0.r.0.t :: 아버지는 제 노래를 한 번도 못 들었어요. 늘 “먹고는 살겠냐”고만 했죠.
+071 c1.scenario.scenes.1.choices.0.r.1.w :: 하린
+072 c1.scenario.scenes.1.choices.0.r.1.t :: …그런데 병원에서, 마지막에 제 노래를 틀어 달라고 했대요.
+073 c1.scenario.scenes.1.choices.0.r.2.t :: 그녀의 목소리가 멈춘다. 당신은 아무 말도 하지 않는다. 그게 맞는 것 같아서.
+074 c1.scenario.scenes.1.choices.1.t :: “그럼 그 마음을 코드로 만들어 봐요.”
+075 c1.scenario.scenes.1.choices.1.r.0.w :: 하린
+076 c1.scenario.scenes.1.choices.1.r.0.t :: 코드로요? …선배, 이상한 사람이네요.
+077 c1.scenario.scenes.1.choices.1.r.1.t :: 그녀가 피아노 앞에 앉는다. 처음으로, 스스로.
+078 c1.scenario.scenes.1.choices.2.t :: “(기타를 집어 든다)”
+079 c1.scenario.scenes.1.choices.2.r.0.t :: 낮게, 아주 천천히 네 개의 코드. 그녀가 눈을 감는다.
+080 c1.scenario.scenes.1.choices.2.r.1.w :: 하린
+081 c1.scenario.scenes.1.choices.2.r.1.t :: …그거, 아버지가 좋아하던 곡이에요. 어떻게 아셨어요?
+082 c1.scenario.scenes.1.free.0.w :: 하린
+083 c1.scenario.scenes.1.free.0.t :: 선배, 저 지금 떨려요. 노래가 아니라… 이런 게 떨리는 건 처음이라.
+084 c1.scenario.scenes.1.free.1.t :: 그녀가 건반 위에 손을 얹었다가, 다시 내린다. 온도가 남은 자리.
+085 c1.scenario.scenes.1.photo.cap :: 작업실 · 22시 30분, 첫 코드
+086 c1.scenario.scenes.1.photo.tags.0 :: #코드
+087 c1.scenario.scenes.1.photo.tags.1 :: #피아노
+088 c1.scenario.scenes.1.photo.tags.2 :: #새벽작업
+089 c1.scenario.scenes.1.video.cap :: 그가 그녀를 바라본다, 그녀가 미소 짓는다
+090 c1.scenario.scenes.1.video.tags.0 :: #로맨스
+091 c1.scenario.scenes.1.video.tags.1 :: #눈맞춤
+092 c1.scenario.scenes.1.video.tags.2 :: #5초
+093 c1.scenario.scenes.2.ch :: 3화
+094 c1.scenario.scenes.2.place :: 작업실 · 창가
+095 c1.scenario.scenes.2.title :: 취소 문자
+096 c1.scenario.scenes.2.nar.0 :: 자정이 가까워졌다. 그녀의 휴대폰이 세 번 울렸다. 세 번 다 같은 이름이었다.
+097 c1.scenario.scenes.2.nar.1 :: “모레 공연, 취소됐습니다. 예매 0건이라서요.”
+098 c1.scenario.scenes.2.dlg.0.w :: 하린
+099 c1.scenario.scenes.2.dlg.0.t :: …아, 0건이래요. 한 명이라도 있었으면 좋았을 텐데.
+100 c1.scenario.scenes.2.dlg.1.w :: 하린
+101 c1.scenario.scenes.2.dlg.1.t :: 선배, 저 내일 회사 그만두려고 했어요. 음악 하려고.
+102 c1.scenario.scenes.2.choices.0.t :: “그럼 우리끼리 하죠. 관객 한 명.”
+103 c1.scenario.scenes.2.choices.0.r.0.w :: 하린
+104 c1.scenario.scenes.2.choices.0.r.0.t :: 관객 한 명… 그거, 되게 비싼 공연 같은데요.
+105 c1.scenario.scenes.2.choices.0.r.1.t :: 그녀가 웃는다. 이번엔 제대로. 빗소리보다 큰 목소리로.
+106 c1.scenario.scenes.2.choices.1.t :: “취소하면 다음 기회가 있어요.”
+107 c1.scenario.scenes.2.choices.1.r.0.w :: 하린
+108 c1.scenario.scenes.2.choices.1.r.0.t :: …다음요. 네. 다음이 있으면 좋겠네요.
+109 c1.scenario.scenes.2.choices.1.r.1.t :: 그녀가 휴대폰을 뒤집어 놓는다. 화면이 테이블에 부딪히는 작은 소리.
+110 c1.scenario.scenes.2.choices.2.t :: “지금, 무대에 서본 적 있어요? 여기서.”
+111 c1.scenario.scenes.2.choices.2.r.0.w :: 하린
+112 c1.scenario.scenes.2.choices.2.r.0.t :: 여기서요? 작업실에서요?
+113 c1.scenario.scenes.2.choices.2.r.1.t :: 당신이 스탠드 불을 끈다. 어둠 속에서 그녀의 숨소리가 들린다. “관객은 저예요.”
+114 c1.scenario.scenes.2.free.0.w :: 하린
+115 c1.scenario.scenes.2.free.0.t :: 선배는 왜 이렇게까지 해 줘요? 저, 뭐가 좋은데요.
+116 c1.scenario.scenes.2.free.1.t :: 창밖의 네온이 빗물에 번진다. 그녀가 창에 손끝으로 무언가를 쓴다.
+117 c1.scenario.scenes.2.photo.cap :: 작업실 창가 · 23시 50분, 취소된 무대
+118 c1.scenario.scenes.2.photo.tags.0 :: #창가
+119 c1.scenario.scenes.2.photo.tags.1 :: #비
+120 c1.scenario.scenes.2.photo.tags.2 :: #취소
+121 c1.scenario.scenes.2.video.cap :: 창에 비가 흐르고, 그녀가 고개를 돌린다
+122 c1.scenario.scenes.2.video.tags.0 :: #비
+123 c1.scenario.scenes.2.video.tags.1 :: #근접
+124 c1.scenario.scenes.2.video.tags.2 :: #5초
+125 c1.scenario.scenes.3.ch :: 4화
+126 c1.scenario.scenes.3.place :: 편의점 · 버스 정류장
+127 c1.scenario.scenes.3.title :: 마지막 무대
+128 c1.scenario.scenes.3.nar.0 :: 새벽 한 시. 편의점 불빛이 푸르다. 그녀가 삼각김밥 두 개를 사서 하나를 내민다.
+129 c1.scenario.scenes.3.nar.1 :: “선배, 사실은요. 이번이 마지막 무대예요. 안 되면, 그만두려고요.”
+130 c1.scenario.scenes.3.dlg.0.w :: 하린
+131 c1.scenario.scenes.3.dlg.0.t :: 음악으로 먹고살 수 없다는 건, 3년 전에 알았어요.
+132 c1.scenario.scenes.3.dlg.1.w :: 하린
+133 c1.scenario.scenes.3.dlg.1.t :: 근데 마지막이라고 생각하니까, 자꾸 노래가 쓰고 싶어요. 이상하죠.
+134 c1.scenario.scenes.3.choices.0.t :: “이상하지 않아요. 그게 음악이에요.”
+135 c1.scenario.scenes.3.choices.0.r.0.w :: 하린
+136 c1.scenario.scenes.3.choices.0.r.0.t :: …그렇게 말해주는 사람, 선배가 처음이에요.
+137 c1.scenario.scenes.3.choices.0.r.1.t :: 그녀가 고개를 숙인다. 정류장 불빛 아래, 눈가가 젖어 있다.
+138 c1.scenario.scenes.3.choices.1.t :: “그만두는 건 본인이 정해요. 대신 오늘은 끝까지 해봐요.”
+139 c1.scenario.scenes.3.choices.1.r.0.w :: 하린
+140 c1.scenario.scenes.3.choices.1.r.0.t :: 끝까지… 네. 오늘만이라도.
+141 c1.scenario.scenes.3.choices.1.r.1.t :: 막차가 지나간다. 그녀가 손을 흔들지 않고, 그냥 바라본다.
+142 c1.scenario.scenes.3.choices.2.t :: (아무 말 없이 그녀의 손을 잡는다)
+143 c1.scenario.scenes.3.choices.2.r.0.t :: 차가운 손. 그녀가 놀라지 않는다. 오히려 손가락을 겹친다.
+144 c1.scenario.scenes.3.choices.2.r.1.w :: 하린
+145 c1.scenario.scenes.3.choices.2.r.1.t :: …이거, 반칙이에요. 이러면 그만둘 수가 없잖아요.
+146 c1.scenario.scenes.3.free.0.w :: 하린
+147 c1.scenario.scenes.3.free.0.t :: 선배, 저 요즘 꿈을 꿔요. 무대에 섰는데 아무 소리도 안 나는 꿈.
+148 c1.scenario.scenes.3.free.1.t :: 편의점 자동문이 열리고 닫힌다. 찬 바람이 두 사람 사이를 지나간다.
+149 c1.scenario.scenes.3.photo.cap :: 버스 정류장 · 01시 20분, 마지막 무대 전날
+150 c1.scenario.scenes.3.photo.tags.0 :: #정류장
+151 c1.scenario.scenes.3.photo.tags.1 :: #새벽
+152 c1.scenario.scenes.3.photo.tags.2 :: #편의점
+153 c1.scenario.scenes.3.video.cap :: 비 내리는 정류장, 그녀가 웃는다
+154 c1.scenario.scenes.3.video.tags.0 :: #새벽
+155 c1.scenario.scenes.3.video.tags.1 :: #웃음
+156 c1.scenario.scenes.3.video.tags.2 :: #5초
+157 c1.scenario.scenes.4.ch :: 5화
+158 c1.scenario.scenes.4.place :: 작업실 · 부스
+159 c1.scenario.scenes.4.title :: 첫 녹음
+160 c1.scenario.scenes.4.nar.0 :: 새벽 세 시. 부스 안의 그녀가 헤드폰을 쓴다. 마이크 앞에서, 처음으로 숨을 크게 들이쉰다.
+161 c1.scenario.scenes.4.nar.1 :: “한 번만. 한 번만 제대로 불러볼게요.”
+162 c1.scenario.scenes.4.dlg.0.w :: 하린
+163 c1.scenario.scenes.4.dlg.0.t :: 선배, 이거… 제 이야기 같아요. 제가 쓴 것도 아닌데.
+164 c1.scenario.scenes.4.dlg.1.w :: 하린
+165 c1.scenario.scenes.4.dlg.1.t :: 녹음 버튼, 눌러주세요. 제가 못 누르겠어요.
+166 c1.scenario.scenes.4.choices.0.t :: (조용히 녹음 버튼을 누른다)
+167 c1.scenario.scenes.4.choices.0.r.0.t :: 빨간 불이 들어온다. 그녀가 눈을 감고, 첫 소절을 부른다.
+168 c1.scenario.scenes.4.choices.0.r.1.t :: 세 시간 동안 없던 목소리. 방 안의 공기가 전부 그쪽으로 기울어진다.
+169 c1.scenario.scenes.4.choices.1.t :: “먼저 저한테 불러봐요. 그다음에 녹음해요.”
+170 c1.scenario.scenes.4.choices.1.r.0.w :: 하린
+171 c1.scenario.scenes.4.choices.1.r.0.t :: …부끄러워요. 근데 선배한테면, 해볼 수 있을 것 같아요.
+172 c1.scenario.scenes.4.choices.1.r.1.t :: 그녀가 마이크를 끈다. 아주 작은 목소리로, 아주 정확하게.
+173 c1.scenario.scenes.4.choices.2.t :: “실수해도 돼요. 다 남겨둘게요.”
+174 c1.scenario.scenes.4.choices.2.r.0.w :: 하린
+175 c1.scenario.scenes.4.choices.2.r.0.t :: 다 남겨두면… 나중에 창피한데요.
+176 c1.scenario.scenes.4.choices.2.r.1.t :: “그게 좋은 거예요.” 그녀가 웃음 섞인 숨을 내쉰다. 녹음이 시작된다.
+177 c1.scenario.scenes.4.free.0.w :: 하린
+178 c1.scenario.scenes.4.free.0.t :: 선배는 제 목소리, 어떤 것 같아요? 솔직하게요.
+179 c1.scenario.scenes.4.free.1.t :: 부스 유리 너머로 그녀가 손바닥을 댄다. 당신도 같은 자리에 손을 댄다.
+180 c1.scenario.scenes.4.photo.cap :: 부스 · 03시 00분, 첫 녹음
+181 c1.scenario.scenes.4.photo.tags.0 :: #녹음
+182 c1.scenario.scenes.4.photo.tags.1 :: #마이크
+183 c1.scenario.scenes.4.photo.tags.2 :: #새벽
+184 c1.scenario.scenes.4.video.cap :: 그녀가 눈을 감고 첫 소절을 부른다
+185 c1.scenario.scenes.4.video.tags.0 :: #노래
+186 c1.scenario.scenes.4.video.tags.1 :: #감정
+187 c1.scenario.scenes.4.video.tags.2 :: #5초
+188 c1.scenario.scenes.5.ch :: 마지막 화
+189 c1.scenario.scenes.5.place :: 작업실 · 새벽
+190 c1.scenario.scenes.5.title :: 제목 없는 노래
+191 c1.scenario.scenes.5.nar.0 :: 해가 뜨기 전. 트랙이 완성됐다. 재생 바가 끝까지 가고, 방이 조용해진다.
+192 c1.scenario.scenes.5.nar.1 :: 그녀가 모니터를 보다가, 천천히 당신을 본다. “이 노래, 아직 제목이 없어요.”
+193 c1.scenario.scenes.5.dlg.0.w :: 하린
+194 c1.scenario.scenes.5.dlg.0.t :: 선배가 지어줄래요? 제가 지으면, 너무 뻔해질 것 같아서.
+195 c1.scenario.scenes.5.dlg.1.w :: 하린
+196 c1.scenario.scenes.5.dlg.1.t :: 그리고… 저, 그만두지 않을래요. 한 번만 더 해볼게요.
+197 c1.scenario.scenes.5.choices.0.t :: “제목은 ‘둘만의 첫 곡’. 그리고 다음 곡도 같이 써요.”
+198 c1.scenario.scenes.5.choices.0.r.0.w :: 하린
+199 c1.scenario.scenes.5.choices.0.r.0.t :: …다음 곡이요. 그거, 계약이에요?
+200 c1.scenario.scenes.5.choices.0.r.1.t :: “계약.” 그녀가 새끼손가락을 내민다. 창밖이 파랗게 밝아 온다.
+201 c1.scenario.scenes.5.choices.1.t :: “제목은 당신이 정해요. 저는 조연이니까.”
+202 c1.scenario.scenes.5.choices.1.r.0.w :: 하린
+203 c1.scenario.scenes.5.choices.1.r.0.t :: 조연이라니요. 선배는… 아니, 됐어요. 제가 잘 지어볼게요.
+204 c1.scenario.scenes.5.choices.1.r.1.t :: 그녀가 웃고, 저장 버튼을 누른다. 파일 이름이 아직 “final_final.mp3”.
+205 c1.scenario.scenes.5.choices.2.t :: “좋은 곡이에요. 이제 혼자 해도 될 것 같아요.”
+206 c1.scenario.scenes.5.choices.2.r.0.w :: 하린
+207 c1.scenario.scenes.5.choices.2.r.0.t :: …네. 그럴게요. 고마웠어요, 선배.
+208 c1.scenario.scenes.5.choices.2.r.1.t :: 그녀가 기타를 케이스에 넣는다. 지퍼 소리가 유난히 크다.
+209 c1.scenario.scenes.5.free.0.w :: 하린
+210 c1.scenario.scenes.5.free.0.t :: 선배, 저 이 밤 계속 기억할 거예요. 진짜로.
+211 c1.scenario.scenes.5.free.1.t :: 스탠드 불이 꺼진다. 모니터의 재생 바만, 아주 천천히 흐른다.
+212 c1.scenario.scenes.5.photo.cap :: 작업실 · 05시 10분, 완성된 트랙
+213 c1.scenario.scenes.5.photo.tags.0 :: #완성
+214 c1.scenario.scenes.5.photo.tags.1 :: #새벽
+215 c1.scenario.scenes.5.photo.tags.2 :: #트랙
+216 c1.scenario.scenes.5.video.cap :: 새벽 작업실, 그녀가 미소 짓는다
+217 c1.scenario.scenes.5.video.tags.0 :: #엔딩
+218 c1.scenario.scenes.5.video.tags.1 :: #새벽
+219 c1.scenario.scenes.5.video.tags.2 :: #5초
+220 c1.scenario.endings.0.title :: 첫 곡
+221 c1.scenario.endings.0.text.0 :: 그 곡은 작은 라이브바에서 처음 연주됐다. 관객은 열두 명. 그중 한 명은 당신이었다.
+222 c1.scenario.endings.0.text.1 :: 하린은 회사를 그만두지 않았다. 대신 퇴근 후 매주 수요일에 작업실에 온다.
+223 c1.scenario.endings.0.text.2 :: “선배, 이번 곡은 좀 다를 거예요. 아직 제목은 비밀인데… 아마 선배 이름이 들어갈 거예요.”
+224 c1.scenario.endings.0.text.3 :: 비가 오는 밤이면, 두 사람은 여전히 같은 작업실에 있다. 곡은 계속 늘어난다.
+225 c1.scenario.endings.1.title :: 미완성
+226 c1.scenario.endings.1.text.0 :: 그녀는 부산으로 갔다. “한 번 더 해보고 싶어서요. 이번엔 혼자.”
+227 c1.scenario.endings.1.text.1 :: 완성된 트랙은 음원 사이트에 올라가지 않았다. 대신 파일 하나가 당신의 메일에 남아 있다.
+228 c1.scenario.endings.1.text.2 :: “선배가 없으면 이 곡은 이상해져요. 그래서 안 올렸어요.”
+229 c1.scenario.endings.1.text.3 :: 가끔 그 파일을 재생한다. 마지막 소절에서, 그녀가 숨을 들이쉬는 소리가 남아 있다.
+230 c1.scenario.endings.2.title :: 빈 작업실
+231 c1.scenario.endings.2.text.0 :: 그녀는 그만두었다. 마지막 인사는 짧았다. “고마웠어요, 선배.”
+232 c1.scenario.endings.2.text.1 :: 작업실은 그대로다. 식은 커피 세 잔, 기타 한 대, 피아노 한 대.
+233 c1.scenario.endings.2.text.2 :: 몇 달 뒤, 그녀의 기타 피크 하나가 책상 서랍에서 나왔다. 그 위에 작게 적혀 있었다.
+234 c1.scenario.endings.2.text.3 :: “노래, 재미있었어요.” 그 문장을 읽고도, 당신은 답장을 보내지 못했다.
+235 c1.chat.greeting.0 :: 선배! 지금 작업실이에요. 비 와서 좋네요.
+236 c1.chat.greeting.1 :: 오늘 쓴 멜로디가 있는데… 들어볼래요? 아직 이상해요.
+237 c1.chat.sug.0 :: 오늘 뭐 했어요?
+238 c1.chat.sug.1 :: 곡은 잘 돼가요?
+239 c1.chat.sug.2 :: 지금 뭐 하고 있어요?
+240 c1.chat.sug.3 :: 오늘 점심 뭐 먹었어?
+241 c1.chat.sug.4 :: 방금 커피 마셨는데 잠이 안 와
+242 c1.chat.rules.0.kw.0 :: 곡
+243 c1.chat.rules.0.kw.1 :: 노래
+244 c1.chat.rules.0.kw.2 :: 멜로디
+245 c1.chat.rules.0.kw.3 :: 가사
+246 c1.chat.rules.0.kw.4 :: 코드
+247 c1.chat.rules.0.kw.5 :: 작업
+248 c1.chat.rules.0.r.0 :: 오늘 네 소절 썼어요. 나머지는 선배 몫이에요.
+249 c1.chat.rules.0.r.1 :: 가사가 안 써져서, 창밖만 봤어요. 비가 다 써줬으면 좋겠다.
+250 c1.chat.rules.0.r.2 :: 이번 곡은 좀 다를 것 같아요. …기대해도 돼요. 진짜로.
+251 c1.chat.rules.1.kw.0 :: 비
+252 c1.chat.rules.1.kw.1 :: 날씨
+253 c1.chat.rules.1.kw.2 :: 밤
+254 c1.chat.rules.1.kw.3 :: 새벽
+255 c1.chat.rules.1.r.0 :: 비 오는 날엔 작업실이 제일 좋아요. 소리가 다 부드러워지거든요.
+256 c1.chat.rules.1.r.1 :: 새벽 세 시에 깨어 있었어요. 선배도요? …역시.
+257 c1.chat.rules.1.r.2 :: 우산 챙겼어요? 안 챙겼으면, 저 여기 있어요.
+258 c1.chat.rules.2.kw.0 :: 무대
+259 c1.chat.rules.2.kw.1 :: 공연
+260 c1.chat.rules.2.kw.2 :: 라이브
+261 c1.chat.rules.2.kw.3 :: 관객
+262 c1.chat.rules.2.r.0 :: 이번엔 진짜 열두 명이래요. 지난번은 0명이었는데, 열두 배 늘었어요.
+263 c1.chat.rules.2.r.1 :: 무대 서기 전엔 항상 손이 떨려요. 선배가 앞에 있으면 좀 나아요.
+264 c1.chat.rules.2.r.2 :: 다음 공연, 선배 자리는 맨 앞에 남겨둘게요. 예약 안 받아요, 그 자리는.
+265 c1.chat.rules.3.kw.0 :: 좋아
+266 c1.chat.rules.3.kw.1 :: 보고
+267 c1.chat.rules.3.kw.2 :: 보고싶
+268 c1.chat.rules.3.kw.3 :: 설레
+269 c1.chat.rules.3.kw.4 :: 마음
+270 c1.chat.rules.3.kw.5 :: 고백
+271 c1.chat.rules.3.r.0 :: …선배, 그런 말 하면 저 또 곡 써버려요.
+272 c1.chat.rules.3.r.1 :: 저도요. 아, 방금 한 말 지워주세요. 아니, 지우지 마요.
+273 c1.chat.rules.3.r.2 :: 이런 감정으로 곡 쓰면 다 뻔해 보인다고 했는데… 지금은 상관없어요.
+274 c1.chat.rules.4.kw.0 :: 고마
+275 c1.chat.rules.4.kw.1 :: 미안
+276 c1.chat.rules.4.kw.2 :: 잘했
+277 c1.chat.rules.4.kw.3 :: 칭찬
+278 c1.chat.rules.4.r.0 :: 칭찬은… 조금만 해주세요. 다 믿어버려요.
+279 c1.chat.rules.4.r.1 :: 고맙긴요. 저야말로 선배 때문에 다시 시작한 거예요.
+280 c1.chat.rules.5.kw.0 :: 뭐 해
+281 c1.chat.rules.5.kw.1 :: 뭐하
+282 c1.chat.rules.5.kw.2 :: 지금
+283 c1.chat.rules.5.kw.3 :: 어디
+284 c1.chat.rules.5.r.0 :: 피아노 앞에 앉아서, 같은 코드만 스무 번 치고 있어요.
+285 c1.chat.rules.5.r.1 :: 편의점 다녀왔어요. 삼각김밥 두 개. 하나는 선배 거예요.
+286 c1.chat.rules.5.r.2 :: 녹음 파일 정리 중이에요. 선배 목소리도 몇 개 있어서, 지우기가 아까워요.
+287 c1.chat.generic.0 :: 선배 지금 뭐 해요? 저는 계속 같은 생각만 해요.
+288 c1.chat.generic.1 :: 방금 멜로디 하나 떠올랐는데, 잊어버리기 전에 말해둘게요. 라-라-라-라… 이런 거요.
+289 c1.chat.generic.2 :: 아까 한 말이 계속 마음에 걸려서요. 안 그래도 되는 건데, 자꾸.
+290 c1.chat.generic.3 :: 오늘은 좀 솔직해도 돼요? …아니요, 내일 할게요.
+291 c1.chat.generic.4 :: 작업실 불이 하나 나갔어요. 선배가 오면 고쳐줄 수 있어요?
+292 c1.chat.generic.5 :: 비 그치면 산책해요. 그때까지 안 자고 있을게요.
+293 c1.chat.photo.0.line :: 지금? 머리 안 감았는데… 한 장만요.
+294 c1.chat.photo.0.cap :: 작업실 · 지금, 피아노 앞에서
+295 c1.chat.photo.1.line :: 이거 찍었어요. 창밖 비가 예뻐서.
+296 c1.chat.photo.1.cap :: 작업실 창가 · 비 오는 밤
+
+===== GROUP char2  (592..886, 295 strings) =====
+000 c2.name :: 지우
+001 c2.genre :: 오피스 · 메디컬
+002 c2.tagline :: 야근 끝자락, 그녀의 진짜 속마음
+003 c2.role :: 당신은 같은 병원에서 일하는 동료 의사
+004 c2.photos.0.cap :: 대표 포트레이트 · 7층 복도, 수술 후
+005 c2.photos.0.tags.0 :: #실사
+006 c2.photos.0.tags.1 :: #클로즈업
+007 c2.photos.0.tags.2 :: #병원
+008 c2.photos.1.cap :: 전신 · 야간 복도, 백의와 스크럽
+009 c2.photos.1.tags.0 :: #전신
+010 c2.photos.1.tags.1 :: #백의
+011 c2.photos.1.tags.2 :: #복도
+012 c2.photos.2.cap :: 스냅 · 당직실 창가, 커피 한 잔
+013 c2.photos.2.tags.0 :: #스냅
+014 c2.photos.2.tags.1 :: #야근
+015 c2.photos.2.tags.2 :: #창가
+016 c2.photos.3.cap :: 스토리 · 수술을 마친 새벽
+017 c2.photos.3.tags.0 :: #스토리
+018 c2.photos.3.tags.1 :: #수술복
+019 c2.photos.3.tags.2 :: #새벽
+020 c2.photos.4.cap :: 무드 · 옥상, 블랙 홀터
+021 c2.photos.4.tags.0 :: #이브닝
+022 c2.photos.4.tags.1 :: #블랙드레스
+023 c2.photos.4.tags.2 :: #야경
+024 c2.quote :: “선생님, 저 오늘 그만둘까요. …농담이에요.”
+025 c2.scenario.title :: 야근 끝자락
+026 c2.scenario.logline :: 새벽 두 시, 수술이 끝난 복도. 그녀가 사직서를 가방에 넣은 채 서 있다.
+027 c2.scenario.scenes.0.ch :: 1화
+028 c2.scenario.scenes.0.place :: 병원 · 7층 복도
+029 c2.scenario.scenes.0.title :: 수술 후
+030 c2.scenario.scenes.0.nar.0 :: 새벽 두 시 십 분. 6시간짜리 수술이 끝났다. 복도 형광등은 절반만 켜져 있다.
+031 c2.scenario.scenes.0.nar.1 :: 그녀는 창가에 서서 도시를 본다. 가방 옆으로 A4 봉투 하나가 반쯤 나와 있다.
+032 c2.scenario.scenes.0.dlg.0.w :: 지우
+033 c2.scenario.scenes.0.dlg.0.t :: 선생님, 아직 안 들어갔어요?
+034 c2.scenario.scenes.0.dlg.1.w :: 지우
+035 c2.scenario.scenes.0.dlg.1.t :: 오늘 수술, 제 판단이 맞았을까요. …아니, 맞았겠죠. 살았으니까.
+036 c2.scenario.scenes.0.choices.0.t :: “판단은 맞았어요. 그런데 지금 표정은 안 좋네요.”
+037 c2.scenario.scenes.0.choices.0.r.0.w :: 지우
+038 c2.scenario.scenes.0.choices.0.r.0.t :: …표정까지 읽으시네요. 원래 그런 거 잘 못 하는 사람인 줄 알았는데.
+039 c2.scenario.scenes.0.choices.0.r.1.t :: 그녀가 봉투를 가방 안으로 밀어 넣는다. 너무 빠르게.
+040 c2.scenario.scenes.0.choices.1.t :: “커피 한 잔 할래요? 자판기 말고.”
+041 c2.scenario.scenes.0.choices.1.r.0.w :: 지우
+042 c2.scenario.scenes.0.choices.1.r.0.t :: 이 시간에요? …좋아요. 대신 30분만요.
+043 c2.scenario.scenes.0.choices.1.r.1.t :: 그녀가 처음으로 웃는다. 피곤한 사람의, 아주 짧은 웃음.
+044 c2.scenario.scenes.0.choices.2.t :: “그 봉투, 뭐예요?”
+045 c2.scenario.scenes.0.choices.2.r.0.w :: 지우
+046 c2.scenario.scenes.0.choices.2.r.0.t :: …별거 아니에요. 그냥 서류.
+047 c2.scenario.scenes.0.choices.2.r.1.t :: 대답이 너무 빨랐다. 그녀가 창밖을 본다. 유리에 얼굴이 비친다.
+048 c2.scenario.scenes.0.free.0.w :: 지우
+049 c2.scenario.scenes.0.free.0.t :: 선생님은 밥은 먹었어요? …역시 안 먹었죠. 저도요.
+050 c2.scenario.scenes.0.free.1.t :: 복도 끝에서 모니터 알람이 한 번 울리고 멈춘다. 그녀의 어깨가 굳는다.
+051 c2.scenario.scenes.0.photo.cap :: 병원 7층 복도 · 02시 10분, 수술 후
+052 c2.scenario.scenes.0.photo.tags.0 :: #병원
+053 c2.scenario.scenes.0.photo.tags.1 :: #야근
+054 c2.scenario.scenes.0.photo.tags.2 :: #새벽
+055 c2.scenario.scenes.0.video.cap :: 형광등이 깜빡이고, 그녀가 창밖을 본다
+056 c2.scenario.scenes.0.video.tags.0 :: #메디컬
+057 c2.scenario.scenes.0.video.tags.1 :: #복도
+058 c2.scenario.scenes.0.video.tags.2 :: #5초
+059 c2.scenario.scenes.1.ch :: 2화
+060 c2.scenario.scenes.1.place :: 옥상
+061 c2.scenario.scenes.1.title :: 사직서
+062 c2.scenario.scenes.1.nar.0 :: 옥상은 바람이 세다. 그녀가 봉투를 꺼내 옆에 둔다. 봉투에 적힌 글씨는 “사직서”.
+063 c2.scenario.scenes.1.nar.1 :: “3년 차예요. 레지던트 마지막 해. 여기서 그만두면, 그 3년이 다 없어지는 거죠.”
+064 c2.scenario.scenes.1.dlg.0.w :: 지우
+065 c2.scenario.scenes.1.dlg.0.t :: 선생님은 왜 의사가 됐어요? 저는… 기억이 안 나요. 요즘은.
+066 c2.scenario.scenes.1.dlg.1.w :: 지우
+067 c2.scenario.scenes.1.dlg.1.t :: 사람을 살리는 일인데, 정작 저는 죽는 것 같아서요.
+068 c2.scenario.scenes.1.choices.0.t :: “저도 기억 안 나요. 대신 오늘 살린 사람은 기억해요.”
+069 c2.scenario.scenes.1.choices.0.r.0.w :: 지우
+070 c2.scenario.scenes.1.choices.0.r.0.t :: …그거, 되게 반칙한 대답이에요.
+071 c2.scenario.scenes.1.choices.0.r.1.t :: 그녀가 봉투를 들었다가, 다시 내려놓는다. 바람에 종이가 펄럭인다.
+072 c2.scenario.scenes.1.choices.1.t :: “그만둬도 돼요. 대신 후회 말고.”
+073 c2.scenario.scenes.1.choices.1.r.0.w :: 지우
+074 c2.scenario.scenes.1.choices.1.r.0.t :: 후회… 그건 자신 없어요.
+075 c2.scenario.scenes.1.choices.1.r.1.t :: 그녀가 봉투를 손에 쥔 채 오래 있다. 결정을 내리는 사람의 등이 보인다.
+076 c2.scenario.scenes.1.choices.2.t :: (봉투를 덮어 준다)
+077 c2.scenario.scenes.1.choices.2.r.0.t :: 당신이 봉투 위에 손을 얹는다. 그녀가 놀라지 않는다.
+078 c2.scenario.scenes.1.choices.2.r.1.w :: 지우
+079 c2.scenario.scenes.1.choices.2.r.1.t :: …이거, 소아과에서 아이들 달랠 때 쓰는 방법이에요. 알고 있죠?
+080 c2.scenario.scenes.1.free.0.w :: 지우
+081 c2.scenario.scenes.1.free.0.t :: 선생님, 저 요즘 잠을 안 자요. 3년 동안 자는 법을 까먹었어요.
+082 c2.scenario.scenes.1.free.1.t :: 옥상 난간에 두 사람의 그림자가 겹친다. 바람이 그 그림자를 흔든다.
+083 c2.scenario.scenes.1.photo.cap :: 옥상 · 03시 00분, 사직서
+084 c2.scenario.scenes.1.photo.tags.0 :: #옥상
+085 c2.scenario.scenes.1.photo.tags.1 :: #사직서
+086 c2.scenario.scenes.1.photo.tags.2 :: #바람
+087 c2.scenario.scenes.1.video.cap :: 옥상의 바람, 그녀가 눈을 감는다
+088 c2.scenario.scenes.1.video.tags.0 :: #야경
+089 c2.scenario.scenes.1.video.tags.1 :: #감정
+090 c2.scenario.scenes.1.video.tags.2 :: #5초
+091 c2.scenario.scenes.2.ch :: 3화
+092 c2.scenario.scenes.2.place :: 응급실
+093 c2.scenario.scenes.2.title :: 코드 블루
+094 c2.scenario.scenes.2.nar.0 :: 새벽 네 시 반. 응급실 호출. 60대 남성, 심정지. 4분이 지났다.
+095 c2.scenario.scenes.2.nar.1 :: 그녀가 먼저 뛴다. 판단이 빠르고, 손이 정확하다. 그리고 40초 뒤, 모니터에 파형이 돌아온다.
+096 c2.scenario.scenes.2.dlg.0.w :: 지우
+097 c2.scenario.scenes.2.dlg.0.t :: …살았어요. 선생님, 살았어요.
+098 c2.scenario.scenes.2.dlg.1.w :: 지우
+099 c2.scenario.scenes.2.dlg.1.t :: 아까 제가 그만두겠다고 했는데. 이런 밤이면 또 못 그만두겠네요.
+100 c2.scenario.scenes.2.choices.0.t :: “지금 그 판단, 3년치예요. 없어지지 않아요.”
+101 c2.scenario.scenes.2.choices.0.r.0.w :: 지우
+102 c2.scenario.scenes.2.choices.0.r.0.t :: …그렇게 말해주는 사람, 선생님뿐이에요.
+103 c2.scenario.scenes.2.choices.0.r.1.t :: 그녀가 장갑을 벗는다. 손이 아주 조금 떨린다.
+104 c2.scenario.scenes.2.choices.1.t :: “잘했어요. 그런데 무리했어요.”
+105 c2.scenario.scenes.2.choices.1.r.0.w :: 지우
+106 c2.scenario.scenes.2.choices.1.r.0.t :: 무리하는 게 제 일이에요. 선생님도 그렇잖아요.
+107 c2.scenario.scenes.2.choices.1.r.1.t :: 두 사람 사이에 잠깐 침묵. 응급실 소음이 그 침묵을 덮는다.
+108 c2.scenario.scenes.2.choices.2.t :: (그녀에게 물 한 컵을 건넨다)
+109 c2.scenario.scenes.2.choices.2.r.0.t :: 그녀가 컵을 두 손으로 받는다. 마시지 않고, 한참을 쥐고 있다.
+110 c2.scenario.scenes.2.choices.2.r.1.w :: 지우
+111 c2.scenario.scenes.2.choices.2.r.1.t :: …고맙습니다. 이런 거 받아본 게 언제인지 모르겠어요.
+112 c2.scenario.scenes.2.free.0.w :: 지우
+113 c2.scenario.scenes.2.free.0.t :: 선생님, 방금 저 안 떨었죠? …떨었죠. 다 보셨죠.
+114 c2.scenario.scenes.2.free.1.t :: 모니터 소리가 규칙적으로 울린다. 새벽의 박자.
+115 c2.scenario.scenes.2.photo.cap :: 응급실 · 04시 30분, 코드 블루
+116 c2.scenario.scenes.2.photo.tags.0 :: #응급실
+117 c2.scenario.scenes.2.photo.tags.1 :: #긴장
+118 c2.scenario.scenes.2.photo.tags.2 :: #새벽
+119 c2.scenario.scenes.2.video.cap :: 복도 끝, 그녀가 돌아본다
+120 c2.scenario.scenes.2.video.tags.0 :: #응급
+121 c2.scenario.scenes.2.video.tags.1 :: #긴장
+122 c2.scenario.scenes.2.video.tags.2 :: #5초
+123 c2.scenario.scenes.3.ch :: 4화
+124 c2.scenario.scenes.3.place :: 원장실 앞
+125 c2.scenario.scenes.3.title :: 제안
+126 c2.scenario.scenes.3.nar.0 :: 새벽 다섯 시 이십 분. 원장실 앞. 그녀가 나오는 손에 봉투가 있다. 아까 그 봉투가 아니다.
+127 c2.scenario.scenes.3.nar.1 :: “연구 데이터, 숫자 몇 개만 바꾸면 논문이 나온대요. 대신 제 이름을 올려준대요.”
+128 c2.scenario.scenes.3.dlg.0.w :: 지우
+129 c2.scenario.scenes.3.dlg.0.t :: 선생님, 저 3년 동안 밤새웠어요. 그런데 저 이름은 아직 어디에도 없어요.
+130 c2.scenario.scenes.3.dlg.1.w :: 지우
+131 c2.scenario.scenes.3.dlg.1.t :: …이거, 제가 혼자 감당하면 되는 거죠?
+132 c2.scenario.scenes.3.choices.0.t :: “혼자 감당하지 마요. 제 이름도 올려요.”
+133 c2.scenario.scenes.3.choices.0.r.0.w :: 지우
+134 c2.scenario.scenes.3.choices.0.r.0.t :: 선생님 이름을 왜요. 이건 제 문제예요.
+135 c2.scenario.scenes.3.choices.0.r.1.t :: “같이 하면 우리 문제예요.” 그녀가 한참 동안 아무 말도 못 한다.
+136 c2.scenario.scenes.3.choices.1.t :: “그 봉투, 원장실에 돌려놔요. 지금.”
+137 c2.scenario.scenes.3.choices.1.r.0.w :: 지우
+138 c2.scenario.scenes.3.choices.1.r.0.t :: …돌려놓으면, 저 아무것도 안 남아요.
+139 c2.scenario.scenes.3.choices.1.r.1.t :: 그래도 그녀는 돌아선다. 문을 두드리기 전에, 한 번 숨을 고른다.
+140 c2.scenario.scenes.3.choices.2.t :: “당신이 정해요. 저는 결과까지 같이 있을게요.”
+141 c2.scenario.scenes.3.choices.2.r.0.w :: 지우
+142 c2.scenario.scenes.3.choices.2.r.0.t :: 결과까지… 그 말, 무섭게 듣지 마세요.
+143 c2.scenario.scenes.3.choices.2.r.1.t :: 그녀가 봉투를 가슴에 안는다. 종이가 구겨지는 소리.
+144 c2.scenario.scenes.3.free.0.w :: 지우
+145 c2.scenario.scenes.3.free.0.t :: 선생님은 안 물어봐요? 제가 뭘 했는지.
+146 c2.scenario.scenes.3.free.1.t :: 복도 끝, 원장실 문 아래로 불빛이 새어 나온다. 그녀가 그 빛을 등지고 선다.
+147 c2.scenario.scenes.3.photo.cap :: 원장실 앞 · 05시 20분, 봉투를 든 손
+148 c2.scenario.scenes.3.photo.tags.0 :: #병원
+149 c2.scenario.scenes.3.photo.tags.1 :: #선택
+150 c2.scenario.scenes.3.photo.tags.2 :: #새벽
+151 c2.scenario.scenes.3.video.cap :: 문 앞에 선 그녀, 숨을 고른다
+152 c2.scenario.scenes.3.video.tags.0 :: #긴장
+153 c2.scenario.scenes.3.video.tags.1 :: #문
+154 c2.scenario.scenes.3.video.tags.2 :: #5초
+155 c2.scenario.scenes.4.ch :: 5화
+156 c2.scenario.scenes.4.place :: 의국 라운지
+157 c2.scenario.scenes.4.title :: 야근 끝자락
+158 c2.scenario.scenes.4.nar.0 :: 여섯 시. 라운지 소파에 나란히 앉았다. 창밖이 조금씩 파래진다.
+159 c2.scenario.scenes.4.nar.1 :: “선생님, 저 어제 새벽에 이상한 생각 했어요. 이 사람이랑 같이 야근하면 좋겠다, 하고.”
+160 c2.scenario.scenes.4.dlg.0.w :: 지우
+161 c2.scenario.scenes.4.dlg.0.t :: 웃기죠. 3년 동안 야근만 했는데, 이제 와서 그런 생각이.
+162 c2.scenario.scenes.4.dlg.1.w :: 지우
+163 c2.scenario.scenes.4.dlg.1.t :: …손, 잡아봐도 돼요? 피곤해서 그런 거예요. 그렇게 생각해 주세요.
+164 c2.scenario.scenes.4.choices.0.t :: (손을 내민다)
+165 c2.scenario.scenes.4.choices.0.r.0.t :: 그녀의 손이 아주 차갑다. 하지만 금방 따뜻해진다.
+166 c2.scenario.scenes.4.choices.0.r.1.w :: 지우
+167 c2.scenario.scenes.4.choices.0.r.1.t :: …선생님 손, 생각보다 크네요. 이상한 말이죠, 지금.
+168 c2.scenario.scenes.4.choices.1.t :: “피곤해서 그러는 거 아니에요.”
+169 c2.scenario.scenes.4.choices.1.r.0.w :: 지우
+170 c2.scenario.scenes.4.choices.1.r.0.t :: …그렇게 말하면, 제가 할 말이 없어지잖아요.
+171 c2.scenario.scenes.4.choices.1.r.1.t :: 그녀가 고개를 숙인다. 귀가 붉다. 형광등이 아니라, 다른 이유로.
+172 c2.scenario.scenes.4.choices.2.t :: “먼저 자요. 이 이야기는 내일 해요.”
+173 c2.scenario.scenes.4.choices.2.r.0.w :: 지우
+174 c2.scenario.scenes.4.choices.2.r.0.t :: …네. 내일. 내일도 야근이겠지만요.
+175 c2.scenario.scenes.4.choices.2.r.1.t :: 그녀가 소파에 기대 눈을 감는다. 30초 뒤, 잠든다.
+176 c2.scenario.scenes.4.free.0.w :: 지우
+177 c2.scenario.scenes.4.free.0.t :: 선생님, 저 사실 한 시간 뒤에 외래 있어요. 잠들면 안 되는데.
+178 c2.scenario.scenes.4.free.1.t :: 창밖이 밝아 온다. 라운지 시계가 6시를 지나 6시 1분을 가리킨다.
+179 c2.scenario.scenes.4.photo.cap :: 의국 라운지 · 06시 00분, 야근 끝자락
+180 c2.scenario.scenes.4.photo.tags.0 :: #라운지
+181 c2.scenario.scenes.4.photo.tags.1 :: #새벽
+182 c2.scenario.scenes.4.photo.tags.2 :: #손
+183 c2.scenario.scenes.4.video.cap :: 창밖이 밝아 오고, 그녀가 미소 짓는다
+184 c2.scenario.scenes.4.video.tags.0 :: #새벽
+185 c2.scenario.scenes.4.video.tags.1 :: #미소
+186 c2.scenario.scenes.4.video.tags.2 :: #5초
+187 c2.scenario.scenes.5.ch :: 마지막 화
+188 c2.scenario.scenes.5.place :: 병원 · 아침
+189 c2.scenario.scenes.5.title :: 아침 회진
+190 c2.scenario.scenes.5.nar.0 :: 일곱 시 십 분. 회진 준비. 그녀는 이미 차트를 들고 있다. 어제의 봉투는 가방에 없다.
+191 c2.scenario.scenes.5.nar.1 :: “선생님, 저 그 봉투 원장실에 돌려놨어요. 그리고 사직서는… 일단 접어뒀어요.”
+192 c2.scenario.scenes.5.dlg.0.w :: 지우
+193 c2.scenario.scenes.5.dlg.0.t :: 선생님 덕분이에요. 아, 이런 말 하면 또 이상해지니까.
+194 c2.scenario.scenes.5.dlg.1.w :: 지우
+195 c2.scenario.scenes.5.dlg.1.t :: 한 가지만 물어볼게요. 오늘 야근, 또 같이 해요?
+196 c2.scenario.scenes.5.choices.0.t :: “오늘도, 내일도 같이 해요.”
+197 c2.scenario.scenes.5.choices.0.r.0.w :: 지우
+198 c2.scenario.scenes.5.choices.0.r.0.t :: …그건 사직서보다 위험한 말인데.
+199 c2.scenario.scenes.5.choices.0.r.1.t :: 그녀가 웃으며 차트를 건넨다. 손끝이 아주 잠깐 겹친다.
+200 c2.scenario.scenes.5.choices.1.t :: “야근은 같이, 나머지는 천천히.”
+201 c2.scenario.scenes.5.choices.1.r.0.w :: 지우
+202 c2.scenario.scenes.5.choices.1.r.0.t :: 천천히. …그거, 저한테 제일 어려운 숙제예요.
+203 c2.scenario.scenes.5.choices.1.r.1.t :: 그녀가 고개를 끄덕이고 회진실로 들어간다. 문이 닫히기 전에 한 번 뒤돌아본다.
+204 c2.scenario.scenes.5.choices.2.t :: “선생님은 선생님 자리에서 최선을 다했어요. 그거면 됐어요.”
+205 c2.scenario.scenes.5.choices.2.r.0.w :: 지우
+206 c2.scenario.scenes.5.choices.2.r.0.t :: …네. 그 말, 맞아요.
+207 c2.scenario.scenes.5.choices.2.r.1.t :: 그녀가 웃는다. 어제보다 조금 더 먼 웃음.
+208 c2.scenario.scenes.5.free.0.w :: 지우
+209 c2.scenario.scenes.5.free.0.t :: 선생님, 저 오늘 퇴근하면 열두 시간 잘 거예요. 그때까지 연락하지 마요.
+210 c2.scenario.scenes.5.free.1.t :: 회진 벨이 울린다. 하루가 시작된다.
+211 c2.scenario.scenes.5.photo.cap :: 병원 · 07시 10분, 아침 회진
+212 c2.scenario.scenes.5.photo.tags.0 :: #아침
+213 c2.scenario.scenes.5.photo.tags.1 :: #회진
+214 c2.scenario.scenes.5.photo.tags.2 :: #마지막
+215 c2.scenario.scenes.5.video.cap :: 회진실로 들어서는 그녀
+216 c2.scenario.scenes.5.video.tags.0 :: #아침
+217 c2.scenario.scenes.5.video.tags.1 :: #엔딩
+218 c2.scenario.scenes.5.video.tags.2 :: #5초
+219 c2.scenario.endings.0.title :: 야근 끝의 아침
+220 c2.scenario.endings.0.text.0 :: 그녀는 사직서를 버렸다. 대신 원장실에 다른 서류를 냈다 — 데이터 검증 재심 요청서.
+221 c2.scenario.endings.0.text.1 :: 3개월 뒤, 논문은 다른 방식으로 나왔다. 저자 목록에는 두 사람 이름이 같이 있었다.
+222 c2.scenario.endings.0.text.2 :: “선생님, 이거 보세요. 제 이름이 첫 번째예요.”
+223 c2.scenario.endings.0.text.3 :: 야근은 계속된다. 다만 이제, 끝자락마다 아침이 있고 그 아침을 같이 본다.
+224 c2.scenario.endings.1.title :: 각자의 자리
+225 c2.scenario.endings.1.text.0 :: 그녀는 레지던트를 마치고 다른 병원으로 갔다. “거기선 야근이 덜하대요.”
+226 c2.scenario.endings.1.text.1 :: 가끔 새벽에 문자가 온다. “오늘 코드 블루 있었어요. 저 잘했어요.”
+227 c2.scenario.endings.1.text.2 :: 당신은 답장을 쓴다. “잘했어요.” 그리고 한 줄 더 쓰려다, 지운다.
+228 c2.scenario.endings.1.text.3 :: 복도 형광등은 여전히 절반만 켜져 있다. 그 자리에 서면, 아직 그 밤의 온도가 난다.
+229 c2.scenario.endings.2.title :: 남겨진 차트
+230 c2.scenario.endings.2.text.0 :: 그녀는 그만두었다. 마지막 날, 차트 정리를 끝까지 하고 조용히 나갔다.
+231 c2.scenario.endings.2.text.1 :: 몇 달 뒤 응급실에서 그녀 이름이 적힌 차트가 나왔다. 오래된, 미완성된 기록.
+232 c2.scenario.endings.2.text.2 :: 당신은 그 차트를 서랍에 넣는다. 버리지 못하고, 열지도 못하고.
+233 c2.scenario.endings.2.text.3 :: 새벽 두 시, 복도에 서면 누가 올 것 같다. 3년 동안 그랬던 것처럼.
+234 c2.chat.greeting.0 :: 선생님, 아직 안 들어갔어요? 저는 야근 중이에요.
+235 c2.chat.greeting.1 :: 방금 수술 끝났어요. 손은 씻었는데, 머리는 안 씻긴 기분이에요.
+236 c2.chat.sug.0 :: 야근이에요?
+237 c2.chat.sug.1 :: 오늘 어땠어요?
+238 c2.chat.sug.2 :: 밥은 먹었어요?
+239 c2.chat.sug.3 :: 오늘 점심 뭐 먹었어?
+240 c2.chat.sug.4 :: 방금 커피 마셨는데 잠이 안 와
+241 c2.chat.rules.0.kw.0 :: 야근
+242 c2.chat.rules.0.kw.1 :: 당직
+243 c2.chat.rules.0.kw.2 :: 수술
+244 c2.chat.rules.0.kw.3 :: 환자
+245 c2.chat.rules.0.kw.4 :: 병원
+246 c2.chat.rules.0.kw.5 :: 응급
+247 c2.chat.rules.0.r.0 :: 지금 응급실이에요. 30분 뒤에 답할게요. …아마 못 지킬 거예요.
+248 c2.chat.rules.0.r.1 :: 오늘 수술 세 개 했어요. 밥은 한 번. 물은 셀 수도 없이.
+249 c2.chat.rules.0.r.2 :: 이 시간에 병원에 있는 사람이 선생님 말고 또 있네요. 이상하게 안심돼요.
+250 c2.chat.rules.1.kw.0 :: 잠
+251 c2.chat.rules.1.kw.1 :: 피곤
+252 c2.chat.rules.1.kw.2 :: 자
+253 c2.chat.rules.1.kw.3 :: 졸려
+254 c2.chat.rules.1.kw.4 :: 힘들
+255 c2.chat.rules.1.r.0 :: 3년 동안 자는 법을 까먹었어요. 선생님은 어떻게 자요?
+256 c2.chat.rules.1.r.1 :: 피곤한 건 원래 참아요. 대신 아무도 없을 때 참는 거라서 좀 그렇죠.
+257 c2.chat.rules.1.r.2 :: 지금 눈 감으면 12시간 잘 자신 있어요. 그런데 아직 퇴근이 아니에요.
+258 c2.chat.rules.2.kw.0 :: 고마
+259 c2.chat.rules.2.kw.1 :: 괜찮
+260 c2.chat.rules.2.kw.2 :: 걱정
+261 c2.chat.rules.2.kw.3 :: 챙
+262 c2.chat.rules.2.r.0 :: 괜찮다는 말, 제일 싫어하는데 선생님이 하면 좀 다르네요.
+263 c2.chat.rules.2.r.1 :: 걱정하지 마요. 저 이런 거 익숙해요. …익숙해지는 게 문제지만요.
+264 c2.chat.rules.3.kw.0 :: 좋아
+265 c2.chat.rules.3.kw.1 :: 보고
+266 c2.chat.rules.3.kw.2 :: 보고싶
+267 c2.chat.rules.3.kw.3 :: 마음
+268 c2.chat.rules.3.kw.4 :: 고백
+269 c2.chat.rules.3.kw.5 :: 설레
+270 c2.chat.rules.3.r.0 :: 선생님, 지금 제가 피곤해서 그런 걸 거예요. 이상한 말 하지 마요.
+271 c2.chat.rules.3.r.1 :: …저도요. 아, 방금 한 말 없던 걸로 해요.
+272 c2.chat.rules.3.r.2 :: 이런 거 익숙하지 않아요. 천천히 해주면 안 돼요?
+273 c2.chat.rules.4.kw.0 :: 뭐 해
+274 c2.chat.rules.4.kw.1 :: 뭐하
+275 c2.chat.rules.4.kw.2 :: 지금
+276 c2.chat.rules.4.kw.3 :: 어디
+277 c2.chat.rules.4.r.0 :: 의국 라운지요. 소파가 딱 두 명 앉을 자리예요. 참고하세요.
+278 c2.chat.rules.4.r.1 :: 차트 보고 있어요. 이 환자, 어제 제가 살렸어요. 아직 이름을 기억해요.
+279 c2.chat.rules.4.r.2 :: 커피 세 잔째. 손이 떨려서 차트에 글씨가 흔들려요.
+280 c2.chat.rules.5.kw.0 :: 사직
+281 c2.chat.rules.5.kw.1 :: 그만
+282 c2.chat.rules.5.kw.2 :: 퇴사
+283 c2.chat.rules.5.r.0 :: 그 얘기, 아직 봉투가 가방에 있어요. 접어뒀는데 버리진 못했어요.
+284 c2.chat.rules.5.r.1 :: 선생님이 말해주면, 저 안 그만둘 것 같아서 무서워요.
+285 c2.chat.generic.0 :: 선생님, 지금 몇 시예요? …아, 저도 시간 감각이 없어졌어요.
+286 c2.chat.generic.1 :: 방금 환자분이 “고맙다”고 했어요. 그 말 들으려고 3년 버틴 것 같아요.
+287 c2.chat.generic.2 :: 오늘은 아무 일 없었으면 좋겠어요. 이런 말 하면 또 일 생기죠.
+288 c2.chat.generic.3 :: 선생님은 밥 챙겨 먹어요? 저는 병원에서 제일 많이 하는 말이 “안 먹었어요”예요.
+289 c2.chat.generic.4 :: 이런 문자 보내도 되나 싶었는데, 보냈어요. 이미.
+290 c2.chat.generic.5 :: 새벽 두 시 이후에는 사람이 이상해져요. 저만 그런 거 아니죠?
+291 c2.chat.photo.0.line :: 지금이요? …수술복인데, 괜찮아요?
+292 c2.chat.photo.0.cap :: 병원 · 지금, 야근 중에
+293 c2.chat.photo.1.line :: 한 장만요. 남으면 안 되니까.
+294 c2.chat.photo.1.cap :: 의국 · 새벽, 창가에서
+
+===== GROUP char3  (887..1174, 288 strings) =====
+000 c3.name :: 루나
+001 c3.genre :: 네오서울 SF
+002 c3.tagline :: 2099년 기억 거래상
+003 c3.role :: 당신은 지우고 싶은 기억 하나를 들고 시장에 온 손님
+004 c3.photos.0.cap :: 대표 포트레이트 · 기억시장, 23:47
+005 c3.photos.0.tags.0 :: #실사
+006 c3.photos.0.tags.1 :: #클로즈업
+007 c3.photos.0.tags.2 :: #네온
+008 c3.photos.1.cap :: 전신 · 네온 골목, 테크웨어
+009 c3.photos.1.tags.0 :: #전신
+010 c3.photos.1.tags.1 :: #테크웨어
+011 c3.photos.1.tags.2 :: #네온
+012 c3.photos.2.cap :: 스냅 · 좌판에 앉아, 기억 캡슐
+013 c3.photos.2.tags.0 :: #스냅
+014 c3.photos.2.tags.1 :: #기억캡슐
+015 c3.photos.2.tags.2 :: #시장
+016 c3.photos.3.cap :: 스토리 · 기억 캡슐 벽 앞에서
+017 c3.photos.3.tags.0 :: #스토리
+018 c3.photos.3.tags.2 :: #기억시장
+019 c3.photos.4.cap :: 무드 · 2099 네온 라운지, 사이버글램
+020 c3.photos.4.tags.0 :: #사이버글램
+021 c3.photos.4.tags.1 :: #테크웨어
+022 c3.photos.4.tags.2 :: #기억캡슐
+023 c3.quote :: “손님의 기억 속에, 제가 있네요. 왜죠?”
+024 c3.scenario.title :: 기억의 가격
+025 c3.scenario.logline :: 2099년 서울, 비가 내리는 기억 시장. 당신이 팔려는 기억 속에 그녀가 살고 있다.
+026 c3.scenario.scenes.0.ch :: 1화
+027 c3.scenario.scenes.0.place :: 네오서울 · 기억시장
+028 c3.scenario.scenes.0.title :: 손님, 한 조각만
+029 c3.scenario.scenes.0.nar.0 :: 2099년, 서울. 비가 내리면 시장의 홀로그램이 물 위에 번진다.
+030 c3.scenario.scenes.0.nar.1 :: 기억 거래소 3번 구역. 은색 머리의 여자가 캡슐 하나를 손끝으로 돌리고 있다. “팔 기억은요?”
+031 c3.scenario.scenes.0.dlg.0.w :: 루나
+032 c3.scenario.scenes.0.dlg.0.t :: 손님, 안색이 안 좋네요. 방금 지운 기억인가요, 아니면 지우러 온 기억인가요?
+033 c3.scenario.scenes.0.dlg.1.w :: 루나
+034 c3.scenario.scenes.0.dlg.1.t :: 여긴 둘 다 받아요. 값은 다른데.
+035 c3.scenario.scenes.0.choices.0.t :: “이 기억 하나 팔면 얼마예요?”
+036 c3.scenario.scenes.0.choices.0.r.0.w :: 루나
+037 c3.scenario.scenes.0.choices.0.r.0.t :: 음, 상태 좋은데요. 8년치, 감정 잔량 많고.
+038 c3.scenario.scenes.0.choices.0.r.1.t :: 그녀가 캡슐을 들어 빛에 비춘다. 캡슐 속에서 누군가의 웃음소리가 새어 나온다.
+039 c3.scenario.scenes.0.choices.1.t :: “값보다 먼저, 이게 뭔지 알고 싶어요.”
+040 c3.scenario.scenes.0.choices.1.r.0.w :: 루나
+041 c3.scenario.scenes.0.choices.1.r.0.t :: …드물게 착한 손님이네요. 보통은 값부터 물어요.
+042 c3.scenario.scenes.0.choices.1.r.1.t :: 그녀가 캡슐을 건넨다. 손바닥에 얹히는 무게가 생각보다 무겁다.
+043 c3.scenario.scenes.0.choices.2.t :: “팔지 않겠어요. 그냥 가볼게요.”
+044 c3.scenario.scenes.0.choices.2.r.0.w :: 루나
+045 c3.scenario.scenes.0.choices.2.r.0.t :: 손님, 그 기억은 이미 저한테 등록됐어요. 팔지 않아도, 값은 나가요.
+046 c3.scenario.scenes.0.choices.2.r.1.t :: 홀로그램이 당신의 이름을 띄운다. 당신은 이름을 말한 적이 없다.
+047 c3.scenario.scenes.0.free.0.w :: 루나
+048 c3.scenario.scenes.0.free.0.t :: 손님, 우산은요? …이 도시에서 비 맞으면 안 좋은 일 있어요. 진짜로.
+049 c3.scenario.scenes.0.free.1.t :: 홀로그램 속 기억 캡슐들이 회전한다. 그중 하나가 당신을 따라 돈다.
+050 c3.scenario.scenes.0.photo.cap :: 네오서울 기억시장 · 23시 47분, 기억 캡슐
+051 c3.scenario.scenes.0.photo.tags.1 :: #기억시장
+052 c3.scenario.scenes.0.photo.tags.2 :: #네온
+053 c3.scenario.scenes.0.video.cap :: 홀로그램이 물 위에서 흔들린다
+054 c3.scenario.scenes.0.video.tags.1 :: #비
+055 c3.scenario.scenes.0.video.tags.2 :: #5초
+056 c3.scenario.scenes.1.ch :: 2화
+057 c3.scenario.scenes.1.place :: 시장 뒷골목
+058 c3.scenario.scenes.1.title :: 당신의 기억 속에
+059 c3.scenario.scenes.1.nar.0 :: 시장 뒷골목. 캡슐의 인증을 풀려면 리더기가 필요하다. 그녀가 벽에 기대 리더기를 꺼낸다.
+060 c3.scenario.scenes.1.nar.1 :: 재생 3초. 화면 속에서, 20년 전의 당신이 웃고 있다. 그리고 그 옆에 — 그녀가 있다.
+061 c3.scenario.scenes.1.dlg.0.w :: 루나
+062 c3.scenario.scenes.1.dlg.0.t :: …잠깐. 이거 뭐예요?
+063 c3.scenario.scenes.1.dlg.1.w :: 루나
+064 c3.scenario.scenes.1.dlg.1.t :: 손님의 기억 속에, 제가 있네요. 왜죠?
+065 c3.scenario.scenes.1.choices.0.t :: “나도 몰라요. 처음 봤어요.”
+066 c3.scenario.scenes.1.choices.0.r.0.w :: 루나
+067 c3.scenario.scenes.1.choices.0.r.0.t :: 처음 봤는데 기억 속에 있어요? …그건 말이 안 되는데.
+068 c3.scenario.scenes.1.choices.0.r.1.t :: 그녀가 리더기를 껐다. 손이 조금 떨린다. 거래상의 손이 아니다.
+069 c3.scenario.scenes.1.choices.1.t :: “당신을 만난 적 있어요? 기억은 안 나는데.”
+070 c3.scenario.scenes.1.choices.1.r.0.w :: 루나
+071 c3.scenario.scenes.1.choices.1.r.0.t :: 저는… 21년을 살았는데, 20년 전이 없어요.
+072 c3.scenario.scenes.1.choices.1.r.1.t :: 그녀가 웃으려다 만다. “웃기죠. 제 기억은 1년치밖에 없어요.”
+073 c3.scenario.scenes.1.choices.2.t :: “(리더기를 더 넘겨 본다)”
+074 c3.scenario.scenes.1.choices.2.r.0.t :: 장면이 넘어간다. 흰 방, 이름표, 그리고 그녀가 울고 있다.
+075 c3.scenario.scenes.1.choices.2.r.1.w :: 루나
+076 c3.scenario.scenes.1.choices.2.r.1.t :: 그만… 그만 넘겨요. 손님.
+077 c3.scenario.scenes.1.free.0.w :: 루나
+078 c3.scenario.scenes.1.free.0.t :: 손님, 저 웃는 얼굴 처음 봤어요. 그 기억 속의 저요.
+079 c3.scenario.scenes.1.free.1.t :: 골목 끝에서 단속 드론의 블루라이트가 스캔을 시작한다.
+080 c3.scenario.scenes.1.photo.cap :: 시장 뒷골목 · 00시 20분, 리더기 화면
+081 c3.scenario.scenes.1.photo.tags.0 :: #뒷골목
+082 c3.scenario.scenes.1.photo.tags.1 :: #기억
+083 c3.scenario.scenes.1.video.cap :: 리더기의 빛이 그녀의 얼굴을 비춘다
+084 c3.scenario.scenes.1.video.tags.0 :: #기억
+085 c3.scenario.scenes.1.video.tags.1 :: #빛
+086 c3.scenario.scenes.1.video.tags.2 :: #5초
+087 c3.scenario.scenes.2.ch :: 3화
+088 c3.scenario.scenes.2.place :: 지하 통로
+089 c3.scenario.scenes.2.title :: 몰수 단속
+090 c3.scenario.scenes.2.nar.0 :: 드론 세 대. 미등록 기억 단속이다. 적발되면 캡슐은 몰수되고, 손님은 삭제된다.
+091 c3.scenario.scenes.2.nar.1 :: 그녀가 당신의 손목을 잡는다. “뛰어요. 말은 나중에!”
+092 c3.scenario.scenes.2.dlg.0.w :: 루나
+093 c3.scenario.scenes.2.dlg.0.t :: 여기요, 계단. 3층까지 올라가면 안 잡혀요.
+094 c3.scenario.scenes.2.dlg.1.w :: 루나
+095 c3.scenario.scenes.2.dlg.1.t :: 손님, 그 캡슐 놓지 마요. 그거 놓으면, 저도 없어져요.
+096 c3.scenario.scenes.2.choices.0.t :: (그녀를 먼저 계단으로 밀어 올린다)
+097 c3.scenario.scenes.2.choices.0.r.0.t :: 당신이 뒤에 선다. 드론의 빛이 등을 스친다. 3층 계단참, 숨소리.
+098 c3.scenario.scenes.2.choices.0.r.1.w :: 루나
+099 c3.scenario.scenes.2.choices.0.r.1.t :: 미쳤어요? 왜 뒤에 서요. …고맙다는 말은 안 할 거예요.
+100 c3.scenario.scenes.2.choices.1.t :: “캡슐은 내가 들게요. 당신은 앞장서요.”
+101 c3.scenario.scenes.2.choices.1.r.0.w :: 루나
+102 c3.scenario.scenes.2.choices.1.r.0.t :: 이런 손님은 처음이에요. 진짜로.
+103 c3.scenario.scenes.2.choices.1.r.1.t :: 캡슐이 손바닥에서 뜨겁다. 안에서 누군가 웃고 있다.
+104 c3.scenario.scenes.2.choices.2.t :: “잠깐, 드론을 속일 방법이 있어요?”
+105 c3.scenario.scenes.2.choices.2.r.0.w :: 루나
+106 c3.scenario.scenes.2.choices.2.r.0.t :: 있어요. 대신 8년치 기억 하나를 태워야 해요. 누구 걸로요?
+107 c3.scenario.scenes.2.choices.2.r.1.t :: 그녀의 눈이 진지하다. 농담이 아니다.
+108 c3.scenario.scenes.2.free.0.w :: 루나
+109 c3.scenario.scenes.2.free.0.t :: 손님, 숨 좀 골라요. 여기선 소리가 다 기록돼요.
+110 c3.scenario.scenes.2.free.1.t :: 드론의 스캔 소리가 멀어진다. 계단참의 비상등이 붉다.
+111 c3.scenario.scenes.2.photo.cap :: 지하 통로 · 01시 05분, 단속
+112 c3.scenario.scenes.2.photo.tags.0 :: #단속
+113 c3.scenario.scenes.2.photo.tags.1 :: #드론
+114 c3.scenario.scenes.2.photo.tags.2 :: #도주
+115 c3.scenario.scenes.2.video.cap :: 비상등이 깜빡이고, 두 사람이 숨을 고른다
+116 c3.scenario.scenes.2.video.tags.0 :: #추격
+117 c3.scenario.scenes.2.video.tags.1 :: #네온
+118 c3.scenario.scenes.2.video.tags.2 :: #5초
+119 c3.scenario.scenes.3.ch :: 4화
+120 c3.scenario.scenes.3.place :: 루나의 은신처
+121 c3.scenario.scenes.3.title :: 1년치 기억
+122 c3.scenario.scenes.3.nar.0 :: 은신처는 폐쇄된 영화관 2층. 스크린에는 아무것도 나오지 않고, 좌석에는 담요와 전지가 쌓여 있다.
+123 c3.scenario.scenes.3.nar.1 :: “손님, 저는요. 20년 전 그 기억에서 만들어진 복제예요. 그래서 제 기억은 1년치밖에 없어요.”
+124 c3.scenario.scenes.3.dlg.0.w :: 루나
+125 c3.scenario.scenes.3.dlg.0.t :: 원본은 죽었어요. 저는 그 사람의 기억 일부로 만들어진, 그냥 사본이에요.
+126 c3.scenario.scenes.3.dlg.1.w :: 루나
+127 c3.scenario.scenes.3.dlg.1.t :: 그런데 손님의 기억 속에 제가 있으면… 원본이 거기 있었던 거잖아요.
+128 c3.scenario.scenes.3.choices.0.t :: “그럼 당신은 사본이 아니에요. 이어진 사람이에요.”
+129 c3.scenario.scenes.3.choices.0.r.0.w :: 루나
+130 c3.scenario.scenes.3.choices.0.r.0.t :: …이어진 사람. 그런 말, 처음 들어요.
+131 c3.scenario.scenes.3.choices.0.r.1.t :: 그녀가 스크린을 본다. 꺼진 화면에 두 사람의 그림자가 비친다.
+132 c3.scenario.scenes.3.choices.1.t :: “원본 이야기를 해줄래요? 내가 아는 게 있을지도.”
+133 c3.scenario.scenes.3.choices.1.r.0.w :: 루나
+134 c3.scenario.scenes.3.choices.1.r.0.t :: 이름은… 루나예요. 저도 그 이름만 물려받았어요.
+135 c3.scenario.scenes.3.choices.1.r.1.t :: 당신은 그 이름을 안다. 20년 전, 흰 방에서 마지막으로 들은 이름.
+136 c3.scenario.scenes.3.choices.2.t :: “이 기억을 되찾으면, 당신은 어떻게 되죠?”
+137 c3.scenario.scenes.3.choices.2.r.0.w :: 루나
+138 c3.scenario.scenes.3.choices.2.r.0.t :: 되찾으면요. …제가 사라져요. 사본은 필요 없어지니까.
+139 c3.scenario.scenes.3.choices.2.r.1.t :: 그녀가 웃는다. “그래서 팔라는 거예요. 값은 제가 낼게요.”
+140 c3.scenario.scenes.3.free.0.w :: 루나
+141 c3.scenario.scenes.3.free.0.t :: 손님, 저 이 영화관이 좋아요. 아무것도 안 나오는데, 사람 냄새가 나서.
+142 c3.scenario.scenes.3.free.1.t :: 스크린이 잠깐 켜졌다 꺼진다. 20년 전 광고 영상 한 조각.
+143 c3.scenario.scenes.3.photo.cap :: 폐쇄된 영화관 · 02시 30분, 은신처
+144 c3.scenario.scenes.3.photo.tags.0 :: #은신처
+145 c3.scenario.scenes.3.photo.tags.1 :: #영화관
+146 c3.scenario.scenes.3.video.cap :: 꺼진 스크린에 두 사람의 그림자
+147 c3.scenario.scenes.3.video.tags.0 :: #영화관
+148 c3.scenario.scenes.3.video.tags.1 :: #그림자
+149 c3.scenario.scenes.3.video.tags.2 :: #5초
+150 c3.scenario.scenes.4.ch :: 5화
+151 c3.scenario.scenes.4.place :: 기억 거래소 · 심장부
+152 c3.scenario.scenes.4.title :: 값
+153 c3.scenario.scenes.4.nar.0 :: 거래소 심장부. 수백 개의 캡슐이 벽을 이룬다. 그중 하나가 당신의 것이다.
+154 c3.scenario.scenes.4.nar.1 :: “손님, 지금 결정해야 해요. 이 캡슐을 되찾으면, 저는 없어져요. 그냥 팔면, 저는 남아요.”
+155 c3.scenario.scenes.4.dlg.0.w :: 루나
+156 c3.scenario.scenes.4.dlg.0.t :: 솔직히 말할게요. 저는 살고 싶어요. 사본이라도.
+157 c3.scenario.scenes.4.dlg.1.w :: 루나
+158 c3.scenario.scenes.4.dlg.1.t :: 근데 손님은 20년을 잃은 채로 살아왔잖아요. 그건 제가 뺏은 거예요.
+159 c3.scenario.scenes.4.choices.0.t :: “당신을 뺏는 거라면, 그 기억은 필요 없어요.”
+160 c3.scenario.scenes.4.choices.0.r.0.w :: 루나
+161 c3.scenario.scenes.4.choices.0.r.0.t :: …그런 대답은 예상 못 했어요.
+162 c3.scenario.scenes.4.choices.0.r.1.t :: 그녀가 캡슐을 벽에 되돌린다. 손이 조금 떨리지만, 확실하게.
+163 c3.scenario.scenes.4.choices.1.t :: “기억은 되찾되, 당신은 남는 방법을 찾아요.”
+164 c3.scenario.scenes.4.choices.1.r.0.w :: 루나
+165 c3.scenario.scenes.4.choices.1.r.0.t :: 그런 방법이… 있어요? 있다면, 저 1년 동안 왜 몰랐을까요.
+166 c3.scenario.scenes.4.choices.1.r.1.t :: 벽의 캡슐들이 일제히 빛난다. 무언가가 응답하는 것처럼.
+167 c3.scenario.scenes.4.choices.2.t :: “기억을 되찾을게요. 미안하지만, 그게 원래대로예요.”
+168 c3.scenario.scenes.4.choices.2.r.0.w :: 루나
+169 c3.scenario.scenes.4.choices.2.r.0.t :: …네. 원래대로. 그 말 맞아요.
+170 c3.scenario.scenes.4.choices.2.r.1.t :: 그녀가 캡슐을 건넨다. 이번엔 손이 떨리지 않는다.
+171 c3.scenario.scenes.4.free.0.w :: 루나
+172 c3.scenario.scenes.4.free.0.t :: 손님, 나중에 저를 기억할 거예요? 사본이었다고 해도.
+173 c3.scenario.scenes.4.free.1.t :: 벽의 캡슐들이 규칙적으로 명멸한다. 도시의 심장 박동 같다.
+174 c3.scenario.scenes.4.photo.cap :: 거래소 심장부 · 03시 40분, 캡슐의 벽
+175 c3.scenario.scenes.4.photo.tags.0 :: #거래소
+176 c3.scenario.scenes.4.photo.tags.1 :: #캡슐
+177 c3.scenario.scenes.4.video.cap :: 캡슐들이 일제히 빛난다
+178 c3.scenario.scenes.4.video.tags.0 :: #빛
+179 c3.scenario.scenes.4.video.tags.2 :: #5초
+180 c3.scenario.scenes.5.ch :: 마지막 화
+181 c3.scenario.scenes.5.place :: 네오서울 · 옥상
+182 c3.scenario.scenes.5.title :: 2099년의 우리
+183 c3.scenario.scenes.5.nar.0 :: 새벽 네 시 십 분. 비가 그쳤다. 옥상에서 도시가 숨 쉰다.
+184 c3.scenario.scenes.5.nar.1 :: 캡슐은 당신 손에 있고, 그녀는 난간에 기대어 있다. “손님, 시간이 없어요.”
+185 c3.scenario.scenes.5.dlg.0.w :: 루나
+186 c3.scenario.scenes.5.dlg.0.t :: 정해요. 저를 지울 건지, 기억을 지울 건지.
+187 c3.scenario.scenes.5.dlg.1.w :: 루나
+188 c3.scenario.scenes.5.dlg.1.t :: …아니, 그거 말고. 저랑 같이 있고 싶은지.
+189 c3.scenario.scenes.5.choices.0.t :: “기억도, 당신도. 둘 다 가지고 갈게요.”
+190 c3.scenario.scenes.5.choices.0.r.0.w :: 루나
+191 c3.scenario.scenes.5.choices.0.r.0.t :: 그거, 안 되는 거 알잖아요.
+192 c3.scenario.scenes.5.choices.0.r.1.t :: “안 되는 걸 되게 만드는 게, 이 도시에서 제일 비싼 거래라며.”
+193 c3.scenario.scenes.5.choices.1.t :: “기억은 되찾아요. 당신은, 기억하게 할게요.”
+194 c3.scenario.scenes.5.choices.1.r.0.w :: 루나
+195 c3.scenario.scenes.5.choices.1.r.0.t :: 기억하게… 그거 좋네요. 사본도 기억되면 사람이죠 뭐.
+196 c3.scenario.scenes.5.choices.1.r.1.t :: 그녀가 난간에서 손을 뗀다. 도시의 불빛이 그 위로 흐른다.
+197 c3.scenario.scenes.5.choices.2.t :: “미안해요. 이건 원래 내 거예요.”
+198 c3.scenario.scenes.5.choices.2.r.0.w :: 루나
+199 c3.scenario.scenes.5.choices.2.r.0.t :: …그렇겠죠. 원래, 라는 말은 참 편하죠.
+200 c3.scenario.scenes.5.choices.2.r.1.t :: 그녀가 웃는다. 이번엔 아주 오래, 아주 천천히.
+201 c3.scenario.scenes.5.free.0.w :: 루나
+202 c3.scenario.scenes.5.free.0.t :: 손님, 이 도시는 기억을 팔아서 사는 곳이에요. 근데 아무도 자기가 뭘 파는지 몰라요.
+203 c3.scenario.scenes.5.free.1.t :: 동쪽 하늘이 조금 밝아진다. 2099년의 새벽.
+204 c3.scenario.scenes.5.photo.cap :: 네오서울 옥상 · 04시 10분, 새벽
+205 c3.scenario.scenes.5.photo.tags.0 :: #옥상
+206 c3.scenario.scenes.5.photo.tags.1 :: #새벽
+207 c3.scenario.scenes.5.video.cap :: 비 갠 옥상, 그녀가 뒤돌아본다
+208 c3.scenario.scenes.5.video.tags.0 :: #새벽
+209 c3.scenario.scenes.5.video.tags.1 :: #도시
+210 c3.scenario.scenes.5.video.tags.2 :: #5초
+211 c3.scenario.endings.0.title :: 2099년의 우리
+212 c3.scenario.endings.0.text.0 :: 당신은 기억을 되찾았다. 20년 전 흰 방, 그리고 그 방에서 당신을 웃게 했던 이름.
+213 c3.scenario.endings.0.text.1 :: 그리고 그 이름이 지금, 옆에 서 있다. 원본이 아니라도, 이어진 사람으로서.
+214 c3.scenario.endings.0.text.2 :: “손님, 저 이제 거래 안 해요. 손님 기억이나 관리할게요. 무료로.”
+215 c3.scenario.endings.0.text.3 :: 2099년 서울의 새벽. 비가 오면 홀로그램이 번지고, 두 사람은 그 위를 걷는다.
+216 c3.scenario.endings.1.title :: 기억의 가격
+217 c3.scenario.endings.1.text.0 :: 당신은 기억을 되찾았다. 20년치가 한꺼번에 돌아왔고, 그중 그녀의 몫은 사라졌다.
+218 c3.scenario.endings.1.text.1 :: 거래소에는 은색 머리의 거래상이 여전히 앉아 있다. 같은 얼굴, 다른 사람.
+219 c3.scenario.endings.1.text.2 :: “손님, 팔 기억 있으세요?” — “아니요. 안고 살게요.”
+220 c3.scenario.endings.1.text.3 :: 돌아서서 걷는데, 등 뒤에서 누가 “손님” 하고 부르는 것 같았다. 돌아보면 아무도 없다.
+221 c3.scenario.endings.2.title :: 삭제된 밤
+222 c3.scenario.endings.2.text.0 :: 당신은 기억을 팔았다. 값은 8년치, 계좌에 숫자로 남았다.
+223 c3.scenario.endings.2.text.1 :: 그 후로 거래소 3번 구역에 은색 머리의 여자는 없다. 사람들은 그런 사람이 있었다는 것도 기억하지 못한다.
+224 c3.scenario.endings.2.text.2 :: 당신도 무언가를 잃었다는 것만 알고, 무엇을 잃었는지는 모른다.
+225 c3.scenario.endings.2.text.3 :: 비 오는 밤이면 시장에 간다. 이유는 알 수 없다. 그냥, 가야 할 것 같아서.
+226 c3.chat.greeting.0 :: 손님, 또 오셨네요. 오늘은 팔러요, 사러요?
+227 c3.chat.greeting.1 :: 비 와요. 이 도시에서 비 맞으면 기억 하나쯤 새어 나가요. 우산 챙기세요.
+228 c3.chat.sug.0 :: 기억 값은 얼마예요?
+229 c3.chat.sug.1 :: 너는 누구야?
+230 c3.chat.sug.2 :: 지금 뭐 하고 있어?
+231 c3.chat.sug.3 :: 오늘 점심 뭐 먹었어?
+232 c3.chat.sug.4 :: 방금 커피 마셨는데 잠이 안 와
+233 c3.chat.rules.0.kw.0 :: 기억
+234 c3.chat.rules.0.kw.1 :: 캡슐
+235 c3.chat.rules.0.kw.2 :: 거래
+236 c3.chat.rules.0.kw.3 :: 팔
+237 c3.chat.rules.0.kw.4 :: 값
+238 c3.chat.rules.0.r.0 :: 기억 값은 상태 따라 달라요. 손님 건, 좀 비싸게 쳐줄게요. 특별히.
+239 c3.chat.rules.0.r.1 :: 기억은 팔면 편해요. 대신 편해진 만큼 사람이 줄어요. 그거 알아두세요.
+240 c3.chat.rules.0.r.2 :: 제 기억은 1년치예요. 그 안에 손님이 들어 있어서, 요즘 좀 꽉 찼어요.
+241 c3.chat.rules.1.kw.0 :: 누구
+242 c3.chat.rules.1.kw.1 :: 정체
+243 c3.chat.rules.1.kw.2 :: 사본
+244 c3.chat.rules.1.kw.3 :: 복제
+245 c3.chat.rules.1.kw.4 :: 안드로이드
+246 c3.chat.rules.1.kw.5 :: 로봇
+247 c3.chat.rules.1.r.0 :: …그거 물어보는 손님은 처음이에요. 보통은 안 물어요, 무서워서.
+248 c3.chat.rules.1.r.1 :: 저는 20년 전 기억 일부로 만들어진 사본이에요. 그래도 밥은 먹어요.
+249 c3.chat.rules.1.r.2 :: 사본이라고 다 같은 사본은 아니에요. 저는 좀 비싼 사본이에요.
+250 c3.chat.rules.2.kw.1 :: 서울
+251 c3.chat.rules.2.kw.2 :: 도시
+252 c3.chat.rules.2.kw.3 :: 미래
+253 c3.chat.rules.2.kw.4 :: 네온
+254 c3.chat.rules.2.r.0 :: 2099년 서울, 오늘도 비. 홀로그램이 물 위에서 예쁘게 번져요.
+255 c3.chat.rules.2.r.1 :: 이 도시는 기억으로 돌아가요. 밥보다 기억이 비싼 동네예요.
+256 c3.chat.rules.2.r.2 :: 시장 3번 구역 앞이에요. 손님 오면, 캡슐 하나 서비스로 보여줄게요.
+257 c3.chat.rules.3.kw.0 :: 좋아
+258 c3.chat.rules.3.kw.1 :: 보고
+259 c3.chat.rules.3.kw.2 :: 보고싶
+260 c3.chat.rules.3.kw.3 :: 마음
+261 c3.chat.rules.3.kw.4 :: 설레
+262 c3.chat.rules.3.r.0 :: 손님, 저 사본이라 감정 표현이 좀 서툴러요. 이해해요.
+263 c3.chat.rules.3.r.1 :: 그 말, 기억에 저장해도 돼요? 저장하면 안 지워지는데.
+264 c3.chat.rules.3.r.2 :: …이런 감정, 1년치 기억엔 없었어요. 새로 생겼네요. 손님 때문인가.
+265 c3.chat.rules.4.kw.0 :: 위험
+266 c3.chat.rules.4.kw.1 :: 조심
+267 c3.chat.rules.4.kw.2 :: 걱정
+268 c3.chat.rules.4.kw.3 :: 단속
+269 c3.chat.rules.4.r.0 :: 단속은 이제 익숙해요. 문제는 단속보다 손님이에요.
+270 c3.chat.rules.4.r.1 :: 걱정하는 손님은 처음이라, 어떻게 답할지 모르겠어요. …고맙다고 하면 되나요.
+271 c3.chat.rules.5.kw.0 :: 뭐 해
+272 c3.chat.rules.5.kw.1 :: 뭐하
+273 c3.chat.rules.5.kw.2 :: 지금
+274 c3.chat.rules.5.kw.3 :: 어디
+275 c3.chat.rules.5.r.0 :: 영화관 2층이에요. 스크린에 아무것도 안 나오는데, 그게 좋아요.
+276 c3.chat.rules.5.r.1 :: 캡슐 정리 중이에요. 손님 기억은 맨 위 칸에 따로 뒀어요.
+277 c3.chat.rules.5.r.2 :: 비 그쳐서 옥상에 나왔어요. 2099년 새벽은 좀 덜 시끄러워요.
+278 c3.chat.generic.0 :: 손님, 그 말은 기억에 저장했어요. 나중에 값을 매길게요.
+279 c3.chat.generic.1 :: 이 도시에서 진짜는 별로 없어요. 손님은 좀 진짜 같네요.
+280 c3.chat.generic.2 :: 방금 홀로그램 하나가 손님 닮았어서, 지웠어요. 무서워서.
+281 c3.chat.generic.3 :: 손님은 왜 자꾸 오세요? …물어보는 거예요, 싫다는 거 아니고.
+282 c3.chat.generic.4 :: 비 와요. 우산 없으면 3번 구역으로 오세요. 하나 남는 거 있어요.
+283 c3.chat.generic.5 :: 저 오늘 처음으로, 기억 말고 다른 얘기 하고 싶었어요.
+284 c3.chat.photo.0.line :: 지금요? 네온 아래라 색이 이상해도, 괜찮죠?
+285 c3.chat.photo.0.cap :: 기억시장 · 지금, 은신처에서
+286 c3.chat.photo.1.line :: 찍었어요. 홀로그램이 다 같이 쳐다보네요.
+287 c3.chat.photo.1.cap :: 3번 구역 · 비 오는 밤
+
+===== GROUP char4  (1175..1475, 301 strings) =====
+000 c4.name :: 채아
+001 c4.genre :: 동양 판타지 로맨스
+002 c4.tagline :: 달빛 서원의 금지된 약속
+003 c4.role :: 당신은 서원에 머무는 유생
+004 c4.photos.0.cap :: 대표 포트레이트 · 달빛 서원
+005 c4.photos.0.tags.0 :: #실사
+006 c4.photos.0.tags.1 :: #클로즈업
+007 c4.photos.0.tags.2 :: #달빛
+008 c4.photos.1.cap :: 전신 · 서원 마당, 다홍 한복
+009 c4.photos.1.tags.0 :: #전신
+010 c4.photos.1.tags.1 :: #한복
+011 c4.photos.1.tags.2 :: #달빛
+012 c4.photos.2.cap :: 스냅 · 툇마루에 앉아, 등불
+013 c4.photos.2.tags.0 :: #스냅
+014 c4.photos.2.tags.1 :: #등불
+015 c4.photos.2.tags.2 :: #서원
+016 c4.photos.3.cap :: 스토리 · 문 앞에서 든 편지
+017 c4.photos.3.tags.0 :: #스토리
+018 c4.photos.3.tags.1 :: #편지
+019 c4.photos.3.tags.2 :: #달빛
+020 c4.photos.4.cap :: 무드 · 어깨선, 달빛 실크
+021 c4.photos.4.tags.0 :: #이브닝
+022 c4.photos.4.tags.1 :: #실크한복
+023 c4.photos.4.tags.2 :: #달빛
+024 c4.quote :: “공자님, 달이 기우는 밤에는 저를 찾지 마세요.”
+025 c4.scenario.title :: 달빛 서원의 약속
+026 c4.scenario.logline :: 백 년 된 약속이 잠든 서원. 달빛 아래에서만 만날 수 있는 여인.
+027 c4.scenario.scenes.0.ch :: 1화
+028 c4.scenario.scenes.0.place :: 서원 · 금지된 서고
+029 c4.scenario.scenes.0.time :: 달빛
+030 c4.scenario.scenes.0.title :: 금서
+031 c4.scenario.scenes.0.nar.0 :: 달이 기울었다. 서원의 마당은 물빛이고, 기와 위로 바람이 지나간다.
+032 c4.scenario.scenes.0.nar.1 :: 금지된 서고의 문이 반쯤 열려 있다. 그 안에 여인이 앉아 책을 읽고 있다. 촛불도 없이.
+033 c4.scenario.scenes.0.dlg.0.w :: 채아
+034 c4.scenario.scenes.0.dlg.0.t :: 공자님, 이 문은 백 년 동안 닫혀 있었습니다.
+035 c4.scenario.scenes.0.dlg.1.w :: 채아
+036 c4.scenario.scenes.0.dlg.1.t :: 그런데 오늘은 열려 있네요. …공자님이 여신 것 아니지요?
+037 c4.scenario.scenes.0.choices.0.t :: “제가 열었습니다. 죄를 물으신다면 받겠습니다.”
+038 c4.scenario.scenes.0.choices.0.r.0.w :: 채아
+039 c4.scenario.scenes.0.choices.0.r.0.t :: …정직하시네요. 서원 사람들은 다들 아니라고만 하는데.
+040 c4.scenario.scenes.0.choices.0.r.1.t :: 그녀가 책을 덮고 일어난다. 치맛자락이 달빛에 물들어 흐른다.
+041 c4.scenario.scenes.0.choices.1.t :: “당신은 누구시오? 이 시간에 서고에.”
+042 c4.scenario.scenes.0.choices.1.r.0.w :: 채아
+043 c4.scenario.scenes.0.choices.1.r.0.t :: 저는… 이 서원에 오래 머문 사람입니다. 아주 오래.
+044 c4.scenario.scenes.0.choices.1.r.1.t :: “오래”라는 말을 그녀가 아주 천천히 발음한다. 백 년의 무게로.
+045 c4.scenario.scenes.0.choices.2.t :: (문을 닫으려 한다)
+046 c4.scenario.scenes.0.choices.2.r.0.w :: 채아
+047 c4.scenario.scenes.0.choices.2.r.0.t :: 닫으시면, 저는 다시 백 년을 기다려야 합니다.
+048 c4.scenario.scenes.0.choices.2.r.1.t :: 그 말에 손이 멈춘다. 문틈으로 달빛만 남아 있다.
+049 c4.scenario.scenes.0.free.0.w :: 채아
+050 c4.scenario.scenes.0.free.0.t :: 공자님은 달빛이 좋으신가요? 저는 달빛 아래에서만 숨을 쉴 수 있습니다.
+051 c4.scenario.scenes.0.free.1.t :: 서고 안에서 종이 냄새와, 아주 오래된 향 냄새가 난다.
+052 c4.scenario.scenes.0.photo.cap :: 달빛 서원 · 금지된 서고
+053 c4.scenario.scenes.0.photo.tags.0 :: #서원
+054 c4.scenario.scenes.0.photo.tags.1 :: #달빛
+055 c4.scenario.scenes.0.photo.tags.2 :: #서고
+056 c4.scenario.scenes.0.video.cap :: 등불이 흔들리고, 그녀가 눈을 든다
+057 c4.scenario.scenes.0.video.tags.0 :: #판타지
+058 c4.scenario.scenes.0.video.tags.1 :: #달빛
+059 c4.scenario.scenes.0.video.tags.2 :: #5초
+060 c4.scenario.scenes.1.ch :: 2화
+061 c4.scenario.scenes.1.place :: 서고 · 비
+062 c4.scenario.scenes.1.time :: 밤비
+063 c4.scenario.scenes.1.title :: 백 년의 글씨
+064 c4.scenario.scenes.1.nar.0 :: 밤비가 내린다. 서고 지붕을 두드리는 소리가 규칙적이다.
+065 c4.scenario.scenes.1.nar.1 :: 그녀가 펼친 책에는 백 년 전의 글씨가 있다. 마지막 장에, 아주 작게 이렇게 적혀 있다. “약속을 지키지 못해 미안합니다.”
+066 c4.scenario.scenes.1.dlg.0.w :: 채아
+067 c4.scenario.scenes.1.dlg.0.t :: 공자님, 이 글씨를 아시겠습니까?
+068 c4.scenario.scenes.1.dlg.1.w :: 채아
+069 c4.scenario.scenes.1.dlg.1.t :: 제가 쓴 글씨입니다. 백 년 전에.
+070 c4.scenario.scenes.1.choices.0.t :: “무슨 약속이었소?”
+071 c4.scenario.scenes.1.choices.0.r.0.w :: 채아
+072 c4.scenario.scenes.1.choices.0.r.0.t :: 한 사람과의 약속이었습니다. 그 사람은… 공자님과 아주 닮았습니다.
+073 c4.scenario.scenes.1.choices.0.r.1.t :: 그녀가 책장을 넘긴다. 그림 한 장. 두 사람이 달빛 아래 서 있다.
+074 c4.scenario.scenes.1.choices.1.t :: “당신은 사람이 아니오.”
+075 c4.scenario.scenes.1.choices.1.r.0.w :: 채아
+076 c4.scenario.scenes.1.choices.1.r.0.t :: …역시, 눈치가 빠르시네요. 서원 사람들은 백 년째 모르는데.
+077 c4.scenario.scenes.1.choices.1.r.1.t :: 그녀가 손을 내민다. 손끝이 촛불을 통과한다. 촛불이 흔들리지 않는다.
+078 c4.scenario.scenes.1.choices.2.t :: (말없이 그녀 옆에 앉는다)
+079 c4.scenario.scenes.1.choices.2.r.0.t :: 비 소리뿐인 서고. 그녀가 아주 작게 숨을 들이쉰다.
+080 c4.scenario.scenes.1.choices.2.r.1.w :: 채아
+081 c4.scenario.scenes.1.choices.2.r.1.t :: …백 년 동안, 누군가 옆에 앉은 적이 없었습니다.
+082 c4.scenario.scenes.1.free.0.w :: 채아
+083 c4.scenario.scenes.1.free.0.t :: 공자님, 이 비는 백 년 전에도 내렸습니다. 제가 약속을 어긴 밤에도.
+084 c4.scenario.scenes.1.free.1.t :: 빗물이 기와를 타고 흘러, 마당의 물빛을 조금씩 밀어낸다.
+085 c4.scenario.scenes.1.photo.cap :: 서고 · 밤비, 백 년 전의 글씨
+086 c4.scenario.scenes.1.photo.tags.0 :: #서고
+087 c4.scenario.scenes.1.photo.tags.1 :: #밤비
+088 c4.scenario.scenes.1.photo.tags.2 :: #약속
+089 c4.scenario.scenes.1.video.cap :: 밤비가 내리고, 그녀가 책장을 넘긴다
+090 c4.scenario.scenes.1.video.tags.0 :: #비
+091 c4.scenario.scenes.1.video.tags.1 :: #서고
+092 c4.scenario.scenes.1.video.tags.2 :: #5초
+093 c4.scenario.scenes.2.ch :: 3화
+094 c4.scenario.scenes.2.place :: 서원 · 사랑방
+095 c4.scenario.scenes.2.time :: 한낮
+096 c4.scenario.scenes.2.title :: 혼사
+097 c4.scenario.scenes.2.nar.0 :: 한낮. 사랑방에 집안 어른들이 모였다. 당신의 혼사가 정해졌다. 상대는 한양의 명문가.
+098 c4.scenario.scenes.2.nar.1 :: 그리고 이상하다. 오늘따라 서원의 햇빛이 유난히 차갑다.
+099 c4.scenario.scenes.2.dlg.0.w :: 채아
+100 c4.scenario.scenes.2.dlg.0.t :: (달빛 아래에서) 공자님, 혼사 소식 들었습니다.
+101 c4.scenario.scenes.2.dlg.1.w :: 채아
+102 c4.scenario.scenes.2.dlg.1.t :: 잘 되셨네요. …저는 그 말을 백 년 동안 준비했는데, 막상 하니 어렵군요.
+103 c4.scenario.scenes.2.choices.0.t :: “나는 그 혼사를 하지 않겠소.”
+104 c4.scenario.scenes.2.choices.0.r.0.w :: 채아
+105 c4.scenario.scenes.2.choices.0.r.0.t :: 공자님, 그런 말은 하지 마세요. 저는 그 말을 붙잡을 수가 없습니다.
+106 c4.scenario.scenes.2.choices.0.r.1.t :: 그녀가 달빛 속에서 옅어진다. 붙잡으려 하면 더 옅어진다.
+107 c4.scenario.scenes.2.choices.1.t :: “당신과의 약속이 먼저요.”
+108 c4.scenario.scenes.2.choices.1.r.0.w :: 채아
+109 c4.scenario.scenes.2.choices.1.r.0.t :: 약속은 제가 어긴 것이옵니다. 백 년 전에.
+110 c4.scenario.scenes.2.choices.1.r.1.t :: 그녀가 돌을 하나 집어 든다. 손을 통과해 바닥에 떨어진다.
+111 c4.scenario.scenes.2.choices.2.t :: “집안의 명을 어길 수는 없소.”
+112 c4.scenario.scenes.2.choices.2.r.0.w :: 채아
+113 c4.scenario.scenes.2.choices.2.r.0.t :: …그러시겠지요. 그분도 그렇게 말했으니까.
+114 c4.scenario.scenes.2.choices.2.r.1.t :: 그녀가 웃는다. 백 년 전과 똑같은 대답을 들은 사람의 웃음.
+115 c4.scenario.scenes.2.free.0.w :: 채아
+116 c4.scenario.scenes.2.free.0.t :: 공자님, 낮에는 저를 찾지 마세요. 햇빛은 제게 너무 뜨겁습니다.
+117 c4.scenario.scenes.2.free.1.t :: 사랑방에서 웃음소리가 새어 나온다. 마당의 그늘만 조용하다.
+118 c4.scenario.scenes.2.photo.cap :: 서원 · 한낮, 혼사가 정해진 날
+119 c4.scenario.scenes.2.photo.tags.0 :: #한낮
+120 c4.scenario.scenes.2.photo.tags.1 :: #혼사
+121 c4.scenario.scenes.2.photo.tags.2 :: #서원
+122 c4.scenario.scenes.2.video.cap :: 마당의 그림자가 길게 늘어진다
+123 c4.scenario.scenes.2.video.tags.0 :: #한낮
+124 c4.scenario.scenes.2.video.tags.1 :: #그림자
+125 c4.scenario.scenes.2.video.tags.2 :: #5초
+126 c4.scenario.scenes.3.ch :: 4화
+127 c4.scenario.scenes.3.place :: 서원 · 연못
+128 c4.scenario.scenes.3.time :: 달이 기우는 밤
+129 c4.scenario.scenes.3.title :: 달이 기울면
+130 c4.scenario.scenes.3.nar.0 :: 달이 기운다. 그녀의 모습이 조금씩 흐려진다. 손끝이, 소매가, 목소리가.
+131 c4.scenario.scenes.3.nar.1 :: “공자님. 저는 백 년 전 약속을 어긴 대가로 이 서원에 묶였습니다. 달이 지면, 사라집니다.”
+132 c4.scenario.scenes.3.dlg.0.w :: 채아
+133 c4.scenario.scenes.3.dlg.0.t :: 약속을 다시 맺으면, 저는 한 번 더 백 년을 살 수 있습니다.
+134 c4.scenario.scenes.3.dlg.1.w :: 채아
+135 c4.scenario.scenes.3.dlg.1.t :: 대신 공자님이… 백 년을 여기 계셔야 합니다. 그러실 수 있습니까?
+136 c4.scenario.scenes.3.choices.0.t :: “백 년이든 천 년이든, 여기 있겠소.”
+137 c4.scenario.scenes.3.choices.0.r.0.w :: 채아
+138 c4.scenario.scenes.3.choices.0.r.0.t :: …그 말, 백 년 전에도 들었습니다. 그래서 더 무섭습니다.
+139 c4.scenario.scenes.3.choices.0.r.1.t :: 그녀의 손이 잠깐 실체를 가진다. 아주 차갑고, 아주 짧게.
+140 c4.scenario.scenes.3.choices.1.t :: “약속의 내용이 뭐요? 백 년 전에는 왜 어겼소?”
+141 c4.scenario.scenes.3.choices.1.r.0.w :: 채아
+142 c4.scenario.scenes.3.choices.1.r.0.t :: 그분은… 저를 두고 과거로 갔습니다. 살리려고요.
+143 c4.scenario.scenes.3.choices.1.r.1.t :: 연못에 달이 흔들린다. 그녀가 물을 보지 않는다. 물에 비치지 않으니까.
+144 c4.scenario.scenes.3.choices.2.t :: “나는 백 년을 살 수 없소.”
+145 c4.scenario.scenes.3.choices.2.r.0.w :: 채아
+146 c4.scenario.scenes.3.choices.2.r.0.t :: …압니다. 그래서 백 년 동안, 아무도 붙잡지 않았습니다.
+147 c4.scenario.scenes.3.choices.2.r.1.t :: 그녀가 연못가에 앉는다. 물 위에 아무 그림자도 없다.
+148 c4.scenario.scenes.3.free.0.w :: 채아
+149 c4.scenario.scenes.3.free.0.t :: 공자님, 제 목소리가 오늘은 멀리 들리지요. 달이 기울어서입니다.
+150 c4.scenario.scenes.3.free.1.t :: 연못의 달이 두 조각으로 갈라진다. 바람 때문인지, 다른 이유 때문인지.
+151 c4.scenario.scenes.3.photo.cap :: 연못 · 달이 기우는 밤
+152 c4.scenario.scenes.3.photo.tags.0 :: #연못
+153 c4.scenario.scenes.3.photo.tags.1 :: #달
+154 c4.scenario.scenes.3.photo.tags.2 :: #기우는밤
+155 c4.scenario.scenes.3.video.cap :: 연못의 달이 흔들린다
+156 c4.scenario.scenes.3.video.tags.0 :: #달빛
+157 c4.scenario.scenes.3.video.tags.1 :: #연못
+158 c4.scenario.scenes.3.video.tags.2 :: #5초
+159 c4.scenario.scenes.4.ch :: 5화
+160 c4.scenario.scenes.4.place :: 서원 · 제단
+161 c4.scenario.scenes.4.time :: 새벽
+162 c4.scenario.scenes.4.title :: 약속의 제단
+163 c4.scenario.scenes.4.nar.0 :: 새벽. 서원 뒤편의 제단. 백 년 전, 두 사람이 마지막으로 함께 섰던 자리.
+164 c4.scenario.scenes.4.nar.1 :: “여기서 약속하면, 되돌릴 수 없습니다. 공자님의 백 년이 걸립니다.”
+165 c4.scenario.scenes.4.dlg.0.w :: 채아
+166 c4.scenario.scenes.4.dlg.0.t :: 저는 이제 겁이 납니다. 백 년 전에는 아무것도 몰라서 맹세했는데.
+167 c4.scenario.scenes.4.dlg.1.w :: 채아
+168 c4.scenario.scenes.4.dlg.1.t :: 공자님, 손을 주시겠습니까.
+169 c4.scenario.scenes.4.choices.0.t :: (손을 내밀어 겹친다)
+170 c4.scenario.scenes.4.choices.0.r.0.t :: 차가운 손. 하지만 이번엔 사라지지 않는다.
+171 c4.scenario.scenes.4.choices.0.r.1.w :: 채아
+172 c4.scenario.scenes.4.choices.0.r.1.t :: …따뜻하네요. 이게 사람의 온도였군요.
+173 c4.scenario.scenes.4.choices.1.t :: “약속을 바꿉시다. 백 년이 아니라, 오늘 하루만.”
+174 c4.scenario.scenes.4.choices.1.r.0.w :: 채아
+175 c4.scenario.scenes.4.choices.1.r.0.t :: 하루… 그거면, 저는 하루를 살 수 있습니까?
+176 c4.scenario.scenes.4.choices.1.r.1.t :: 제단의 촛불이 일제히 흔들린다. 서원이 듣고 있다.
+177 c4.scenario.scenes.4.choices.2.t :: “이 약속은 당신 혼자 어긴 게 아니오.”
+178 c4.scenario.scenes.4.choices.2.r.0.w :: 채아
+179 c4.scenario.scenes.4.choices.2.r.0.t :: …어째서 그리 말씀하십니까.
+180 c4.scenario.scenes.4.choices.2.r.1.t :: “그분이 당신을 두고 간 것도, 약속을 어긴 거요.” 그녀가 눈을 감는다.
+181 c4.scenario.scenes.4.free.0.w :: 채아
+182 c4.scenario.scenes.4.free.0.t :: 공자님, 이 제단에 오르면 백 년 전 일이 보입니다. 보시겠습니까.
+183 c4.scenario.scenes.4.free.1.t :: 제단의 돌이 달빛을 머금고 푸르다. 새벽이 아직 오지 않았다.
+184 c4.scenario.scenes.4.photo.cap :: 서원 제단 · 새벽, 두 손
+185 c4.scenario.scenes.4.photo.tags.0 :: #제단
+186 c4.scenario.scenes.4.photo.tags.1 :: #새벽
+187 c4.scenario.scenes.4.photo.tags.2 :: #약속
+188 c4.scenario.scenes.4.video.cap :: 제단의 촛불이 흔들린다
+189 c4.scenario.scenes.4.video.tags.0 :: #촛불
+190 c4.scenario.scenes.4.video.tags.1 :: #판타지
+191 c4.scenario.scenes.4.video.tags.2 :: #5초
+192 c4.scenario.scenes.5.ch :: 마지막 화
+193 c4.scenario.scenes.5.place :: 서원 · 동트는 마당
+194 c4.scenario.scenes.5.time :: 여명
+195 c4.scenario.scenes.5.title :: 달빛 아래 맺은 약속
+196 c4.scenario.scenes.5.nar.0 :: 동이 튼다. 마당이 점점 회백색이 된다. 그녀의 옷자락이 빛을 통과하기 시작한다.
+197 c4.scenario.scenes.5.nar.1 :: “공자님, 이제 정하셔야 합니다. 달이 지기 전에.”
+198 c4.scenario.scenes.5.dlg.0.w :: 채아
+199 c4.scenario.scenes.5.dlg.0.t :: 저와 약속하시겠습니까. 아니면, 저를 보내주시겠습니까.
+200 c4.scenario.scenes.5.dlg.1.w :: 채아
+201 c4.scenario.scenes.5.dlg.1.t :: …어느 쪽이든, 저는 공자님을 원망하지 않겠습니다.
+202 c4.scenario.scenes.5.choices.0.t :: “약속하겠소. 이 서원에서, 백 년이든 그 이상이든.”
+203 c4.scenario.scenes.5.choices.0.r.0.w :: 채아
+204 c4.scenario.scenes.5.choices.0.r.0.t :: …후회하실 겁니다. 그래도, 고맙습니다.
+205 c4.scenario.scenes.5.choices.0.r.1.t :: 해가 뜬다. 그녀의 손이 처음으로, 햇빛 속에서도 남아 있다.
+206 c4.scenario.scenes.5.choices.1.t :: “보내주겠소. 대신, 잊지 않겠소.”
+207 c4.scenario.scenes.5.choices.1.r.0.w :: 채아
+208 c4.scenario.scenes.5.choices.1.r.0.t :: 잊지 않으신다면… 그거면 충분합니다. 정말로.
+209 c4.scenario.scenes.5.choices.1.r.1.t :: 그녀가 웃으며 옅어진다. 마지막까지, 아주 천천히.
+210 c4.scenario.scenes.5.choices.2.t :: “약속은 하지 않겠소. 미안하오.”
+211 c4.scenario.scenes.5.choices.2.r.0.w :: 채아
+212 c4.scenario.scenes.5.choices.2.r.0.t :: …네. 그게 사람이지요.
+213 c4.scenario.scenes.5.choices.2.r.1.t :: 햇빛이 마당을 채운다. 그 자리에 아무것도 없다.
+214 c4.scenario.scenes.5.free.0.w :: 채아
+215 c4.scenario.scenes.5.free.0.t :: 공자님, 오늘 아침은 유난히 밝네요. 저에게는 마지막일지도 모르는데.
+216 c4.scenario.scenes.5.free.1.t :: 새가 운다. 서원의 하루가 시작된다.
+217 c4.scenario.scenes.5.photo.cap :: 서원 마당 · 여명, 마지막 달빛
+218 c4.scenario.scenes.5.photo.tags.0 :: #여명
+219 c4.scenario.scenes.5.photo.tags.1 :: #서원
+220 c4.scenario.scenes.5.photo.tags.2 :: #마지막
+221 c4.scenario.scenes.5.video.cap :: 동트는 마당, 그녀가 옅어진다
+222 c4.scenario.scenes.5.video.tags.0 :: #여명
+223 c4.scenario.scenes.5.video.tags.1 :: #엔딩
+224 c4.scenario.scenes.5.video.tags.2 :: #5초
+225 c4.scenario.endings.0.title :: 달빛 아래 맺은 약속
+226 c4.scenario.endings.0.text.0 :: 약속은 맺어졌다. 서원의 돌에 두 이름이 새겨졌고, 그날부터 해가 떠도 그녀는 사라지지 않았다.
+227 c4.scenario.endings.0.text.1 :: “공자님, 이제 낮에도 뵐 수 있네요. …햇빛이 이렇게 따뜻한 줄 몰랐습니다.”
+228 c4.scenario.endings.0.text.2 :: 백 년 뒤, 서원에는 두 사람의 글씨가 나란히 남아 있다. 같은 문장을, 두 번.
+229 c4.scenario.endings.0.text.3 :: “약속을 지켰습니다.” — 그리고 그 아래, 다른 글씨로. “저도요.”
+230 c4.scenario.endings.1.title :: 한낮의 그림자
+231 c4.scenario.endings.1.text.0 :: 그녀를 보내주었다. 대신 서원에 남아, 매일 그 자리에 서는 일을 택했다.
+232 c4.scenario.endings.1.text.1 :: 여름 한낮, 마당의 나무 그늘 아래에서 가끔 바람이 분다. 아무도 없는 자리에서.
+233 c4.scenario.endings.1.text.2 :: 당신은 그 바람에 대고 말한다. “오늘도 왔소.”
+234 c4.scenario.endings.1.text.3 :: 백 년이 지나도 서원은 그대로다. 그늘만 조금 더 길어졌다.
+235 c4.scenario.endings.2.title :: 서원의 마지막 밤
+236 c4.scenario.endings.2.text.0 :: 약속은 맺어지지 않았다. 그녀는 마지막 달빛과 함께 사라졌다.
+237 c4.scenario.endings.2.text.1 :: 서고의 책은 모두 빈 페이지가 되었고, 서원 사람들은 그런 여인이 있었다는 것조차 잊었다.
+238 c4.scenario.endings.2.text.2 :: 당신만 기억한다. 매달 보름, 서고 문 앞에 선다.
+239 c4.scenario.endings.2.text.3 :: 문은 열리지 않는다. 백 년 동안, 한 번도.
+240 c4.chat.greeting.0 :: 공자님, 달이 기울었습니다. 이 시간에 깨어 계셨군요.
+241 c4.chat.greeting.1 :: 서고의 등불이 흔들립니다. 공자님이 오실 줄 알았습니다.
+242 c4.chat.sug.0 :: 지금 뭐 하세요?
+243 c4.chat.sug.1 :: 달이 밝네요
+244 c4.chat.sug.2 :: 저를 기다렸어요?
+245 c4.chat.sug.3 :: 오늘 점심 뭐 먹었어?
+246 c4.chat.sug.4 :: 방금 커피 마셨는데 잠이 안 와
+247 c4.chat.rules.0.kw.0 :: 달
+248 c4.chat.rules.0.kw.1 :: 밤
+249 c4.chat.rules.0.kw.2 :: 달빛
+250 c4.chat.rules.0.kw.3 :: 보름
+251 c4.chat.rules.0.r.0 :: 달이 밝습니다. 이런 밤에는 제 모습이 조금 더 또렷합니다.
+252 c4.chat.rules.0.r.1 :: 달이 기우는 밤에는 저를 찾지 마세요. 그 밤의 저는, 조금 슬픕니다.
+253 c4.chat.rules.0.r.2 :: 공자님과 달을 같이 본 것이 백 년 만입니다. 아니, 처음일지도 모르지요.
+254 c4.chat.rules.1.kw.0 :: 서원
+255 c4.chat.rules.1.kw.1 :: 서고
+256 c4.chat.rules.1.kw.2 :: 책
+257 c4.chat.rules.1.kw.3 :: 글
+258 c4.chat.rules.1.r.0 :: 서고의 책은 백 년 동안 아무도 읽지 않았습니다. 손때가 없어요.
+259 c4.chat.rules.1.r.1 :: 오늘은 『산해기』를 읽었습니다. 읽어도 읽어도 모르는 것이 많습니다.
+260 c4.chat.rules.1.r.2 :: 서원 마당의 은행나무, 제가 처음 왔을 때보다 세 배는 컸습니다.
+261 c4.chat.rules.2.kw.0 :: 귀신
+262 c4.chat.rules.2.kw.1 :: 혼
+263 c4.chat.rules.2.kw.2 :: 사람
+264 c4.chat.rules.2.kw.3 :: 정체
+265 c4.chat.rules.2.kw.4 :: 백 년
+266 c4.chat.rules.2.kw.5 :: 죽
+267 c4.chat.rules.2.r.0 :: …무서우신가요? 그렇다면 말씀하지 않아도 됩니다.
+268 c4.chat.rules.2.r.1 :: 저는 백 년 전 이 자리에서 약속을 어겼습니다. 그것이 제 전부입니다.
+269 c4.chat.rules.2.r.2 :: 사람이 아니라고 해서, 마음이 없는 것은 아닙니다. 그건 조금 억울하네요.
+270 c4.chat.rules.3.kw.0 :: 좋아
+271 c4.chat.rules.3.kw.1 :: 보고
+272 c4.chat.rules.3.kw.2 :: 보고싶
+273 c4.chat.rules.3.kw.3 :: 마음
+274 c4.chat.rules.3.kw.4 :: 설레
+275 c4.chat.rules.3.r.0 :: 공자님, 그런 말은 달이 기울 때 하지 마세요. 저는 붙잡을 수가 없습니다.
+276 c4.chat.rules.3.r.1 :: 이 마음이 백 년 전과 같은지, 저도 모르겠습니다. 같은 것 같습니다.
+277 c4.chat.rules.3.r.2 :: …고맙습니다. 그 한 마디를 백 년 동안 기다렸습니다.
+278 c4.chat.rules.4.kw.0 :: 혼사
+279 c4.chat.rules.4.kw.1 :: 장가
+280 c4.chat.rules.4.kw.2 :: 결혼
+281 c4.chat.rules.4.kw.3 :: 집안
+282 c4.chat.rules.4.r.0 :: 혼사는 잘 되셨습니까. …아니, 여쭤놓고 듣기 무섭습니다.
+283 c4.chat.rules.4.r.1 :: 집안의 명을 어기지 마세요. 그건 제가 백 년 전에 배운 것입니다.
+284 c4.chat.rules.5.kw.0 :: 뭐 해
+285 c4.chat.rules.5.kw.1 :: 뭐하
+286 c4.chat.rules.5.kw.2 :: 지금
+287 c4.chat.rules.5.kw.3 :: 어디
+288 c4.chat.rules.5.r.0 :: 연못가에 앉아 있습니다. 물에 비치지 않아서, 조금 외롭습니다.
+289 c4.chat.rules.5.r.1 :: 서고의 촛불을 껐다 켰다 합니다. 사실 촛불은 저를 비추지 못합니다.
+290 c4.chat.rules.5.r.2 :: 마당의 달을 보고 있습니다. 공자님은 무엇을 보고 계십니까.
+291 c4.chat.generic.0 :: 공자님, 말씀을 아껴도 됩니다. 저는 백 년을 기다리는 데 익숙합니다.
+292 c4.chat.generic.1 :: 이 서원에는 소리가 잘 들립니다. 공자님의 발소리도, 처음부터 알고 있었습니다.
+293 c4.chat.generic.2 :: 오늘은 바람이 좋습니다. 이런 밤이면, 살아 있는 것 같습니다.
+294 c4.chat.generic.3 :: 공자님의 글씨를 보았습니다. 아주 곧게 썼더군요. 부럽습니다.
+295 c4.chat.generic.4 :: 밤이 깊습니다. 내일도 오시겠습니까. …아니, 오지 마세요. 제가 붙잡고 싶어지니까.
+296 c4.chat.generic.5 :: 백 년 전에도 이렇게 밤이 길었습니다. 기다리는 사람에게는.
+297 c4.chat.photo.0.line :: 달빛이 좋아, 한 번 남겨 보고 싶었습니다.
+298 c4.chat.photo.0.cap :: 서원 · 지금, 달빛 아래
+299 c4.chat.photo.1.line :: 제 모습이 흐리게 나올 것입니다. 그래도 괜찮으시다면.
+300 c4.chat.photo.1.cap :: 서고 앞 · 달이 기우는 밤
+
+===== GROUP sample0  (1476..1621, 146 strings) =====
+000 s0.title :: 오프 더 레코드
+001 s0.logline :: 심야 라디오 생방송 20분 전. 부스에 갇힌 두 사람, 그리고 꺼지지 않는 마이크.
+002 s0.role :: 당신은 그녀의 곡을 처음 틀어준 심야 라디오 PD
+003 s0.scenes.0.ch :: 1화
+004 s0.scenes.0.place :: 라디오국 · 3부스
+005 s0.scenes.0.title :: 생방송 20분 전
+006 s0.scenes.0.nar.0 :: 심야 2부 「오프 더 레코드」. 게스트는 무명 싱어송라이터 하나. 사연은 딱 한 줄이었다. “노래 한 곡만 틀어주세요.”
+007 s0.scenes.0.nar.1 :: 부스 유리 너머로 하린이 서 있다. 손에는 기타 케이스, 얼굴에는 3개월 전의 그 표정.
+008 s0.scenes.0.dlg.0.w :: 하린
+009 s0.scenes.0.dlg.0.t :: 선배, 저 여기 나오는 거 처음이에요. 실수하면 그거 그대로 나가요?
+010 s0.scenes.0.dlg.1.w :: 나
+011 s0.scenes.0.dlg.1.t :: (생방송이다. 그리고 이 부스의 문은 밖에서만 열린다.)
+012 s0.scenes.0.choices.0.t :: “실수해도 돼요. 그게 이 프로의 콘셉트예요.”
+013 s0.scenes.0.choices.0.r.0.w :: 하린
+014 s0.scenes.0.choices.0.r.0.t :: …그런 프로였어요? 선배가 만든 프로잖아요.
+015 s0.scenes.0.choices.0.r.1.t :: 그녀가 웃는다. 긴장이 한 겹 벗겨지는 소리.
+016 s0.scenes.0.choices.1.t :: “오늘 곡, 뭐 할 거예요?”
+017 s0.scenes.0.choices.1.r.0.w :: 하린
+018 s0.scenes.0.choices.1.r.0.t :: 제목이 아직 없어요. …부르면서 정할래요.
+019 s0.scenes.0.choices.1.r.1.t :: 기타 케이스 지퍼가 열린다. 안에서 종이 한 장이 떨어진다.
+020 s0.scenes.0.choices.2.t :: “20분이면 충분해요. 준비하죠.”
+021 s0.scenes.0.choices.2.r.0.w :: 하린
+022 s0.scenes.0.choices.2.r.0.t :: 네. …선배는 늘 시간 얘기만 하네요.
+023 s0.scenes.0.choices.2.r.1.t :: 그녀가 마이크 앞에 앉는다. 등이 곧아진다.
+024 s0.scenes.0.free.0.w :: 하린
+025 s0.scenes.0.free.0.t :: 선배, 저 지금 손이 떨려서 코드가 안 잡혀요.
+026 s0.scenes.0.free.1.t :: 온에어 램프에 불이 들어온다. 빨갛다.
+027 s0.scenes.0.photo.cap :: 라디오국 3부스 · 22시 40분, 온에어 20분 전
+028 s0.scenes.0.photo.tags.0 :: #라디오
+029 s0.scenes.0.photo.tags.1 :: #부스
+030 s0.scenes.0.photo.tags.2 :: #생방송
+031 s0.scenes.0.video.cap :: 온에어 램프가 켜지고, 그녀가 숨을 들이쉰다
+032 s0.scenes.0.video.tags.0 :: #생방송
+033 s0.scenes.0.video.tags.1 :: #긴장
+034 s0.scenes.0.video.tags.2 :: #5초
+035 s0.scenes.1.ch :: 2화
+036 s0.scenes.1.place :: 3부스 · 유리 안쪽
+037 s0.scenes.1.title :: 켜진 마이크
+038 s0.scenes.1.nar.0 :: 방송 8분. 청취자 사연이 하나 들어온다. “3년 전 저를 두고 간 사람이 라디오에 나온대서 들었습니다.”
+039 s0.scenes.1.nar.1 :: 하린의 손이 멈춘다. 사연 끝에, 그녀의 이름이 있다.
+040 s0.scenes.1.dlg.0.w :: 하린
+041 s0.scenes.1.dlg.0.t :: 선배, 이 사연… 제 얘기예요. 아무한테도 안 했는데.
+042 s0.scenes.1.dlg.1.w :: 하린
+043 s0.scenes.1.dlg.1.t :: 읽어주실 거죠. 이런 건, PD가 읽는 거잖아요.
+044 s0.scenes.1.choices.0.t :: “읽지 않을게요. 오늘은 노래만 하죠.”
+045 s0.scenes.1.choices.0.r.0.w :: 하린
+046 s0.scenes.1.choices.0.r.0.t :: …안 읽어주면, 그 사람은 영영 모를 텐데요.
+047 s0.scenes.1.choices.0.r.1.t :: 그녀가 고개를 숙인다. 마이크가 그 숨소리를 다 담는다.
+048 s0.scenes.1.choices.1.t :: “읽어야 해요. 대신 제가 읽을게요.”
+049 s0.scenes.1.choices.1.r.0.w :: 하린
+050 s0.scenes.1.choices.1.r.0.t :: 선배 목소리로요? …그건 더 못 들어요.
+051 s0.scenes.1.choices.1.r.1.t :: 유리 너머에서 작가가 손짓한다. 남은 시간 3분.
+052 s0.scenes.1.choices.2.t :: “당신이 읽어요. 대신 마이크 끄고.”
+053 s0.scenes.1.choices.2.r.0.w :: 하린
+054 s0.scenes.1.choices.2.r.0.t :: 끄면… 그건 방송이 아니잖아요.
+055 s0.scenes.1.choices.2.r.1.t :: 온에어 램프가 깜빡인다. 끊기기 직전의 불빛.
+056 s0.scenes.1.free.0.w :: 하린
+057 s0.scenes.1.free.0.t :: 선배, 저 지금 마이크 켜진 채로 울면 안 되는데.
+058 s0.scenes.1.free.1.t :: 부스 안 공기가 무거워진다. 시계가 23시 9분을 가리킨다.
+059 s0.scenes.1.photo.cap :: 3부스 · 23시 08분, 켜진 마이크
+060 s0.scenes.1.photo.tags.0 :: #사연
+061 s0.scenes.1.photo.tags.1 :: #생방송
+062 s0.scenes.1.photo.tags.2 :: #마이크
+063 s0.scenes.1.video.cap :: 온에어 램프가 깜빡인다 — 23시 8분
+064 s0.scenes.1.video.tags.0 :: #클로즈업
+065 s0.scenes.1.video.tags.1 :: #긴장
+066 s0.scenes.1.video.tags.2 :: #5초
+067 s0.scenes.2.ch :: 3화
+068 s0.scenes.2.place :: 라디오국 · 옥상
+069 s0.scenes.2.title :: 정전
+070 s0.scenes.2.nar.0 :: 두 번째 곡 직전, 건물이 꺼진다. 태풍이다. 예비 전원이 돌지만 방송은 3분 뒤 끊긴다.
+071 s0.scenes.2.nar.1 :: 옥상 문이 열려 있다. 하린이 난간에 기대어 있다. 비가 옆으로 온다.
+072 s0.scenes.2.dlg.0.w :: 하린
+073 s0.scenes.2.dlg.0.t :: 선배, 3분이면… 한 곡은 못 끝내죠.
+074 s0.scenes.2.dlg.1.w :: 하린
+075 s0.scenes.2.dlg.1.t :: 그런데 지금, 3분이면 충분할 것 같아요. 이상하죠.
+076 s0.scenes.2.choices.0.t :: “여기서 불러요. 방송은 안 나가도, 나는 들어요.”
+077 s0.scenes.2.choices.0.r.0.w :: 하린
+078 s0.scenes.2.choices.0.r.0.t :: …관객 한 명이 또요? 그거 되게 비싼 공연인데.
+079 s0.scenes.2.choices.0.r.1.t :: 그녀가 난간에서 손을 뗀다. 빗속에서 기타 줄을 튕긴다.
+080 s0.scenes.2.choices.1.t :: “3분에 맞춰 끊어요. 그게 프로답게 하는 거예요.”
+081 s0.scenes.2.choices.1.r.0.w :: 하린
+082 s0.scenes.2.choices.1.r.0.t :: 프로. …네, 프로답게요.
+083 s0.scenes.2.choices.1.r.1.t :: 그녀가 계단으로 내려간다. 발소리가 젖은 콘크리트에 남는다.
+084 s0.scenes.2.choices.2.t :: (우산을 펴서 그녀 위로 든다)
+085 s0.scenes.2.choices.2.r.0.t :: 빗소리가 우산 위에서 둔해진다. 그녀가 아주 조금 가까워진다.
+086 s0.scenes.2.choices.2.r.1.w :: 하린
+087 s0.scenes.2.choices.2.r.1.t :: …선배, 이 우산 하나에 둘이 들어가면, 한 명은 젖어야 해요.
+088 s0.scenes.2.free.0.w :: 하린
+089 s0.scenes.2.free.0.t :: 선배, 저 방송 끝나면 회사 그만두려고 했어요. 오늘 결정하려고요.
+090 s0.scenes.2.free.1.t :: 옥상 난간에 물방울이 맺힌다. 도시의 불빛이 그 안에서 흔들린다.
+091 s0.scenes.2.photo.cap :: 라디오국 옥상 · 23시 52분, 정전
+092 s0.scenes.2.photo.tags.0 :: #옥상
+093 s0.scenes.2.photo.tags.1 :: #태풍
+094 s0.scenes.2.photo.tags.2 :: #정전
+095 s0.scenes.2.video.cap :: 옆으로 오는 비, 그녀가 기타를 안는다
+096 s0.scenes.2.video.tags.0 :: #비
+097 s0.scenes.2.video.tags.1 :: #옥상
+098 s0.scenes.2.video.tags.2 :: #5초
+099 s0.scenes.3.ch :: 마지막 화
+100 s0.scenes.3.place :: 라디오국 · 3부스
+101 s0.scenes.3.title :: 오프 더 레코드
+102 s0.scenes.3.nar.0 :: 00시 30분. 전원이 돌아왔지만 방송은 끝났다. 부스 안, 마이크는 아직 켜져 있다.
+103 s0.scenes.3.nar.1 :: “선배, 이거 안 나가죠? …그럼 지금부터는, 오프 더 레코드네요.”
+104 s0.scenes.3.dlg.0.w :: 하린
+105 s0.scenes.3.dlg.0.t :: 한 곡만 더 할게요. 이번엔 제목부터 정하고요.
+106 s0.scenes.3.dlg.1.w :: 하린
+107 s0.scenes.3.dlg.1.t :: 제목은… 「오프 더 레코드」. 안 나가는 노래. 선배한테만 남는 노래.
+108 s0.scenes.3.choices.0.t :: “다음 주 같은 시간, 같은 자리. 계속 해요.”
+109 s0.scenes.3.choices.0.r.0.w :: 하린
+110 s0.scenes.3.choices.0.r.0.t :: 계속이요. …그거, 방송국에서 제일 무서운 말인데.
+111 s0.scenes.3.choices.0.r.1.t :: 그녀가 새끼손가락을 내민다. 마이크는, 결국 꺼지지 않았다.
+112 s0.scenes.3.choices.1.t :: “좋은 곡이에요. 이제 혼자서도 할 수 있어요.”
+113 s0.scenes.3.choices.1.r.0.w :: 하린
+114 s0.scenes.3.choices.1.r.0.t :: 혼자서요. …네, 그럴 수 있게 됐네요.
+115 s0.scenes.3.choices.1.r.1.t :: 그녀가 기타를 케이스에 넣는다. 지퍼 소리가 유난히 길다.
+116 s0.scenes.3.choices.2.t :: “방송을 다시 켜요. 이 곡은 나가야 해요.”
+117 s0.scenes.3.choices.2.r.0.w :: 하린
+118 s0.scenes.3.choices.2.r.0.t :: 나가면… 그 사연의 사람도 듣겠네요.
+119 s0.scenes.3.choices.2.r.1.t :: 온에어 램프에 다시 불이 들어온다. 새벽 1시의 생방송.
+120 s0.scenes.3.free.0.w :: 하린
+121 s0.scenes.3.free.0.t :: 선배, 이 밤은 방송 기록에 안 남아요. 그래서 더 좋아요.
+122 s0.scenes.3.free.1.t :: 부스 유리에 두 사람의 얼굴이 겹쳐 비친다.
+123 s0.scenes.3.photo.cap :: 3부스 · 00시 30분, 오프 더 레코드
+124 s0.scenes.3.photo.tags.0 :: #새벽
+125 s0.scenes.3.photo.tags.1 :: #마이크
+126 s0.scenes.3.photo.tags.2 :: #엔딩
+127 s0.scenes.3.video.cap :: 꺼지지 않은 마이크, 그녀가 눈을 감는다
+128 s0.scenes.3.video.tags.0 :: #엔딩
+129 s0.scenes.3.video.tags.1 :: #새벽
+130 s0.scenes.3.video.tags.2 :: #5초
+131 s0.endings.0.title :: 꺼지지 않은 마이크
+132 s0.endings.0.text.0 :: 그날 밤의 녹음은 방송 기록에 남지 않았다. 대신 부스 한쪽의 개인 녹음기에 남았다.
+133 s0.endings.0.text.1 :: 3개월 뒤, 그 파일은 정식 음원이 됐다. 제목은 「오프 더 레코드」. 크레딧은 두 이름.
+134 s0.endings.0.text.2 :: “선배, 이번 주도 같은 시간이죠? 저 이제 그 시간에 맞춰 살아요.”
+135 s0.endings.0.text.3 :: 심야 2부는 계속된다. 게스트는 늘 한 명이고, 관객도 한 명이다.
+136 s0.endings.1.title :: 다음 주 같은 시간
+137 s0.endings.1.text.0 :: 하린은 회사를 그만두지 않았다. 대신 매주 목요일 심야에 라디오에 나온다.
+138 s0.endings.1.text.1 :: 방송이 끝나면 부스 유리에 손바닥을 대고, 인사 대신 그렇게 헤어진다.
+139 s0.endings.1.text.2 :: 어떤 주는 곡이 나오고, 어떤 주는 사연만 나온다. 그래도 매주 같은 시간이다.
+140 s0.endings.1.text.3 :: 온에어 램프를 볼 때마다, 당신은 00시 30분의 그 노래를 떠올린다.
+141 s0.endings.2.title :: 노이즈
+142 s0.endings.2.text.0 :: 그 곡은 방송되지 않았다. 태풍이 전선을 끊었고, 복구는 일주일 걸렸다.
+143 s0.endings.2.text.1 :: 하린은 그 뒤로 라디오에 나오지 않았다. 사연도, 곡도, 이름도.
+144 s0.endings.2.text.2 :: 심야 2부는 폐지됐다. 마지막 방송은 23시 52분에 끊긴 채로 남아 있다.
+145 s0.endings.2.text.3 :: 가끔 그 시간에 라디오를 켠다. 노이즈만 나온다. 노이즈가, 그날의 숨소리 같다.
+
+===== GROUP sample1  (1622..1767, 146 strings) =====
+000 s1.title :: 마지막 당직
+001 s1.logline :: 태풍으로 꺼진 병원, 마지막 당직. 인공호흡기 배터리는 40분 남았다.
+002 s1.role :: 당신은 그녀와 마지막 당직을 함께 서는 동료 의사
+003 s1.scenes.0.ch :: 1화
+004 s1.scenes.0.place :: 병원 · 1층 로비
+005 s1.scenes.0.title :: 정전
+006 s1.scenes.0.nar.0 :: 태풍 12호. 23시 30분, 병원 전체가 꺼졌다. 비상등만 남은 로비에 환자와 보호자가 모여 있다.
+007 s1.scenes.0.nar.1 :: 지우가 계단을 뛰어 내려온다. 손에 손전등, 겉옷은 아직 하얗다.
+008 s1.scenes.0.dlg.0.w :: 지우
+009 s1.scenes.0.dlg.0.t :: 선생님, 중환자실입니다. 예비 전원이 두 시간이면 좋은데… 계산이 안 맞아요.
+010 s1.scenes.0.dlg.1.w :: 지우
+011 s1.scenes.0.dlg.1.t :: 오늘 당직, 저 혼자예요. 선생님은 퇴근하셨어야죠.
+012 s1.scenes.0.choices.0.t :: “퇴근 안 했어요. 같이 갑시다.”
+013 s1.scenes.0.choices.0.r.0.w :: 지우
+014 s1.scenes.0.choices.0.r.0.t :: …그 말, 지금 제일 듣고 싶었어요.
+015 s1.scenes.0.choices.0.r.1.t :: 두 사람이 계단을 오른다. 손전등 불빛이 벽을 훑는다.
+016 s1.scenes.0.choices.1.t :: “예비 전원 계산부터 다시 해요.”
+017 s1.scenes.0.choices.1.r.0.w :: 지우
+018 s1.scenes.0.choices.1.r.0.t :: 제가 세 번 했어요. 40분이에요. 인공호흡기 두 대 기준으로요.
+019 s1.scenes.0.choices.1.r.1.t :: 그 숫자를 말할 때, 그녀의 목소리가 아주 조금 낮아진다.
+020 s1.scenes.0.choices.2.t :: “환자부터 옮겨요. 지금 결정해야 해요.”
+021 s1.scenes.0.choices.2.r.0.w :: 지우
+022 s1.scenes.0.choices.2.r.0.t :: …네. 선생님이 맞아요. 결정부터 하죠.
+023 s1.scenes.0.choices.2.r.1.t :: 밖에서 창문이 흔들린다. 유리가 아주 얇게 울린다.
+024 s1.scenes.0.free.0.w :: 지우
+025 s1.scenes.0.free.0.t :: 선생님, 저 지금 무섭다기보다… 화가 나요. 이런 밤이 왜 하필 오늘.
+026 s1.scenes.0.free.1.t :: 보호자 한 명이 다가와 물었다. “언제 불이 들어와요?” 아무도 대답하지 않는다.
+027 s1.scenes.0.photo.cap :: 병원 로비 · 23시 30분, 정전
+028 s1.scenes.0.photo.tags.0 :: #정전
+029 s1.scenes.0.photo.tags.1 :: #태풍
+030 s1.scenes.0.photo.tags.2 :: #비상등
+031 s1.scenes.0.video.cap :: 비상등이 켜지고, 그녀가 계단을 오른다
+032 s1.scenes.0.video.tags.0 :: #긴장
+033 s1.scenes.0.video.tags.1 :: #병원
+034 s1.scenes.0.video.tags.2 :: #5초
+035 s1.scenes.1.ch :: 2화
+036 s1.scenes.1.place :: 중환자실 · 7층
+037 s1.scenes.1.title :: 배터리 40분
+038 s1.scenes.1.nar.0 :: 01시 10분. 중환자실. 인공호흡기 두 대, 배터리는 40분. 구조대는 아직 오지 않는다.
+039 s1.scenes.1.nar.1 :: 지우가 두 침대 사이에 서 있다. 한 사람은 회복 가능성이 있고, 한 사람은 아니다.
+040 s1.scenes.1.dlg.0.w :: 지우
+041 s1.scenes.1.dlg.0.t :: 선생님, 남은 전력을 한 대에 몰아야 해요.
+042 s1.scenes.1.dlg.1.w :: 지우
+043 s1.scenes.1.dlg.1.t :: 제가 고르면… 그 사람은 제 손으로 끝내는 거예요.
+044 s1.scenes.1.choices.0.t :: “내가 고를게요. 당신 손이 아니에요.”
+045 s1.scenes.1.choices.0.r.0.w :: 지우
+046 s1.scenes.1.choices.0.r.0.t :: 안 됩니다. 결정은 당직이 하는 거예요. 오늘 당직은 저예요.
+047 s1.scenes.1.choices.0.r.1.t :: 그녀가 명단을 집어 든다. 손이 떨리지 않는다. 그게 더 무섭다.
+048 s1.scenes.1.choices.1.t :: “둘 다 살릴 방법을 찾아요. 10분만 더.”
+049 s1.scenes.1.choices.1.r.0.w :: 지우
+050 s1.scenes.1.choices.1.r.0.t :: 10분이면… 배터리가 30분 남아요. 그 다음엔요?
+051 s1.scenes.1.choices.1.r.1.t :: 모니터 소리가 규칙적이다. 그 규칙성만이 아직 정상이다.
+052 s1.scenes.1.choices.2.t :: (두 침대 사이에 서서 그녀의 손을 잡는다)
+053 s1.scenes.1.choices.2.r.0.t :: 그녀의 손이 아주 차갑다. 그런데 잡자마자 힘이 빠진다.
+054 s1.scenes.1.choices.2.r.1.w :: 지우
+055 s1.scenes.1.choices.2.r.1.t :: …이거, 반칙이에요. 이러면 제가 못 버텨요.
+056 s1.scenes.1.free.0.w :: 지우
+057 s1.scenes.1.free.0.t :: 선생님, 저 3년 동안 이런 결정을 스무 번 넘게 했어요. 기억나요. 다.
+058 s1.scenes.1.free.1.t :: 창밖의 비가 유리를 때린다. 배터리 표시가 38분을 가리킨다.
+059 s1.scenes.1.photo.cap :: 중환자실 · 01시 10분, 남은 전력 40분
+060 s1.scenes.1.photo.tags.0 :: #중환자실
+061 s1.scenes.1.photo.tags.1 :: #배터리
+062 s1.scenes.1.photo.tags.2 :: #선택
+063 s1.scenes.1.video.cap :: 모니터의 파형과, 흔들리는 손전등
+064 s1.scenes.1.video.tags.0 :: #긴장
+065 s1.scenes.1.video.tags.1 :: #모니터
+066 s1.scenes.1.video.tags.2 :: #5초
+067 s1.scenes.2.ch :: 3화
+068 s1.scenes.2.place :: 지하 · 발전기실
+069 s1.scenes.2.title :: 예비 발전기
+070 s1.scenes.2.nar.0 :: 02시 05분. 지하 2층 발전기실. 물이 차오르고 있다. 예비 발전기는 침수 30cm 전까지 버틴다.
+071 s1.scenes.2.nar.1 :: 지우가 손전등을 바닥에 비춘다. 배선반 위에, 아직 만지지 않은 스위치 하나.
+072 s1.scenes.2.dlg.0.w :: 지우
+073 s1.scenes.2.dlg.0.t :: 이걸 올리면 병동 전체가 살아요. 대신 이 방은 지금 불이 들어와요.
+074 s1.scenes.2.dlg.1.w :: 지우
+075 s1.scenes.2.dlg.1.t :: 선생님, 물이 차면 여기서 나가야 해요. 누가 올릴래요?
+076 s1.scenes.2.choices.0.t :: “내가 올릴게요. 당신은 계단으로 올라가요.”
+077 s1.scenes.2.choices.0.r.0.w :: 지우
+078 s1.scenes.2.choices.0.r.0.t :: 또 그거예요. 혼자 남는 거.
+079 s1.scenes.2.choices.0.r.1.t :: 그녀가 계단 쪽으로 두 발 걷다가, 멈춘다. 그리고 돌아온다.
+080 s1.scenes.2.choices.1.t :: “같이 올리고, 같이 나가요.”
+081 s1.scenes.2.choices.1.r.0.w :: 지우
+082 s1.scenes.2.choices.1.r.0.t :: 같이. …그거, 제가 제일 못 하는 거예요.
+083 s1.scenes.2.choices.1.r.1.t :: 두 사람의 손이 동시에 스위치에 닿는다. 찰나, 아주 따뜻하다.
+084 s1.scenes.2.choices.2.t :: “먼저 대피해요. 발전기는 포기해요.”
+085 s1.scenes.2.choices.2.r.0.w :: 지우
+086 s1.scenes.2.choices.2.r.0.t :: 포기하면 위층 두 사람이… 아니, 선생님 판단을 따를게요.
+087 s1.scenes.2.choices.2.r.1.t :: 그녀가 마지막으로 배선반을 본다. 손전등을 끈다.
+088 s1.scenes.2.free.0.w :: 지우
+089 s1.scenes.2.free.0.t :: 선생님, 물 냄새 나죠. 병원에서 제일 무서운 냄새예요.
+090 s1.scenes.2.free.1.t :: 발전기실 형광등 하나가 켜졌다 꺼진다. 위층에서 누군가 소리친다.
+091 s1.scenes.2.photo.cap :: 발전기실 · 02시 05분, 마지막 스위치
+092 s1.scenes.2.photo.tags.0 :: #발전기
+093 s1.scenes.2.photo.tags.1 :: #지하
+094 s1.scenes.2.photo.tags.2 :: #침수
+095 s1.scenes.2.video.cap :: 물 위로 번지는 손전등 빛
+096 s1.scenes.2.video.tags.0 :: #지하
+097 s1.scenes.2.video.tags.1 :: #물
+098 s1.scenes.2.video.tags.2 :: #5초
+099 s1.scenes.3.ch :: 마지막 화
+100 s1.scenes.3.place :: 병원 · 7층 복도
+101 s1.scenes.3.title :: 마지막 당직
+102 s1.scenes.3.nar.0 :: 04시 20분. 불이 돌아왔다. 태풍은 지나갔고, 복도에는 물과 약품 냄새가 남아 있다.
+103 s1.scenes.3.nar.1 :: 지우가 창가에 서 있다. 3년 전 그 자리, 그 자세로.
+104 s1.scenes.3.dlg.0.w :: 지우
+105 s1.scenes.3.dlg.0.t :: 선생님, 오늘 새벽에 제가 고른 사람, 기억하실 거예요?
+106 s1.scenes.3.dlg.1.w :: 지우
+107 s1.scenes.3.dlg.1.t :: 저는… 이제 그만두려고요. 이런 밤을 더는 못 할 것 같아서요.
+108 s1.scenes.3.choices.0.t :: “그만두지 마요. 대신 다음 당직은 같이 서요.”
+109 s1.scenes.3.choices.0.r.0.w :: 지우
+110 s1.scenes.3.choices.0.r.0.t :: …그건 사직서보다 위험한 말이에요. 알고 하시는 거죠?
+111 s1.scenes.3.choices.0.r.1.t :: 그녀가 웃는다. 새벽 복도에서, 처음 보는 웃음.
+112 s1.scenes.3.choices.1.t :: “그만둬도 돼요. 대신 오늘 밤은 기억해요.”
+113 s1.scenes.3.choices.1.r.0.w :: 지우
+114 s1.scenes.3.choices.1.r.0.t :: 기억해요. …그거면, 3년이 없어지진 않겠네요.
+115 s1.scenes.3.choices.1.r.1.t :: 그녀가 사직서를 가방에서 꺼내 접는다. 두 번 접는다.
+116 s1.scenes.3.choices.2.t :: “선생님은 오늘 최선을 다했어요. 그거면 됐어요.”
+117 s1.scenes.3.choices.2.r.0.w :: 지우
+118 s1.scenes.3.choices.2.r.0.t :: …네. 그 말, 제일 듣기 싫은 말이에요. 지금은.
+119 s1.scenes.3.choices.2.r.1.t :: 그녀가 고개를 끄덕이고 복도 끝으로 간다. 발소리가 멀어진다.
+120 s1.scenes.3.free.0.w :: 지우
+121 s1.scenes.3.free.0.t :: 선생님, 밥은 먹었어요? …역시 안 먹었죠. 저도요. 이제 먹으러 가요.
+122 s1.scenes.3.free.1.t :: 복도 창으로 아침이 들어온다. 두 사람의 그림자가 길게 늘어진다.
+123 s1.scenes.3.photo.cap :: 7층 복도 · 04시 20분, 불이 돌아온 새벽
+124 s1.scenes.3.photo.tags.0 :: #새벽
+125 s1.scenes.3.photo.tags.1 :: #복도
+126 s1.scenes.3.photo.tags.2 :: #엔딩
+127 s1.scenes.3.video.cap :: 복도 불이 순서대로 켜진다
+128 s1.scenes.3.video.tags.0 :: #새벽
+129 s1.scenes.3.video.tags.1 :: #불
+130 s1.scenes.3.video.tags.2 :: #5초
+131 s1.endings.0.title :: 함께 서는 당직
+132 s1.endings.0.text.0 :: 그녀는 사직서를 내지 않았다. 대신 당직표에 두 이름을 나란히 올렸다.
+133 s1.endings.0.text.1 :: 태풍이 온 밤의 기록은 보고서에 남았다. “당직 2인. 결정 1건. 사망 0건.”
+134 s1.endings.0.text.2 :: “선생님, 다음 태풍 때도 같이 서요. 이번엔 제가 먼저 전화할게요.”
+135 s1.endings.0.text.3 :: 새벽 복도에 형광등이 전부 켜져 있다. 이제 절반만 켜 둘 이유가 없다.
+136 s1.endings.1.title :: 보고서
+137 s1.endings.1.text.0 :: 그녀는 다른 병원으로 갔다. “거기선 태풍이 덜 오는 곳으로 갔어요.”
+138 s1.endings.1.text.1 :: 가끔 새벽에 문자가 온다. “오늘 정전 있었어요. 저 잘 버텼어요.”
+139 s1.endings.1.text.2 :: 당신은 답장을 쓴다. “잘했어요.” 그리고 한 줄 더 쓰려다, 지운다.
+140 s1.endings.1.text.3 :: 그날 밤의 보고서는 아직 서랍에 있다. 결정 1건. 그 문장을 지우지 못했다.
+141 s1.endings.2.title :: 꺼진 복도
+142 s1.endings.2.text.0 :: 그녀는 그만두었다. 태풍이 지나간 다음 주에, 아주 조용히.
+143 s1.endings.2.text.1 :: 중환자실 배터리 기록은 남았지만, 누가 무엇을 골랐는지는 남지 않았다.
+144 s1.endings.2.text.2 :: 몇 달 뒤, 같은 자리에서 새 당직이 같은 결정을 한다. 아무도 그 밤을 모른다.
+145 s1.endings.2.text.3 :: 태풍이 오는 밤이면 복도에 선다. 불이 꺼진 복도가, 그날보다 조용하다.

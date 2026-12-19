@@ -1,6 +1,7 @@
 'use strict';
 /* POST /api/tts — XENARIO 캐스트별 신경망 보이스 (fal.ai → MiniMax Speech 2.8)
-   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea', text: '…', diag?: 1, stream?: 1 }
+   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea', text: '…', lang?: 'ko'|'en'|'ja'|'zh'|'vi', diag?: 1, stream?: 1 }
+   - lang 에 맞춰 그 언어의 보이스·language_boost 로 읽습니다(기본 ko). 캐시 키에도 lang 이 들어갑니다.
    - stream=1 (또는 ?stream=1): fal 의 /stream 엔드포인트가 주는 MP3 바이트를 받는 즉시 브라우저로 흘려보냅니다
      (첫 소리 ~0.7초, 예전 완성본 대기 3~6초 → 실시간 대화용). 만든 오디오는 서버 캐시에도 채워 둡니다.
      GET /api/tts?cast=…&text=…&stream=1 로도 부를 수 있어 <audio src> 로 바로 재생할 수 있습니다.
@@ -43,7 +44,7 @@ function streamModel() {
   return String(process.env.FAL_TTS_STREAM_MODEL || 'fal-ai/minimax/speech-2.8-turbo').trim();
 }
 
-function buildInput(cfg, text, model) {
+function buildInput(cfg, text, model, boost) {
   var vs = {
     voice_id: cfg.voice_id,
     speed: cfg.speed,
@@ -55,7 +56,7 @@ function buildInput(cfg, text, model) {
     prompt: text,
     voice_setting: vs,
     audio_setting: { format: 'mp3', sample_rate: 44100, bitrate: 128000, channel: 1 },
-    language_boost: 'Korean',
+    language_boost: boost || 'Korean',
     output_format: 'url',
     enable_safety_checker: true
   };
@@ -68,16 +69,16 @@ function buildInput(cfg, text, model) {
   return input;
 }
 
-async function synth(model, cfg, text, ms) {
+async function synth(model, cfg, text, ms, boost) {
   var out = await fal.falFetch(RUN_BASE + '/' + model, {
     method: 'POST',
     headers: fal.authHeaders(),
-    body: JSON.stringify(buildInput(cfg, text, model))
+    body: JSON.stringify(buildInput(cfg, text, model, boost))
   }, ms);
   return out;
 }
 
-async function render(castId, cfg, text) {
+async function render(castId, cfg, text, boost) {
   var started = Date.now();
   var list = models();
   var last = null, lastModel = '';
@@ -90,7 +91,7 @@ async function render(castId, cfg, text) {
       if (remain < 2500) break;
       var out;
       try {
-        out = await synth(model, cfg, text, Math.min(BUDGET_MS, remain));
+        out = await synth(model, cfg, text, Math.min(BUDGET_MS, remain), boost);
       } catch (e) {
         last = { status: 0, detail: (e && e.name === 'AbortError') ? 'timeout' : String((e && e.message) || e) };
         continue;
@@ -147,6 +148,7 @@ function sendAudio(res, hit) {
   res.setHeader('Content-Length', String(hit.buf.length));
   res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
   res.setHeader('X-TTS-Voice', hit.voice || '');
+  res.setHeader('X-TTS-Lang', hit.lang || 'ko');
   res.setHeader('X-TTS-Model', hit.model || '');
   res.setHeader('X-TTS-Duration', String(hit.dur || 0));
   res.setHeader('X-TTS-Ms', String(hit.ms || 0));
@@ -157,9 +159,9 @@ function sendAudio(res, hit) {
 /* ── 스트리밍 합성 ─────────────────────────────────────────────────────────
    fal 의 <모델>/stream 은 SSE 가 아니라 mp3 바이트를 그대로 흘려줍니다(first bytes: ID3, fffb).
    받는 즉시 res.write 로 넘겨 브라우저가 첫 음절부터 재생하게 하고, 같은 문장은 캐시에 채워 둡니다. */
-async function streamSynthesis(cfg, text, key, res, started) {
+async function streamSynthesis(cfg, text, key, res, started, boost, lang) {
   var model = streamModel();
-  var input = buildInput(cfg, text, model);
+  var input = buildInput(cfg, text, model, boost);
   delete input.output_format;   /* 스트리밍에서는 쓰지 않는 값 */
   var ctrl = new AbortController();
   var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, STREAM_BUDGET_MS);
@@ -186,6 +188,7 @@ async function streamSynthesis(cfg, text, key, res, started) {
     res.setHeader('Content-Type', type);
     res.setHeader('Cache-Control', 'public, max-age=604800');
     res.setHeader('X-TTS-Voice', cfg.voice_id || '');
+    res.setHeader('X-TTS-Lang', lang || 'ko');
     res.setHeader('X-TTS-Model', model);
     res.setHeader('X-TTS-Stream', '1');
     res.setHeader('X-Accel-Buffering', 'no');
@@ -202,7 +205,7 @@ async function streamSynthesis(cfg, text, key, res, started) {
     try { res.end(); } catch (e) { }
     if (total > 1200) {
       cachePut(key, {
-        buf: Buffer.concat(parts), type: type, voice: cfg.voice_id,
+        buf: Buffer.concat(parts), type: type, voice: cfg.voice_id, lang: lang || 'ko',
         model: model, dur: Math.round(total / 16000 * 1000), ms: Date.now() - started
       });
     }
@@ -244,17 +247,18 @@ module.exports = async function handler(req, res) {
   var wantStream = !!(body.stream === 1 || body.stream === '1' || body.stream === true ||
     q.stream === '1' || q.stream === 1 || q.stream === 'true');
 
-  var c = casts.get(castId);
+  var lang = casts.normLang(body.lang || q.lang || 'ko');
+  var c = casts.get(castId, lang);
   if (!c) {
     return fal.json(res, 400, { ok: false, error: 'unknown_cast', message: 'cast는 seoyeon·harin·jiwoo·luna·chaea 중 하나여야 합니다.' });
   }
   var text = casts.prep(raw, MAX_TEXT);
   if (!text) return fal.json(res, 400, { ok: false, error: 'missing_text', message: 'text가 필요합니다.' });
 
-  var key = c.id + '|' + text;
+  var key = c.id + '|' + c.lang + '|' + text;
   var hit = CACHE.get(key);
   if (hit) {
-    if (diag) return fal.json(res, 200, { ok: true, cast: c.id, voice: hit.voice, model: hit.model, duration_ms: hit.dur, bytes: hit.buf.length, cached: true });
+    if (diag) return fal.json(res, 200, { ok: true, cast: c.id, lang: c.lang, voice: hit.voice, model: hit.model, duration_ms: hit.dur, bytes: hit.buf.length, cached: true });
     res.setHeader('X-TTS-Cache', 'hit');
     return sendAudio(res, hit);
   }
@@ -263,7 +267,7 @@ module.exports = async function handler(req, res) {
   if (wantStream && !diag) {
     var t0s = Date.now();
     try {
-      var made2 = await streamSynthesis(c.cfg, text, key, res, t0s);
+      var made2 = await streamSynthesis(c.cfg, text, key, res, t0s, c.boost, c.lang);
       if (made2 && made2.ok) {
         dbgStream(c.id, { stream: true, model: made2.model, first_ms: made2.first_ms, ms: made2.ms, bytes: made2.bytes, text: text });
         return;
@@ -275,7 +279,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (!PENDING.has(key)) {
-    PENDING.set(key, render(c.id, c.cfg, text).then(function (out) {
+    PENDING.set(key, render(c.id, c.cfg, text, c.boost).then(function (out) {
       cachePut(key, out);
       return out;
     }).finally(function () { PENDING.delete(key); }));
@@ -285,7 +289,7 @@ module.exports = async function handler(req, res) {
     var made = await PENDING.get(key);
     if (diag) {
       return fal.json(res, 200, {
-        ok: true, cast: c.id, voice: made.voice, model: made.model,
+        ok: true, cast: c.id, lang: c.lang, voice: made.voice, model: made.model,
         duration_ms: made.dur, ms: made.ms, bytes: made.buf.length, cached: false,
         speed: c.cfg.speed, pitch: c.cfg.pitch, emotion: c.cfg.emotion, text: text
       });
@@ -294,7 +298,7 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     return fal.json(res, 502, {
       ok: false, error: 'tts_failed',
-      cast: c.id, voice: c.cfg.voice_id, model: (e && e.model) || models()[0],
+      cast: c.id, lang: c.lang, voice: c.cfg.voice_id, model: (e && e.model) || models()[0],
       fal_status: (e && e.status) || 0,
       detail: String((e && e.detail) || '').slice(0, 240),
       message: '신경망 음성을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.'
