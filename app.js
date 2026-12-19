@@ -1816,12 +1816,19 @@
   var chatSeq = 0;
   var CHAT_AI_TIMEOUT = 26000;
 
+  /* 대화 문맥 — 지금 언어와 다른 문자(예: 지난 한국어 세션)로 된 말풍선은 문맥에서 뺍니다.
+     모델이 그 언어로 답해 버리는 것을 막기 위해서입니다. */
+  function otherScript(t) {
+    if (LANG === 'ko') return false;
+    return /[\uac00-\ud7a3]/.test(t);
+  }
   function chatHistoryOf(st, maxN) {
     var arr = (st && st.m) || [];
     var out = [];
     for (var i = arr.length - 1; i >= 0 && out.length < (maxN || 14); i--) {
       var m = arr[i];
       if (!m || m.img || !m.t) continue;
+      if (otherScript(String(m.t))) continue;
       out.unshift({ role: m.r === 'me' ? 'user' : 'assistant', content: String(m.t).slice(0, 350) });
     }
     return out;
