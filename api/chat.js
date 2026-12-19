@@ -240,7 +240,7 @@ module.exports = async function handler(req, res) {
   var message = cleanText(body.message, MAX_MESSAGE);
   if (!message) return fal.json(res, 400, { ok: false, error: 'missing_message', message: 'message가 필요합니다.' });
 
-  var history = normalizeHistory(body.history);
+  var history = normalizeHistory(body.history).filter(function (h) { return !personas.isWrongLang(h.content, lang); });
   var system = personas.systemPrompt(castId, lang);
   var prompt = personas.buildPrompt(castId, message, history, lang);
   var started = Date.now();

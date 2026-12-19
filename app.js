@@ -184,11 +184,59 @@
     try { localStorage.removeItem('xn.coll.' + id); } catch (e) { }
   }
 
-  /* ── chat state ── */
+  /* ── chat state ──
+     대화 기록은 언어별로 따로 보관합니다(xn.chat.<lang>.<castId>).
+     예전처럼 언어와 무관한 한 키에 담으면 언어를 바꿔도 이전 언어 말풍선·첫인사가 그대로 남아 섞입니다. */
+  function chatKey(c) { return 'xn.chat.' + LANG + '.' + c.id; }
   function chatOf(c) {
-    var st = load('xn.chat.' + c.id, null);
-    if (!st) { st = { m: [] }; save('xn.chat.' + c.id, st); }
+    var k = chatKey(c), st = load(k, null);
+    if (!st) { st = { m: [] }; save(k, st); }
     return st;
+  }
+  /* 현재 화면 언어와 다른 문자로 된 문장인지 판별합니다(서버 lib/chat-personas.js 와 같은 규칙). */
+  function hasHangul(t) { return /[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/.test(String(t || '')); }
+  function hasKana(t) { return /[\u3040-\u30FF\u31F0-\u31FF]/.test(String(t || '')); }
+  function hasHan(t) { return /[\u4E00-\u9FFF\u3400-\u4DBF]/.test(String(t || '')); }
+  function hanCount(t) { var m = String(t || '').match(/[\u4E00-\u9FFF\u3400-\u4DBF]/g); return m ? m.length : 0; }
+  function isWrongLang(t, lang) {
+    var s = String(t == null ? '' : t);
+    if (!s) return false;
+    var L = lang || LANG, h = hasHangul(s), k = hasKana(s), c = hasHan(s);
+    if (L === 'ko') return k || (c && !h);
+    if (L === 'ja') return h || (c && !k && hanCount(s) >= 4);
+    if (L === 'zh') return h || k;
+    if (L === 'en' || L === 'vi') return h || k || c;
+    return false;
+  }
+  function scriptOK(t, lang) {
+    var s = String(t == null ? '' : t).trim();
+    if (!s) return false;
+    if (isWrongLang(s, lang)) return false;
+    var L = lang || LANG;
+    if (L === 'ko') return hasHangul(s);
+    if (L === 'ja') return hasKana(s) || hasHan(s);
+    if (L === 'zh') return hasHan(s);
+    return true;
+  }
+  /* 예전 단일 키(xn.chat.<id>) 기록 정리 — 한국어 기록만 새 ko 키로 옮기고, 언어가 섞인 기록은 버립니다. */
+  function migrateLegacyChats() {
+    CH.forEach(function (c) {
+      var old = 'xn.chat.' + c.id, nk = 'xn.chat.ko.' + c.id, raw = null;
+      try { raw = localStorage.getItem(old); } catch (e) { }
+      if (raw == null) return;
+      var st = null; try { st = JSON.parse(raw); } catch (e) { }
+      if (st && st.m && st.m.length && localStorage.getItem(nk) == null) {
+        var clean = st.m.every(function (m) {
+          if (!m || m.img || !m.t) return true;
+          var t = String(m.t);
+          if (isWrongLang(t, 'ko')) return false;
+          if (m.r !== 'me' && !hasHangul(t)) return false;
+          return true;
+        });
+        if (clean) { try { localStorage.setItem(nk, JSON.stringify(st)); } catch (e) { } }
+      }
+      try { localStorage.removeItem(old); } catch (e) { }
+    });
   }
 
   /* ═════════════════ header ═════════════════ */
@@ -1320,7 +1368,7 @@
       if (!b || b.size < 900) throw new Error('tts_empty');
       it.blob = URL.createObjectURL(b);
       it.ready = true;
-      ttsRemember(key, { url: it.blob, bytes: b.size, voice: c.id, model: 'stream', ms: 0 });
+      ttsRemember(key, { url: it.blob, bytes: b.size, voice: '', model: 'stream', ms: 0 });
       return it;
     });
     it.promise.catch(function (e) {
@@ -1520,13 +1568,18 @@
   function refreshVoices() {
     try { voiceList = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; } catch (e) { voiceList = []; }
   }
-  function koFemale() {
+  var WS_LANG = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN', vi: 'vi-VN' };
+  var WS_PREF = { ko: /female|여성|Heami|Yuna|Sora|SunHi|Google/i, en: /female|Samantha|Jenny|Aria|Google|Natural/i, ja: /female|Kyoko|Nanami|Google|Natural/i, zh: /female|Tingting|Xiaoxiao|Google|Natural/i, vi: /female|Hoai|Google|Natural/i };
+  function wsVoiceFor(lang) {
     if (!voiceList.length) refreshVoices();
-    var ko = voiceList.filter(function (v) { return /^ko/i.test(v.lang); });
-    if (!ko.length) return null;
-    var pref = ko.filter(function (v) { return /female|여성|Heami|Yuna|Sora|SunHi|Google/i.test(v.name); });
-    return pref[0] || ko[0];
+    var L = lang || LANG;
+    var pre = { ko: 'ko', en: 'en', ja: 'ja', zh: 'zh', vi: 'vi' }[L] || L;
+    var list = voiceList.filter(function (v) { return new RegExp('^' + pre, 'i').test(v.lang || ''); });
+    if (!list.length) return null;
+    var pref = list.filter(function (v) { return (WS_PREF[L] || WS_PREF.ko).test(v.name || ''); });
+    return pref[0] || list[0];
   }
+  function koFemale() { return wsVoiceFor('ko'); }
   function stopVoice() {
     voiceToken++;
     voiceQueue = [];
@@ -1544,15 +1597,15 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
-  /* MP3가 없을 때만 쓰는 Web Speech 폴백 — 한국어 여성 음성을 고정합니다. */
+  /* MP3가 없을 때만 쓰는 Web Speech 폴백 — 지금 언어에 맞는 음성을 고정합니다(한국어면 한국어 여성 음성). */
   function webSay(c, text, i, done) {
     if (!window.speechSynthesis) { toast(T('voice.noSynth')); if (done) done(); return; }
     var clean = String(text).replace(/[“”"]/g, '').replace(/…/g, ', ').trim();
     var u = new SpeechSynthesisUtterance(clean);
-    var v = koFemale(); if (v) u.voice = v;
-    u.lang = 'ko-KR';
+    var v = wsVoiceFor(LANG); if (v) u.voice = v;
+    u.lang = WS_LANG[LANG] || 'ko-KR';
     var tune = VOICE_TUNE[c.id] || { rate: 1, pitch: 1 };
-    u.rate = tune.rate; u.pitch = tune.pitch;
+    u.rate = tune.rate; u.pitch = (LANG === 'ko') ? tune.pitch : 1;
     u.onstart = function () { markVoice(i); };
     u.onend = function () { markVoice(null); if (done) done(); };
     u.onerror = function () { markVoice(null); if (done) done(); };
@@ -1621,7 +1674,7 @@
       c.chat.greeting.forEach(function (t) {
         st.m.push({ r: 'her', t: t, ts: nowHM() });
       });
-      save('xn.chat.' + c.id, st);
+      save(chatKey(c), st);
     }
     var pn = photosOf(c).length;
     var bubbles = st.m.map(function (m, i) {
@@ -1695,11 +1748,11 @@
   }
 
   function pushMsg(c, m) {
-    var st = load('xn.chat.' + c.id, { m: [] });
+    var st = chatOf(c);
     m.ts = m.ts || nowHM();
     st.m.push(m);
     if (st.m.length > 200) st.m = st.m.slice(-200);
-    save('xn.chat.' + c.id, st);
+    save(chatKey(c), st);
     return st.m.length - 1;
   }
 
@@ -1826,19 +1879,15 @@
   var chatSeq = 0;
   var CHAT_AI_TIMEOUT = 26000;
 
-  /* 대화 문맥 — 지금 언어와 다른 문자(예: 지난 한국어 세션)로 된 말풍선은 문맥에서 뺍니다.
+  /* 대화 문맥 — 지금 언어와 다른 문자(예: 다른 언어 세션)로 된 말풍선은 문맥에서 뺍니다.
      모델이 그 언어로 답해 버리는 것을 막기 위해서입니다. */
-  function otherScript(t) {
-    if (LANG === 'ko') return false;
-    return /[\uac00-\ud7a3]/.test(t);
-  }
   function chatHistoryOf(st, maxN) {
     var arr = (st && st.m) || [];
     var out = [];
     for (var i = arr.length - 1; i >= 0 && out.length < (maxN || 14); i--) {
       var m = arr[i];
       if (!m || m.img || !m.t) continue;
-      if (otherScript(String(m.t))) continue;
+      if (isWrongLang(String(m.t), LANG)) continue;
       out.unshift({ role: m.r === 'me' ? 'user' : 'assistant', content: String(m.t).slice(0, 350) });
     }
     return out;
@@ -1870,7 +1919,7 @@
   function scriptedReply(c, txt, seq) {
     var st = chatOf(c);
     var reply = composeReply(c, txt, st);
-    save('xn.chat.' + c.id, st);
+    save(chatKey(c), st);
     typing(true);
     clearTimeout(chatTimer);
     var base = 700 + Math.min(1300, txt.length * 45);
@@ -2010,6 +2059,11 @@
 
     function addSentence(text, n) {
       if (seq !== chatSeq || done || !text) return;
+      /* 현재 언어와 다른 문자로 온 문장은 말풍선으로 내보내지 않습니다. */
+      if (!scriptOK(String(text), LANG)) {
+        dbg('chat', { cast: c.id, kind: 'drop_wrong_lang', t: String(text).slice(0, 80) });
+        return;
+      }
       if (!firstAt) firstAt = xnNow();
       if (msgIdx < 0) {
         typing(false);
@@ -2019,7 +2073,7 @@
       }
       acc = acc ? (acc + ' ' + text) : text;
       var st = chatOf(c);
-      if (st.m[msgIdx]) { st.m[msgIdx].t = acc; save('xn.chat.' + c.id, st); }
+      if (st.m[msgIdx]) { st.m[msgIdx].t = acc; save(chatKey(c), st); }
       renderChat();
       if (VOICE_ON) { ttsAt = xnNow(); pushLiveSentence(c, text, msgIdx); }
       dbg('chat', { cast: c.id, kind: 'stream_sentence', i: n, at: Math.round(xnNow() - t0), t: text });
@@ -2027,14 +2081,17 @@
 
     function finish(reply, meta) {
       if (seq !== chatSeq || done) return;
+      var finalText = String(reply || acc || '').trim();
+      if (finalText && !scriptOK(finalText, LANG)) {
+        finalText = (acc && scriptOK(acc, LANG)) ? String(acc).trim() : '';
+      }
+      if (!finalText) { fail(new Error(acc ? 'wrong_lang' : 'empty_reply')); return; }
       done = true;
       typing(false);
-      var finalText = String(reply || acc || '').trim();
-      if (!finalText) { fail(new Error('empty_reply')); return; }
       if (msgIdx < 0) { herSay(c, finalText, false, false); }
       else {
         var st = chatOf(c);
-        if (st.m[msgIdx]) { st.m[msgIdx].t = finalText; save('xn.chat.' + c.id, st); }
+        if (st.m[msgIdx]) { st.m[msgIdx].t = finalText; save(chatKey(c), st); }
         renderChat();
       }
       dbg('chat', {
@@ -2057,6 +2114,7 @@
       /* 스트리밍이 안 되면 예전 비스트리밍 호출 → 그래도 안 되면 기존 대사 엔진 */
       chatAi(c, txt, history).then(function (r) {
         if (seq !== chatSeq) return;
+        if (!scriptOK(r.reply, LANG)) { scriptedReply(c, txt, seq); return; }
         typing(false);
         var iLine = herSay(c, r.reply, false, false);
         if (VOICE_ON && cur().id === c.id) {
@@ -2088,7 +2146,7 @@
       var phs = photosOf(c);
       var shot = phs[Math.floor(Math.random() * Math.min(phs.length, 2))] || phs[0];
       pushMsg(c, { r: 'her', t: ph.line });
-      var iLine = load('xn.chat.' + c.id, { m: [] }).m.length - 1;
+      var iLine = chatOf(c).m.length - 1;
       pushMsg(c, { r: 'her', img: shot.src, cap: ph.cap });
       renderChat();
       if (VOICE_ON) speak(c, [ph.line], [iLine], false, true);
@@ -2240,6 +2298,7 @@
   /* ═════════════════ boot ═════════════════ */
   function boot() {
     window.__XN_DEBUG = { voice: [], chat: [], video: [], version: XN.version || '', promptOf: videoPromptOf, castOf: byId };
+    migrateLegacyChats();
     ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
       document.addEventListener(ev, unlockAudio, true);
     });

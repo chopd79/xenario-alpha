@@ -8,7 +8,7 @@
 | en English | `i18n/xn-en.js` | `lang:en` | English_CalmWoman · English_Upbeat_Woman · Charming_Lady · Serene_Woman · English_Graceful_Lady |
 | ja 日本語 | `i18n/xn-ja.js` | `lang:ja` | Japanese_CalmLady · GracefulMaiden · KindLady · ColdQueen · DecisivePrincess |
 | zh 中文 | `i18n/xn-zh.js` | `lang:zh` | female-chengshu · female-shaonv · Gentle_Senior · IntellectualGirl · female-yujie |
-| vi Tiếng Việt | `i18n/xn-vi.js` | `lang:vi` | Vietnamese_kindhearted_girl (피치 −4…+4로 5인 구분) |
+| vi Tiếng Việt | `i18n/xn-vi.js` | `lang:vi` | Vietnamese_kindhearted_girl (좁은 피치 −2…+2와 속도로 5인 구분) |
 
 - 번역 데이터: `_i18n_build/`의 언어별 JSON(캐릭터 5인 · 시나리오 2종 · 채팅 뱅크)을 `scripts/xn_i18n_build.py`로 `i18n/xn-<lang>.js`에 굽습니다. 원본 `data.js`는 한국어 그대로 두고, 고른 언어만 위에 덮어씁니다(로드되는 번역 파일은 한 언어분).
 - UI 문구: `i18n/i18n.js`의 언어별 사전(약 135키) — 네비게이션·버튼·상태·모달·로딩/에러 메시지.
@@ -20,6 +20,7 @@ CAST 5인(서연·하린·지우·루나·채아)과 함께하는 인터랙티�
 - 공식 주소: https://xenario-alpha.vercel.app/
 - 미러: https://chopd79.github.io/xenario-alpha/
 - 구성: `index.html` · `styles.css` · `app.js` · `data.js` · `chatplus.js` · `voices.js` · `i18n/`(언어 부트스트랩·UI 사전·번역 데이터) · `assets/` (인물/장면 이미지, 5초 MP4 클립 + WebP 폴백, 사운드, 대화 음성 팩 5개(324문장, v0.2.1부터 1:1 채팅은 /api/tts 신경망 보이스 사용), 로고/파비콘)
+- v0.3.1: **1:1 대화 언어 분리 · 보이스 일관성 수정** — 대화 기록을 언어별 키(`xn.chat.<lang>.<castId>`)로 분리해 언어를 바꿔도 그 언어의 첫인사·대화만 보입니다(이전 단일 키 기록은 한국어만 `ko`로 옮기고 버림). AI 답변이 선택 언어와 다른 문자로 오면 말풍선으로 내보내지 않고 그 언어의 대사 엔진으로 폴백합니다(서버 `cleanReply`·`/api/chat` history 필터에서도 검사). `/api/tts` 는 텍스트 문자권으로 `lang` 을 한 번 더 보정(`detectLang`)하고, 스트리밍·완성본 모두 같은 모델(기본 `speech-2.8-hd`)을 써서 경로에 따라 음색이 바뀌지 않게 했습니다. 피치는 모든 언어 −2…+2 안으로 좁혔고, Web Speech 폴백도 현재 언어 음성으로 읽습니다.
 - v0.3.0: **5개국어 글로벌 업그레이드** — 언어 선택기(ko/en/ja/zh/vi) · UI·캐스트·시나리오·채팅 뱅크 전면 번역(`i18n/`) · `/api/chat`·`/api/tts` 에 `lang` 파라미터(언어별 페르소나·보이스·language_boost·캐시 키) · 추천 답변도 선택 언어로.
 - v0.2.2: **1:1 음성 대화 실시간화(문장 단위 스트리밍 파이프라이닝)** — AI 답변이 문장 단위로 흘러나오고(`POST /api/chat?stream=1`, `text/event-stream`), 첫 문장이 도착하는 즉시 그 문장만 `GET /api/tts?stream=1`로 보내 fal의 오디오 스트림(`fal-ai/minimax/speech-2.8-turbo`, mp3 바이트)을 받는 대로 브라우저에 흘려보냅니다. 첫 음성이 나오기까지 **중간값 4.2초 → 2.1초**(실측 8회 1.9~2.3초, 캐시된 문장 0.9초). 첫 문장은 `<audio src>`로 받는 즉시 재생, 다음 문장들은 도착하자마자 미리 받아(blob) 끊김 없이 이어 재생하며, 같은 문장은 서버·브라우저 캐시로 재과금 없이 재생됩니다. 캐릭터별 음색·속도·피치·감정(`lib/tts-casts.js`)은 그대로입니다. 스트리밍이 막힌 환경(미니앱 중계·구버전 백엔드·일부 브라우저)은 완성 JSON + 문장별 완성 MP3 → Web Speech 순서로 자동 폴백합니다.
 - v0.2.1: **1:1 채팅 전용 신경망 보이스(5인 각자 목소리)** — `POST /api/tts`(fal.ai `fal-ai/minimax/speech-2.8-hd`, 폴백 `speech-2.8-turbo`)가 캐스트별 한국어 전용 보이스(MiniMax `Korean_*`)로 말풍선을 읽어 줍니다. 서연 `Korean_CalmLady`(차분·낮음, speed .94/pitch -2) · 하린 `Korean_SassyGirl`(밝고 발랄, 1.04/0 · 감정 happy) · 지우 `Korean_CaringWoman`(따뜻·차분, .99/-2) · 루나 `Korean_WiseElf`(몽환·나른, .88/-1) · 채아 `Korean_ElegantPrincess`(단아·고아, .92/+2). 실측 F0 중앙값 189·302·241·216·258Hz로 5인이 구분되고, 생성 음성을 다시 받아써(wizper) 한국어 발음이 그대로 들리는 것을 확인했습니다. 다음 말풍선은 **메모리 캐시**(최대 26문장)로 재과금 없이 즉시 재생, 문장을 만드는 동안 버튼이 `🔊 준비 중`으로 바뀌고, 실패하면 그 문장만 Web Speech로 폴백합니다. iOS 자동재생을 위해 첫 터치에서 무음 프라이밍을 합니다.
@@ -56,7 +57,7 @@ CAST 5인(서연·하린·지우·루나·채아)과 함께하는 인터랙티�
 | `FAL_CHAT_MODEL_FALLBACK` | | 첫 모델 실패 시 재시도 모델 (기본 `google/gemini-3.8-flash`) |
 | `FAL_TTS_MODEL` | | `/api/tts` 기본 모델 (기본 `fal-ai/minimax/speech-2.8-hd`) |
 | `FAL_TTS_MODEL_FALLBACK` | | TTS 실패 시 재시도 모델 (기본 `fal-ai/minimax/speech-2.8-turbo`) |
-| `FAL_TTS_STREAM_MODEL` | | 스트리밍 TTS 모델 (기본 `fal-ai/minimax/speech-2.8-turbo`) — 첫 청크가 가장 빠름 |
+| `FAL_TTS_STREAM_MODEL` | | 스트리밍 TTS 모델 (기본은 `FAL_TTS_MODEL`·`speech-2.8-hd` 와 같은 모델) — 완성본과 같은 음색 유지를 위해 비워 둡니다 |
 | `XENARIO_API_TOKEN` | | 넣으면 `x-xenario-token` 헤더가 일치해야 통과(공개 엔드포인트 보호용) |
 
 ### 배포 3단계

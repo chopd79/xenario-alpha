@@ -39,9 +39,11 @@ function cachePut(key, val) {
   }
 }
 
-/* 스트리밍 전용 모델 — 첫 청크가 가장 빠른 turbo 를 씁니다(보이스·속도·피치·감정 설정은 동일). */
+/* 스트리밍 모델 — 완성본(기본 speech-2.8-hd)과 같은 모델을 씁니다.
+   예전에는 빠른 turbo 로 스트리밍하고 완성본은 hd 로 만들어, 같은 캐릭터라도 경로에 따라 음색이 달라졌습니다.
+   FAL_TTS_STREAM_MODEL 을 명시하면 그 값을 쓰고, 아니면 기본 모델(primary)을 그대로 따릅니다. */
 function streamModel() {
-  return String(process.env.FAL_TTS_STREAM_MODEL || 'fal-ai/minimax/speech-2.8-turbo').trim();
+  return String(process.env.FAL_TTS_STREAM_MODEL || models()[0]).trim();
 }
 
 function buildInput(cfg, text, model, boost) {
@@ -78,7 +80,7 @@ async function synth(model, cfg, text, ms, boost) {
   return out;
 }
 
-async function render(castId, cfg, text, boost) {
+async function render(castId, cfg, text, boost, lang) {
   var started = Date.now();
   var list = models();
   var last = null, lastModel = '';
@@ -106,6 +108,7 @@ async function render(castId, cfg, text, boost) {
             buf: got.buf,
             type: got.type,
             voice: cfg.voice_id,
+            lang: lang || 'ko',
             model: model,
             dur: d.duration_ms || 0,
             ms: Date.now() - started
@@ -248,12 +251,16 @@ module.exports = async function handler(req, res) {
     q.stream === '1' || q.stream === 1 || q.stream === 'true');
 
   var lang = casts.normLang(body.lang || q.lang || 'ko');
-  var c = casts.get(castId, lang);
-  if (!c) {
+  var pre = casts.get(castId, lang);
+  if (!pre) {
     return fal.json(res, 400, { ok: false, error: 'unknown_cast', message: 'cast는 seoyeon·harin·jiwoo·luna·chaea 중 하나여야 합니다.' });
   }
   var text = casts.prep(raw, MAX_TEXT);
   if (!text) return fal.json(res, 400, { ok: false, error: 'missing_text', message: 'text가 필요합니다.' });
+  /* lang 과 실제 텍스트의 문자권이 다르면 텍스트 기준 언어로 보정합니다.
+     (예전 언어 섞임 버그로 영어 문장에 ja 보이스·boost 가 붙어 발음이 깨지는 것을 서버에서도 막습니다.) */
+  var realLang = casts.detectLang(String(raw == null ? '' : raw), lang);
+  var c = casts.get(castId, realLang) || pre;
 
   var key = c.id + '|' + c.lang + '|' + text;
   var hit = CACHE.get(key);
@@ -279,7 +286,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (!PENDING.has(key)) {
-    PENDING.set(key, render(c.id, c.cfg, text, c.boost).then(function (out) {
+    PENDING.set(key, render(c.id, c.cfg, text, c.boost, c.lang).then(function (out) {
       cachePut(key, out);
       return out;
     }).finally(function () { PENDING.delete(key); }));
