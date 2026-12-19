@@ -17,6 +17,7 @@ var RUN_BASE = 'https://fal.run';
 var MAX_TEXT = 300;
 var BUDGET_MS = 15000;
 var STREAM_BUDGET_MS = 20000;
+var STREAM_FIRST_MS = 8000;   /* 첫 바이트가 이 안에 안 오면 스트리밍을 접고 완성본 경로로 넘깁니다. */
 var AUDIO_MS = 12000;
 var CACHE_MAX = 60;  /* 문장 단위로 잘라 부르므로 예전보다 많은 문장이 오갑니다. */
 
@@ -161,14 +162,17 @@ function sendAudio(res, hit) {
 
 /* ── 스트리밍 합성 ─────────────────────────────────────────────────────────
    fal 의 <모델>/stream 은 SSE 가 아니라 mp3 바이트를 그대로 흘려줍니다(first bytes: ID3, fffb).
-   받는 즉시 res.write 로 넘겨 브라우저가 첫 음절부터 재생하게 하고, 같은 문장은 캐시에 채워 둡니다. */
+   첫 바이트가 도착한 뒤에야 응답 헤더를 보냅니다 — 그 전에 실패하거나 STREAM_FIRST_MS 안에
+   첫 바이트가 오지 않으면 호출한 쪽이 같은 모델의 완성본 경로로 자연스럽게 넘어갑니다.
+   (헤더를 먼저 보내면 이후 실패 시 브라우저가 빈 200 을 받아 그 문장이 무음이 됩니다.)
+   응답은 no-store — 빈 응답이나 잘린 응답이 CDN/브라우저 캐시에 남지 않게 합니다. */
 async function streamSynthesis(cfg, text, key, res, started, boost, lang) {
   var model = streamModel();
   var input = buildInput(cfg, text, model, boost);
   delete input.output_format;   /* 스트리밍에서는 쓰지 않는 값 */
   var ctrl = new AbortController();
   var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, STREAM_BUDGET_MS);
-  var head = false;
+  var firstTimer = null;
   try {
     var r = await fetch(RUN_BASE + '/' + model + '/stream', {
       method: 'POST',
@@ -187,23 +191,37 @@ async function streamSynthesis(cfg, text, key, res, started, boost, lang) {
     }
     var type = r.headers.get('content-type') || 'audio/mpeg';
     if (!/^audio\//i.test(type)) type = 'audio/mpeg';
-    res.statusCode = 200;
-    res.setHeader('Content-Type', type);
-    res.setHeader('Cache-Control', 'public, max-age=604800');
-    res.setHeader('X-TTS-Voice', cfg.voice_id || '');
-    res.setHeader('X-TTS-Lang', lang || 'ko');
-    res.setHeader('X-TTS-Model', model);
-    res.setHeader('X-TTS-Stream', '1');
-    res.setHeader('X-Accel-Buffering', 'no');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    if (res.flushHeaders) { try { res.flushHeaders(); } catch (e) { } }
-    head = true;
-    var parts = [], total = 0, firstAt = 0;
-    for await (var chunk of r.body) {
-      var buf = Buffer.from(chunk);
-      if (!firstAt) firstAt = Date.now() - started;
-      parts.push(buf); total += buf.length;
-      try { res.write(buf); } catch (e) { break; }
+    firstTimer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, STREAM_FIRST_MS);
+    var parts = [], total = 0, firstAt = 0, headSent = false;
+    try {
+      for await (var chunk of r.body) {
+        var buf = Buffer.from(chunk);
+        if (!buf.length) continue;
+        if (!firstAt) {
+          firstAt = Date.now() - started;
+          clearTimeout(firstTimer);
+          res.statusCode = 200;
+          res.setHeader('Content-Type', type);
+          res.setHeader('Cache-Control', 'no-store');
+          res.setHeader('X-TTS-Voice', cfg.voice_id || '');
+          res.setHeader('X-TTS-Lang', lang || 'ko');
+          res.setHeader('X-TTS-Model', model);
+          res.setHeader('X-TTS-Stream', '1');
+          res.setHeader('X-Accel-Buffering', 'no');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          if (res.flushHeaders) { try { res.flushHeaders(); } catch (e) { } }
+          headSent = true;
+        }
+        parts.push(buf); total += buf.length;
+        try { res.write(buf); } catch (e) { break; }
+      }
+    } finally {
+      if (firstTimer) clearTimeout(firstTimer);
+    }
+    if (!headSent) {
+      var e0 = new Error('tts_stream_empty');
+      e0.model = model;
+      throw e0;   /* 첫 바이트 없음 → 헤더도 안 보냈으니 완성본 경로로 폴백 */
     }
     try { res.end(); } catch (e) { }
     if (total > 1200) {
@@ -215,7 +233,7 @@ async function streamSynthesis(cfg, text, key, res, started, boost, lang) {
     return { ok: total > 1200, bytes: total, first_ms: firstAt, ms: Date.now() - started, model: model };
   } finally {
     clearTimeout(timer);
-    if (!head) { /* 헤더를 보내기 전에 실패 → 호출한 쪽이 완성본 경로로 폴백합니다. */ }
+    if (firstTimer) clearTimeout(firstTimer);
   }
 }
 
