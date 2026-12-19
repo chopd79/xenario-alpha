@@ -454,6 +454,11 @@
     var c = String(code || '').toLowerCase();
     if (LANGS.some(function (l) { return l.code === c; })) {
       try { localStorage.setItem('xn.lang', c); } catch (e) { }
+      /* 주소에 ?lang=이 남아 있으면 그것이 저장값을 이기므로, 직접 고른 뒤에는 지웁니다. */
+      try {
+        var u = new URL(location.href);
+        if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(history.state, '', u.toString()); }
+      } catch (e) { }
       window.XN_LANG = c;
       location.reload();
     }
