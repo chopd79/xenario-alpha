@@ -3,6 +3,16 @@
    v0.1.2: 🎬 장면 영상 생성 → Vercel(fal.ai) 실시간 생성 연동 + 사전 제작 컷 폴백 */
 (function () {
   'use strict';
+  /* 런타임 오류 수집 — 콘솔 없이도 확인할 수 있게 남겨 둡니다(window.__XN_ERRS). */
+  window.__XN_ERRS = window.__XN_ERRS || [];
+  try {
+    window.addEventListener('error', function (e) {
+      try { window.__XN_ERRS.push({ msg: String(e.message || ''), src: String(e.filename || ''), line: e.lineno || 0 }); } catch (_) { }
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      try { window.__XN_ERRS.push({ msg: 'rejection: ' + String((e.reason && e.reason.message) || e.reason || '') }); } catch (_) { }
+    });
+  } catch (_) { }
 
   var XND = XNI.data();
   var CH = XND.chars;
