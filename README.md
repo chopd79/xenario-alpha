@@ -1,10 +1,12 @@
 # XENARIO Alpha Test — 웹 데모
 
-**v0.3.0 · 5개국어(한국어 · English · 日本語 · 中文 · Tiếng Việt)** — 헤더 오른쪽 언어 선택기에서 고르면 UI·캐스트·시나리오·1:1 대화·음성까지 그 언어로 바뀌고, 선택은 `localStorage(xn.lang)`에 남습니다. `?lang=en` 처럼 주소로도 지정할 수 있습니다.
+**v0.3.2 · 6인 캐스트 · 5개국어(한국어 · English · 日本語 · 中文 · Tiếng Việt)** — 헤더 오른쪽 언어 선택기에서 고르면 UI·캐스트·시나리오·1:1 대화·음성까지 그 언어로 바뀌고, 선택은 `localStorage(xn.lang)`에 남습니다. `?lang=en` 처럼 주소로도 지정할 수 있습니다.
+
+> **v0.3.2 — 실제 IP 테스트 캐스트 '석주' 추가**: 영화감독·바이커(할리 스타일 오토바이 + 검은 가죽 재킷, 체격 큰 건장한 스타일) 캐릭터. 강석주 대표님 실제 얼굴 기반 실사 사진 6장(`cast-seokju-1~6.jpg`) + 장면 스틸(`scene-seokju.jpg`), 6화 시나리오 「라스트 테이크」(촬영 현장·심야 편집실·빗길 라이딩·심야 바·새벽 라스트 테이크), 1:1 대화 뱅크 66문장. 1:1 대화 음성은 Fish Audio 클로닝 모델(`XENARIO Seokju`, reference `c842598a324a440f8b751842849b2efc`, s3-pro)로 생성한 `assets/voice/pack-seokju.mp3`(66문장, 24kHz 모노 40kbps)를 `voices.js`에 초 단위로 매핑했고, `data.js`의 `voicePack: true` 캐스트는 1:1 채팅에서도 사전 녹음 팩(실제 클로닝 목소리)을 먼저 재생합니다. 실시간 AI 답변(팩에 없는 문장)은 `/api/tts` → `FISH_API_KEY`가 Vercel 환경변수에 있으면 Fish Audio 클로닝(s3-pro), 없으면 MiniMax `Korean_ConfidentBoss`로 폴백합니다. `/api/chat` 페르소나는 5개국어. 석주 콘텐츠(프로필·시나리오·대화)는 한국어 원문만 제공되며 다른 언어 화면에서는 한국어 원문으로 표시됩니다.
 
 | 언어 | 화면 | 대화 LLM | 음성(TTS) |
 | --- | --- | --- | --- |
-| ko 한국어 | `data.js` 원본 | `lang:ko` | `lib/tts-casts.js` Korean_* 5인 보이스 |
+| ko 한국어 | `data.js` 원본 | `lang:ko` | `lib/tts-casts.js` Korean_* 6인 보이스 (석주는 Fish Audio 클로닝 우선) |
 | en English | `i18n/xn-en.js` | `lang:en` | English_CalmWoman · English_Upbeat_Woman · Charming_Lady · Serene_Woman · English_Graceful_Lady |
 | ja 日本語 | `i18n/xn-ja.js` | `lang:ja` | Japanese_CalmLady · GracefulMaiden · KindLady · ColdQueen · DecisivePrincess |
 | zh 中文 | `i18n/xn-zh.js` | `lang:zh` | female-chengshu · female-shaonv · Gentle_Senior · IntellectualGirl · female-yujie |
@@ -14,7 +16,7 @@
 - UI 문구: `i18n/i18n.js`의 언어별 사전(약 135키) — 네비게이션·버튼·상태·모달·로딩/에러 메시지.
 - 언어를 바꾸면 `location.reload()`로 그 언어 데이터를 다시 읽습니다(해시 라우팅이라 보던 화면 유지).
 
-CAST 5인(서연·하린·지우·루나·채아)과 함께하는 인터랙티브 시나리오 플레이 · 1:1 채팅 · 장면 생성 보관함의 웹 데모입니다.
+CAST 6인(서연·하린·지우·루나·채아·석주)과 함께하는 인터랙티브 시나리오 플레이 · 1:1 채팅 · 장면 생성 보관함의 웹 데모입니다.
 등장인물과 사건은 모두 허구이며, 생성 이미지·영상은 사전 제작 컷으로 렌더링됩니다.
 
 - 공식 주소: https://xenario-alpha.vercel.app/

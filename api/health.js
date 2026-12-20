@@ -36,6 +36,8 @@ module.exports = async function handler(req, res) {
       languages: ['ko', 'en', 'ja', 'zh', 'vi'],
       language_boost: require('../lib/tts-casts').BOOST,
       voices: require('../lib/tts-casts').list('ko'),
+      fish_configured: !!process.env.FISH_API_KEY,
+      fish_voices: { seokju: 'XENARIO Seokju (s3-pro)' },
       voices_by_lang: {
         ko: require('../lib/tts-casts').list('ko'),
         en: require('../lib/tts-casts').list('en'),

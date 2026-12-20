@@ -1144,7 +1144,8 @@
     harin: { rate: 1.06, pitch: 1.18 },
     jiwoo: { rate: 1.0, pitch: 1.0 },
     luna: { rate: 0.97, pitch: 1.06 },
-    chaea: { rate: 0.9, pitch: 1.12 }
+    chaea: { rate: 0.9, pitch: 1.12 },
+    seokju: { rate: 0.95, pitch: 0.72 }
   };
   function dbg(kind, obj) {
     try {
@@ -1413,6 +1414,7 @@
     if (lv.next >= lv.items.length) return;   /* 아직 다음 문장이 오지 않음 */
     var it = lv.items[lv.next];
     lv.busy = true;
+    lvCur = lv;
     markVoice(lv.idx == null ? null : lv.idx);
     var proceed = function () {
       if (liveVoice !== lv) return;
@@ -1421,6 +1423,7 @@
       if (lv.next >= lv.items.length) { markVoice(null); dbg('voice', { cast: lv.c && lv.c.id, kind: 'live_done', sentences: lv.items.length }); }
       livePump();
     };
+    if (it.pack) return playPackLive(it, proceed);
     if (it.ready && it.blob) return playLiveItem(it, proceed);
     if (it.promise) {
       /* 미리 받아 둔 오디오를 기다리되, 너무 늦으면(서버 콜드스타트 등) 스트림 주소로 바로 재생합니다. */
@@ -1438,15 +1441,45 @@
     playLiveItem(it, proceed);
   }
 
+  /* voicePack 캐스트(석주) — 문장이 사전 녹음 팩(실제 클로닝 목소리)에 있으면 그 팩 구간을 재생합니다.
+     팩에 없는 문장(실시간 AI 답변 등)만 /api/tts 신경망 음성으로 넘어갑니다. */
+  function playPackLive(it, cb) {
+    var a = audioCtx();
+    var done = false;
+    var end = function () {
+      if (done) return; done = true;
+      dbg('voice', { cast: it.c.id, text: it.text, src: it.pack.p, start: +(it.pack.s || 0).toFixed(2), dur: +(it.pack.d || 0).toFixed(2), kind: 'mp3' });
+      cb();
+    };
+    if (!a || !it.pack || !it.pack.p) { webSay(it.c, it.text, null, end); return; }
+    if (a.state === 'suspended') { try { a.resume(); } catch (e) { } }
+    loadBuf(it.pack.p).then(function (buf) {
+      if (liveVoice !== lvCur) { cb(); return; }
+      var src = a.createBufferSource();
+      src.buffer = buf; src.connect(a.destination);
+      voiceSrcNode = src;
+      src.onended = end;
+      try { src.start(0, it.pack.s || 0, it.pack.d || undefined); }
+      catch (e) { try { src.start(0); } catch (e2) { end(); } }
+    }, function () {
+      /* 팩을 읽지 못하면 신경망 음성으로 폴백 */
+      it.pack = null; it.url = ttsStreamUrl(it.c, it.text);
+      if (!it.url) { webSay(it.c, it.text, null, cb); return; }
+      playLiveItem(it, cb);
+    });
+  }
+  var lvCur = null;
+
   /* 문장 하나를 큐에 넣고, 놀고 있으면 바로 재생을 시작합니다. */
   function pushLiveSentence(c, text, idx) {
     if (!liveVoice) startLiveVoice(c, idx);
     var lv = liveVoice;
     if (lv && idx != null) lv.idx = idx;
-    var it = { c: c, text: text, url: ttsStreamUrl(c, text) };
+    var pk = c.voicePack ? voiceSrc(c, text) : null;
+    var it = { c: c, text: text, url: pk ? '' : ttsStreamUrl(c, text), pack: pk || null };
     lv.items.push(it);
     /* 첫 문장은 브라우저가 스트림을 받는 즉시 재생하고, 그다음 문장부터 미리 받아 둡니다. */
-    if (lv.items.length > 1) prefetchLive(it);
+    if (lv.items.length > 1 && !it.pack) prefetchLive(it);
     livePump();
   }
 
@@ -1645,7 +1678,8 @@
     var token = voiceToken;
     for (var k = 0; k < lines.length; k++) {
       var text = lines[k]; if (!text) continue;
-      var ent = forceNeural ? null : voiceSrc(c, text);
+      /* voicePack 캐스트(석주)는 사전 녹음한 실제 클로닝 팩을 먼저 재생합니다. 기존 5인은 그대로 신경망 음성. */
+      var ent = (forceNeural && !c.voicePack) ? null : voiceSrc(c, text);
       var url = ent && ent.p ? ent.p : ent;
       voiceQueue.push({
         c: c, text: text, url: url, kind: ent ? 'mp3' : 'neural',
@@ -1659,11 +1693,11 @@
 
   /* ═════════════════ chat ═════════════════ */
   var HEY = {
-    ko: { seoyeon: '형사님', harin: '선배', jiwoo: '선생님', luna: '손님', chaea: '공자님' },
-    en: { seoyeon: 'Detective', harin: 'Sunbae', jiwoo: 'Doctor', luna: 'Customer', chaea: 'Scholar' },
-    ja: { seoyeon: '刑事さん', harin: '先輩', jiwoo: '先生', luna: '客', chaea: '公子' },
-    zh: { seoyeon: '刑警先生', harin: '前辈', jiwoo: '老师', luna: '客人', chaea: '公子' },
-    vi: { seoyeon: 'anh cảnh sát', harin: 'tiền bối', jiwoo: 'bác sĩ', luna: 'khách', chaea: 'công tử' }
+    ko: { seoyeon: '형사님', harin: '선배', jiwoo: '선생님', luna: '손님', chaea: '공자님', seokju: '작가님' },
+    en: { seoyeon: 'Detective', harin: 'Sunbae', jiwoo: 'Doctor', luna: 'Customer', chaea: 'Scholar', seokju: 'Writer' },
+    ja: { seoyeon: '刑事さん', harin: '先輩', jiwoo: '先生', luna: '客', chaea: '公子', seokju: '作家さん' },
+    zh: { seoyeon: '刑警先生', harin: '前辈', jiwoo: '老师', luna: '客人', chaea: '公子', seokju: '编剧' },
+    vi: { seoyeon: 'anh cảnh sát', harin: 'tiền bối', jiwoo: 'bác sĩ', luna: 'khách', chaea: 'công tử', seokju: 'nhà biên kịch' }
   };
   function heyOf(c) { var m = HEY[LANG] || HEY.ko; return m[c.id] || c.name; }
   function plusOf(c) { return (XND.chatplus || {})[c.id] || { ask: [], short: [], sad: [], happy: [], angry: [], bridge: [], question: [], name: [], topic: [], bye: [], hi: [] }; }

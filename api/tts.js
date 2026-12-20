@@ -1,6 +1,7 @@
 'use strict';
 /* POST /api/tts — XENARIO 캐스트별 신경망 보이스 (fal.ai → MiniMax Speech 2.8)
-   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea', text: '…', lang?: 'ko'|'en'|'ja'|'zh'|'vi', diag?: 1, stream?: 1 }
+   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea'|'seokju', text: '…', lang?: 'ko'|'en'|'ja'|'zh'|'vi', diag?: 1, stream?: 1 }
+   - seokju(한국어)는 FISH_API_KEY 환경변수가 있으면 Fish Audio 클로닝 모델(s3-pro)로 먼저 읽고, 없거나 실패하면 아래 MiniMax 경로로 넘어갑니다.
    - lang 에 맞춰 그 언어의 보이스·language_boost 로 읽습니다(기본 ko). 캐시 키에도 lang 이 들어갑니다.
    - stream=1 (또는 ?stream=1): fal 의 /stream 엔드포인트가 주는 MP3 바이트를 받는 즉시 브라우저로 흘려보냅니다
      (첫 소리 ~0.7초, 예전 완성본 대기 3~6초 → 실시간 대화용). 만든 오디오는 서버 캐시에도 채워 둡니다.
@@ -146,6 +147,42 @@ async function audioBytes(url) {
   }
 }
 
+/* Fish Audio 클로닝 보이스(석주) — Vercel 환경변수 FISH_API_KEY 가 있을 때만 씁니다.
+   키 값은 응답·로그·오류에 싣지 않으며, 키가 없거나 실패하면 null → 기존 fal(MiniMax) 경로로 폴백. */
+async function fishSynthesis(fish, text, lang) {
+  var fkey = String(process.env.FISH_API_KEY || '').trim();
+  if (!fkey || !fish || !fish.ref) return null;
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, BUDGET_MS);
+  var started = Date.now();
+  try {
+    var r = await fetch('https://api.fish.audio/v1/tts', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + fkey,
+        'Content-Type': 'application/json',
+        'model': fish.model || 's3-pro'
+      },
+      body: JSON.stringify({
+        text: text, reference_id: fish.ref, format: 'mp3', mp3_bitrate: 192,
+        sample_rate: 44100, normalize: true
+      }),
+      signal: ctrl.signal
+    });
+    if (!r.ok) return null;
+    var buf = Buffer.from(await r.arrayBuffer());
+    if (!buf || buf.length < 1200) return null;
+    return {
+      buf: buf, type: 'audio/mpeg', voice: 'fish-' + String(fish.ref).slice(0, 8),
+      lang: lang || 'ko', model: fish.model || 's3-pro', dur: 0, ms: Date.now() - started
+    };
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function sendAudio(res, hit) {
   res.statusCode = 200;
   res.setHeader('Content-Type', hit.type || 'audio/mpeg');
@@ -271,7 +308,7 @@ module.exports = async function handler(req, res) {
   var lang = casts.normLang(body.lang || q.lang || 'ko');
   var pre = casts.get(castId, lang);
   if (!pre) {
-    return fal.json(res, 400, { ok: false, error: 'unknown_cast', message: 'cast는 seoyeon·harin·jiwoo·luna·chaea 중 하나여야 합니다.' });
+    return fal.json(res, 400, { ok: false, error: 'unknown_cast', message: 'cast는 seoyeon·harin·jiwoo·luna·chaea·seokju 중 하나여야 합니다.' });
   }
   var text = casts.prep(raw, MAX_TEXT);
   if (!text) return fal.json(res, 400, { ok: false, error: 'missing_text', message: 'text가 필요합니다.' });
@@ -286,6 +323,23 @@ module.exports = async function handler(req, res) {
     if (diag) return fal.json(res, 200, { ok: true, cast: c.id, lang: c.lang, voice: hit.voice, model: hit.model, duration_ms: hit.dur, bytes: hit.buf.length, cached: true });
     res.setHeader('X-TTS-Cache', 'hit');
     return sendAudio(res, hit);
+  }
+
+  /* Fish Audio 클로닝 보이스(석주·한국어) — FISH_API_KEY 가 있으면 fal 보다 먼저 시도합니다. */
+  if (c.fish && c.lang === 'ko' && process.env.FISH_API_KEY) {
+    var madeF = await fishSynthesis(c.fish, text, c.lang);
+    if (madeF) {
+      madeF.lang = c.lang;
+      cachePut(key, madeF);
+      if (diag) {
+        return fal.json(res, 200, {
+          ok: true, cast: c.id, lang: c.lang, voice: madeF.voice, model: madeF.model,
+          duration_ms: madeF.dur, ms: madeF.ms, bytes: madeF.buf.length, cached: false, engine: 'fish'
+        });
+      }
+      res.setHeader('X-TTS-Engine', 'fish');
+      return sendAudio(res, madeF);
+    }
   }
 
   /* 스트리밍: 첫 음절부터 흘려보내고, 실패하면(헤더 전) 아래 완성본 경로로 이어서 만듭니다. */

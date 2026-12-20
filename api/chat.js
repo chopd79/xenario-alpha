@@ -1,6 +1,6 @@
 'use strict';
 /* POST /api/chat — XENARIO 1:1 실시간 일상대화 (fal.ai → openrouter LLM)
-   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea', message: '…', history: [{ role, content }], lang?: 'ko'|'en'|'ja'|'zh'|'vi', stream?: 1 }
+   body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea'|'seokju', message: '…', history: [{ role, content }], lang?: 'ko'|'en'|'ja'|'zh'|'vi', stream?: 1 }
    - lang 을 주면 그 언어의 페르소나·대화 규칙으로, 그 언어로만 답합니다(기본 ko). 추천 답변(suggestions)도 그 언어입니다.
    - FAL_KEY는 Vercel 환경변수에서만 읽습니다. 키 값은 응답·로그·오류에 싣지 않습니다.
    - stream=1 (또는 ?stream=1): text/event-stream 으로 문장이 완성되는 즉시 흘려보냅니다.
@@ -235,7 +235,7 @@ module.exports = async function handler(req, res) {
   var castId = String(body.cast || '').trim();
   var cast = personas.get(castId, lang);
   if (!cast) {
-    return fal.json(res, 400, { ok: false, error: 'unknown_cast', message: 'cast는 seoyeon·harin·jiwoo·luna·chaea 중 하나여야 합니다.' });
+    return fal.json(res, 400, { ok: false, error: 'unknown_cast', message: 'cast는 seoyeon·harin·jiwoo·luna·chaea·seokju 중 하나여야 합니다.' });
   }
   var message = cleanText(body.message, MAX_MESSAGE);
   if (!message) return fal.json(res, 400, { ok: false, error: 'missing_message', message: 'message가 필요합니다.' });
