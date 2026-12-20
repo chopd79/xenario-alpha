@@ -1,18 +1,20 @@
 # XENARIO Alpha Test — 웹 데모
 
-**v0.3.2 · 6인 캐스트 · 5개국어(한국어 · English · 日本語 · 中文 · Tiếng Việt)** — 헤더 오른쪽 언어 선택기에서 고르면 UI·캐스트·시나리오·1:1 대화·음성까지 그 언어로 바뀌고, 선택은 `localStorage(xn.lang)`에 남습니다. `?lang=en` 처럼 주소로도 지정할 수 있습니다.
+**v0.3.3 · 6인 캐스트 · 5개국어(한국어 · English · 日本語 · 中文 · Tiếng Việt)** — 헤더 오른쪽 언어 선택기에서 고르면 UI·캐스트·시나리오·1:1 대화·음성까지 그 언어로 바뀌고, 선택은 `localStorage(xn.lang)`에 남습니다. `?lang=en` 처럼 주소로도 지정할 수 있습니다.
 
-> **v0.3.2 — 실제 IP 테스트 캐스트 '석주' 추가**: 영화감독·바이커(할리 스타일 오토바이 + 검은 가죽 재킷, 체격 큰 건장한 스타일) 캐릭터. 강석주 대표님 실제 얼굴 기반 실사 사진 6장(`cast-seokju-1~6.jpg`) + 장면 스틸(`scene-seokju.jpg`), 6화 시나리오 「라스트 테이크」(촬영 현장·심야 편집실·빗길 라이딩·심야 바·새벽 라스트 테이크), 1:1 대화 뱅크 66문장. 1:1 대화 음성은 Fish Audio 클로닝 모델(`XENARIO Seokju`, reference `c842598a324a440f8b751842849b2efc`, s3-pro)로 생성한 `assets/voice/pack-seokju.mp3`(66문장, 24kHz 모노 40kbps)를 `voices.js`에 초 단위로 매핑했고, `data.js`의 `voicePack: true` 캐스트는 1:1 채팅에서도 사전 녹음 팩(실제 클로닝 목소리)을 먼저 재생합니다. 실시간 AI 답변(팩에 없는 문장)은 `/api/tts` → `FISH_API_KEY`가 Vercel 환경변수에 있으면 Fish Audio 클로닝(s3-pro), 없으면 MiniMax `Korean_ConfidentBoss`로 폴백합니다. `/api/chat` 페르소나는 5개국어. 석주 콘텐츠(프로필·시나리오·대화)는 한국어 원문만 제공되며 다른 언어 화면에서는 한국어 원문으로 표시됩니다.
+> **v0.3.3 — 석주 4개국어 번역 추가**: '석주'의 프로필·사진 6장 캡션·태그·시나리오 「라스트 테이크」 6화(제목·장면·대사·선택지·엔딩 3종)·1:1 채팅 인사말·추천 질문·규칙·사진 대사·채팅 뱅크(chatplus)를 en·ja·zh·vi 4개국어로 번역해 `i18n/xn-<lang>.js`에 추가. 이름·호칭·톤은 `lib/chat-personas.js` 페르소나와 맞췄고(Seokju / ソクジュ / 石柱 / Seokju · Writer / 作家さん / 编剧 / nhà biên kịch), 외국어 화면에서 석주의 대사는 한국어 음성 팩(`pack-seokju.mp3`, 한국어 문장 전용)을 타지 않고 선택 언어의 `/api/tts` 신경망 보이스로 재생됩니다(한국어는 종전대로 클로닝 팩 우선). 정적 자산 쿼리 v0308.
+
+> **v0.3.2 — 실제 IP 테스트 캐스트 '석주' 추가**: 영화감독·바이커(할리 스타일 오토바이 + 검은 가죽 재킷, 체격 큰 건장한 스타일) 캐릭터. 강석주 대표님 실제 얼굴 기반 실사 사진 6장(`cast-seokju-1~6.jpg`) + 장면 스틸(`scene-seokju.jpg`), 6화 시나리오 「라스트 테이크」(촬영 현장·심야 편집실·빗길 라이딩·심야 바·새벽 라스트 테이크), 1:1 대화 뱅크 66문장. 1:1 대화 음성은 Fish Audio 클로닝 모델(`XENARIO Seokju`, reference `c842598a324a440f8b751842849b2efc`, s3-pro)로 생성한 `assets/voice/pack-seokju.mp3`(66문장, 24kHz 모노 40kbps)를 `voices.js`에 초 단위로 매핑했고, `data.js`의 `voicePack: true` 캐스트는 1:1 채팅에서도 사전 녹음 팩(실제 클로닝 목소리)을 먼저 재생합니다. 실시간 AI 답변(팩에 없는 문장)은 `/api/tts` → `FISH_API_KEY`가 Vercel 환경변수에 있으면 Fish Audio 클로닝(s3-pro), 없으면 MiniMax `Korean_ConfidentBoss`로 폴백합니다. `/api/chat` 페르소나는 5개국어. 석주 콘텐츠(프로필·시나리오·대화)도 v0.3.3부터 4개국어(en·ja·zh·vi)로 번역되어 표시됩니다.
 
 | 언어 | 화면 | 대화 LLM | 음성(TTS) |
 | --- | --- | --- | --- |
 | ko 한국어 | `data.js` 원본 | `lang:ko` | `lib/tts-casts.js` Korean_* 6인 보이스 (석주는 Fish Audio 클로닝 우선) |
-| en English | `i18n/xn-en.js` | `lang:en` | English_CalmWoman · English_Upbeat_Woman · Charming_Lady · Serene_Woman · English_Graceful_Lady |
-| ja 日本語 | `i18n/xn-ja.js` | `lang:ja` | Japanese_CalmLady · GracefulMaiden · KindLady · ColdQueen · DecisivePrincess |
-| zh 中文 | `i18n/xn-zh.js` | `lang:zh` | female-chengshu · female-shaonv · Gentle_Senior · IntellectualGirl · female-yujie |
-| vi Tiếng Việt | `i18n/xn-vi.js` | `lang:vi` | Vietnamese_kindhearted_girl (좁은 피치 −2…+2와 속도로 5인 구분) |
+| en English | `i18n/xn-en.js` | `lang:en` | English_CalmWoman · English_Upbeat_Woman · Charming_Lady · Serene_Woman · English_Graceful_Lady · English_Trustworthy_Man(석주) |
+| ja 日本語 | `i18n/xn-ja.js` | `lang:ja` | Japanese_CalmLady · GracefulMaiden · KindLady · ColdQueen · DecisivePrincess · Japanese_IntellectualSenior(석주) |
+| zh 中文 | `i18n/xn-zh.js` | `lang:zh` | female-chengshu · female-shaonv · Gentle_Senior · IntellectualGirl · female-yujie · Chinese (Mandarin)_Reliable_Executive(석주) |
+| vi Tiếng Việt | `i18n/xn-vi.js` | `lang:vi` | Vietnamese_kindhearted_girl (좁은 피치 −2…+2와 속도로 6인 구분, 석주는 피치 −2) |
 
-- 번역 데이터: `_i18n_build/`의 언어별 JSON(캐릭터 5인 · 시나리오 2종 · 채팅 뱅크)을 `scripts/xn_i18n_build.py`로 `i18n/xn-<lang>.js`에 굽습니다. 원본 `data.js`는 한국어 그대로 두고, 고른 언어만 위에 덮어씁니다(로드되는 번역 파일은 한 언어분).
+- 번역 데이터: `_i18n_build/`의 언어별 JSON(캐릭터 5인 · 시나리오 2종 · 채팅 뱅크, 그리고 v0.3.3에서 추가한 석주 `{lang}-char5.json`·`{lang}-chatplus-seokju.json`)을 `i18n/xn-<lang>.js`에 굽습니다. 원본 `data.js`는 한국어 그대로 두고, 고른 언어만 위에 덮어씁니다(로드되는 번역 파일은 한 언어분).
 - UI 문구: `i18n/i18n.js`의 언어별 사전(약 135키) — 네비게이션·버튼·상태·모달·로딩/에러 메시지.
 - 언어를 바꾸면 `location.reload()`로 그 언어 데이터를 다시 읽습니다(해시 라우팅이라 보던 화면 유지).
 
