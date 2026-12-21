@@ -1571,7 +1571,10 @@
     });
   }
   function voiceSrc(c, text) {
-    var m = (window.XN_VOICES || {})[c.id] || {};
+    /* 외국어(en·ja·zh·vi)로 보는 중에는 그 언어 전용 팩(석주)을 먼저 찾습니다.
+       없으면 기존 한국어 팩(다른 캐스트 시나리오용)을 그대로 봅니다. */
+    var all = window.XN_VOICES || {};
+    var m = (LANG !== 'ko' && all[c.id + ':' + LANG]) ? all[c.id + ':' + LANG] : (all[c.id] || {});
     return m[text] || (c.voices && c.voices[text]) || null;
   }
   function loadBuf(url) {

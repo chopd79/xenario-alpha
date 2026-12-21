@@ -1,13 +1,14 @@
 'use strict';
-/* POST /api/tts — XENARIO 캐스트별 신경망 보이스 (fal.ai → MiniMax Speech 2.8)
+/* POST /api/tts — XENARIO 캐스트별 신경망 보이스 (Fish Audio → fal.ai MiniMax Speech 2.8)
    body: { cast: 'seoyeon'|'harin'|'jiwoo'|'luna'|'chaea'|'seokju', text: '…', lang?: 'ko'|'en'|'ja'|'zh'|'vi', diag?: 1, stream?: 1 }
-   - seokju(한국어)는 FISH_API_KEY 환경변수가 있으면 Fish Audio 클로닝 모델(s3-pro)로 먼저 읽고, 없거나 실패하면 아래 MiniMax 경로로 넘어갑니다.
+   - seokju 는 FISH_API_KEY 환경변수가 있으면 ko·en·ja·zh·vi 모든 언어에서 Fish Audio 클로닝 모델(s3-pro)로 먼저 읽고,
+     키가 없거나 실패하면 아래 MiniMax 경로로 넘어갑니다.
    - lang 에 맞춰 그 언어의 보이스·language_boost 로 읽습니다(기본 ko). 캐시 키에도 lang 이 들어갑니다.
-   - stream=1 (또는 ?stream=1): fal 의 /stream 엔드포인트가 주는 MP3 바이트를 받는 즉시 브라우저로 흘려보냅니다
+   - stream=1 (또는 ?stream=1): Fish Audio(cloned) 또는 fal 의 /stream 엔드포인트가 주는 MP3 바이트를 받는 즉시 브라우저로 흘려보냅니다
      (첫 소리 ~0.7초, 예전 완성본 대기 3~6초 → 실시간 대화용). 만든 오디오는 서버 캐시에도 채워 둡니다.
      GET /api/tts?cast=…&text=…&stream=1 로도 부를 수 있어 <audio src> 로 바로 재생할 수 있습니다.
-   - FAL_KEY는 Vercel 환경변수에서만 읽고, 키 값은 응답·로그·오류에 싣지 않습니다.
-   - 성공: 200 audio/mpeg (본문=MP3). diag=1 이면 200 JSON(오디오 URL·길이·모델·지연).
+   - FAL_KEY·FISH_API_KEY는 Vercel 환경변수에서만 읽고, 키 값은 응답·로그·오류에 싣지 않습니다.
+   - 성공: 200 audio/mpeg (본문=MP3). diag=1 이면 200 JSON(오디오 URL·길이·모델·지연·engine).
    - 실패: 502 JSON { ok:false, error, fal_status, detail } → 클라이언트는 Web Speech로 폴백.
    - 같은 문장은 인스턴스 메모리 캐시로 재과금 없이 돌려줍니다(클라이언트도 캐시). */
 
@@ -148,25 +149,43 @@ async function audioBytes(url) {
 }
 
 /* Fish Audio 클로닝 보이스(석주) — Vercel 환경변수 FISH_API_KEY 가 있을 때만 씁니다.
+   ko·en·ja·zh·vi 다섯 언어 모두 같은 클로닝 모델(reference_id)로 읽습니다.
    키 값은 응답·로그·오류에 싣지 않으며, 키가 없거나 실패하면 null → 기존 fal(MiniMax) 경로로 폴백. */
+var FISH_URL = 'https://api.fish.audio/v1/tts';
+var FISH_BYTES_PER_MS = 24;   /* 192 kbps mp3 → 24 byte/ms (길이 추정용) */
+
+function fishBody(fish, text, lang) {
+  var tag = (casts.FISH_LANG && casts.FISH_LANG[lang]) || lang || 'ko';
+  return {
+    text: text,
+    reference_id: fish.ref,
+    format: 'mp3',
+    mp3_bitrate: 192,
+    sample_rate: 44100,
+    normalize: true,
+    language: tag,
+    /* 실시간 대화용 저지연 모드 — s3-pro 가 더 작은 단위로 먼저 소리를 냅니다. */
+    latency: 'low',
+    chunk_length: 150
+  };
+}
+
 async function fishSynthesis(fish, text, lang) {
   var fkey = String(process.env.FISH_API_KEY || '').trim();
   if (!fkey || !fish || !fish.ref) return null;
+  var model = fish.model || 's3-pro';
   var ctrl = new AbortController();
   var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, BUDGET_MS);
   var started = Date.now();
   try {
-    var r = await fetch('https://api.fish.audio/v1/tts', {
+    var r = await fetch(FISH_URL, {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + fkey,
         'Content-Type': 'application/json',
-        'model': fish.model || 's3-pro'
+        'model': model
       },
-      body: JSON.stringify({
-        text: text, reference_id: fish.ref, format: 'mp3', mp3_bitrate: 192,
-        sample_rate: 44100, normalize: true
-      }),
+      body: JSON.stringify(fishBody(fish, text, lang)),
       signal: ctrl.signal
     });
     if (!r.ok) return null;
@@ -174,7 +193,8 @@ async function fishSynthesis(fish, text, lang) {
     if (!buf || buf.length < 1200) return null;
     return {
       buf: buf, type: 'audio/mpeg', voice: 'fish-' + String(fish.ref).slice(0, 8),
-      lang: lang || 'ko', model: fish.model || 's3-pro', dur: 0, ms: Date.now() - started
+      lang: lang || 'ko', model: model, dur: Math.round(buf.length / FISH_BYTES_PER_MS),
+      ms: Date.now() - started, engine: 'fish'
     };
   } catch (e) {
     return null;
@@ -183,11 +203,92 @@ async function fishSynthesis(fish, text, lang) {
   }
 }
 
+/* Fish Audio 스트리밍 합성 — POST /v1/tts 는 완성본 응답도 chunked MP3 로 흘려보냅니다.
+   첫 바이트가 도착하면 그때 응답 헤더를 보내고(첫 소리 ~0.25초), 받는 대로 브라우저에 씁니다.
+   첫 바이트 전에 실패하면 헤더가 없으니 호출한 쪽이 완성본(fishSynthesis) → MiniMax 순으로 넘어갑니다. */
+async function fishStreamSynthesis(fish, text, lang, key, res, started) {
+  var fkey = String(process.env.FISH_API_KEY || '').trim();
+  if (!fkey || !fish || !fish.ref) return null;
+  var model = fish.model || 's3-pro';
+  var voice = 'fish-' + String(fish.ref).slice(0, 8);
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, STREAM_BUDGET_MS);
+  var firstTimer = null;
+  try {
+    var r = await fetch(FISH_URL, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + fkey,
+        'Content-Type': 'application/json',
+        'model': model
+      },
+      body: JSON.stringify(fishBody(fish, text, lang)),
+      signal: ctrl.signal
+    });
+    if (!r.ok || !r.body) {
+      var t = '';
+      try { t = await r.text(); } catch (e) { }
+      var err = new Error('fish_stream_' + r.status);
+      err.status = r.status;
+      err.detail = String(t).slice(0, 240);
+      err.model = model;
+      throw err;
+    }
+    var type = r.headers.get('content-type') || 'audio/mpeg';
+    if (!/^audio\//i.test(type)) type = 'audio/mpeg';
+    firstTimer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, STREAM_FIRST_MS);
+    var parts = [], total = 0, firstAt = 0, headSent = false;
+    try {
+      for await (var chunk of r.body) {
+        var buf = Buffer.from(chunk);
+        if (!buf.length) continue;
+        if (!firstAt) {
+          firstAt = Date.now() - started;
+          clearTimeout(firstTimer);
+          res.statusCode = 200;
+          res.setHeader('Content-Type', type);
+          res.setHeader('Cache-Control', 'no-store');
+          res.setHeader('X-TTS-Engine', 'fish');
+          res.setHeader('X-TTS-Voice', voice);
+          res.setHeader('X-TTS-Lang', lang || 'ko');
+          res.setHeader('X-TTS-Model', model);
+          res.setHeader('X-TTS-Stream', '1');
+          res.setHeader('X-Accel-Buffering', 'no');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          if (res.flushHeaders) { try { res.flushHeaders(); } catch (e) { } }
+          headSent = true;
+        }
+        parts.push(buf); total += buf.length;
+        try { res.write(buf); } catch (e) { break; }
+      }
+    } finally {
+      if (firstTimer) clearTimeout(firstTimer);
+    }
+    if (!headSent) {
+      var e0 = new Error('fish_stream_empty');
+      e0.model = model;
+      throw e0;   /* 첫 바이트 없음 → 헤더도 안 보냈으니 완성본 경로로 폴백 */
+    }
+    try { res.end(); } catch (e) { }
+    if (total > 1200) {
+      cachePut(key, {
+        buf: Buffer.concat(parts), type: type, voice: voice, lang: lang || 'ko',
+        model: model, dur: Math.round(total / FISH_BYTES_PER_MS), ms: Date.now() - started, engine: 'fish'
+      });
+    }
+    return { ok: total > 1200, bytes: total, first_ms: firstAt, ms: Date.now() - started, model: model, engine: 'fish' };
+  } finally {
+    clearTimeout(timer);
+    if (firstTimer) clearTimeout(firstTimer);
+  }
+}
+
 function sendAudio(res, hit) {
   res.statusCode = 200;
   res.setHeader('Content-Type', hit.type || 'audio/mpeg');
   res.setHeader('Content-Length', String(hit.buf.length));
   res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+  res.setHeader('X-TTS-Engine', hit.engine || ((hit.voice || '').indexOf('fish-') === 0 ? 'fish' : 'fal'));
   res.setHeader('X-TTS-Voice', hit.voice || '');
   res.setHeader('X-TTS-Lang', hit.lang || 'ko');
   res.setHeader('X-TTS-Model', hit.model || '');
@@ -240,6 +341,7 @@ async function streamSynthesis(cfg, text, key, res, started, boost, lang) {
           res.statusCode = 200;
           res.setHeader('Content-Type', type);
           res.setHeader('Cache-Control', 'no-store');
+          res.setHeader('X-TTS-Engine', 'fal');
           res.setHeader('X-TTS-Voice', cfg.voice_id || '');
           res.setHeader('X-TTS-Lang', lang || 'ko');
           res.setHeader('X-TTS-Model', model);
@@ -320,21 +422,39 @@ module.exports = async function handler(req, res) {
   var key = c.id + '|' + c.lang + '|' + text;
   var hit = CACHE.get(key);
   if (hit) {
-    if (diag) return fal.json(res, 200, { ok: true, cast: c.id, lang: c.lang, voice: hit.voice, model: hit.model, duration_ms: hit.dur, bytes: hit.buf.length, cached: true });
+    if (diag) return fal.json(res, 200, {
+      ok: true, cast: c.id, lang: c.lang, voice: hit.voice, model: hit.model,
+      duration_ms: hit.dur, bytes: hit.buf.length, cached: true,
+      engine: hit.engine || ((hit.voice || '').indexOf('fish-') === 0 ? 'fish' : 'fal')
+    });
     res.setHeader('X-TTS-Cache', 'hit');
     return sendAudio(res, hit);
   }
 
-  /* Fish Audio 클로닝 보이스(석주·한국어) — FISH_API_KEY 가 있으면 fal 보다 먼저 시도합니다. */
-  if (c.fish && c.lang === 'ko' && process.env.FISH_API_KEY) {
+  /* Fish Audio 클로닝 보이스(석주) — FISH_API_KEY 가 있으면 ko·en·ja·zh·vi 모든 언어에서 fal 보다 먼저 시도합니다.
+     stream=1 이면 Fish Audio 가 흘려주는 MP3 바이트를 첫 바이트부터 그대로 전달합니다. */
+  if (c.fish && process.env.FISH_API_KEY) {
+    if (wantStream && !diag) {
+      var t0f = Date.now();
+      try {
+        var madeFS = await fishStreamSynthesis(c.fish, text, c.lang, key, res, t0f);
+        if (madeFS && madeFS.ok) {
+          dbgStream(c.id, { stream: true, engine: 'fish', model: madeFS.model, first_ms: madeFS.first_ms, ms: madeFS.ms, bytes: madeFS.bytes, lang: c.lang, text: text });
+          return;
+        }
+      } catch (e) {
+        dbgStream(c.id, { stream: true, engine: 'fish', error: String((e && e.message) || e), status: (e && e.status) || 0, detail: (e && e.detail) || '', lang: c.lang, text: text });
+      }
+      if (res.headersSent) { try { res.end(); } catch (e2) { } return; }
+    }
     var madeF = await fishSynthesis(c.fish, text, c.lang);
     if (madeF) {
-      madeF.lang = c.lang;
       cachePut(key, madeF);
       if (diag) {
         return fal.json(res, 200, {
           ok: true, cast: c.id, lang: c.lang, voice: madeF.voice, model: madeF.model,
-          duration_ms: madeF.dur, ms: madeF.ms, bytes: madeF.buf.length, cached: false, engine: 'fish'
+          duration_ms: madeF.dur, ms: madeF.ms, bytes: madeF.buf.length, cached: false, engine: 'fish',
+          text: text
         });
       }
       res.setHeader('X-TTS-Engine', 'fish');
@@ -369,7 +489,7 @@ module.exports = async function handler(req, res) {
     if (diag) {
       return fal.json(res, 200, {
         ok: true, cast: c.id, lang: c.lang, voice: made.voice, model: made.model,
-        duration_ms: made.dur, ms: made.ms, bytes: made.buf.length, cached: false,
+        duration_ms: made.dur, ms: made.ms, bytes: made.buf.length, cached: false, engine: 'fal',
         speed: c.cfg.speed, pitch: c.cfg.pitch, emotion: c.cfg.emotion, text: text
       });
     }
