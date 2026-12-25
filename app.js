@@ -302,8 +302,7 @@
       '<div class="cards">' + cardsHTML + '</div>' +
       '<div class="sec-h"><h2>' + esc(T('home.samples')) + '</h2><em>PLAYABLE</em><span class="more">' + esc(T('home.samplesMore', { n: SAMPLES.length })) + '</span></div>' +
       '<div class="samples">' + samplesHTML + '</div>' +
-      '<div class="footnote">' + T('home.footnote', { v: XND.version }) + '<br>' +
-      '<a href="prompt:' + esc(T('prompt.addCast')) + '">' + esc(T('home.reqCast')) + '</a></div>';
+      '<div class="footnote">' + T('home.footnote', { v: XND.version }) + '</div>';
 
     $('#heroPlay').onclick = function () { openPlay(mainSid(c)); };
     $('#heroChat').onclick = function () { setTab('chat'); };
@@ -2257,8 +2256,7 @@
       '<div class="seg">' + [['all', T('coll.all')], ['photo', T('coll.photo')], ['video', T('coll.video')]].map(function (s) {
         return '<button class="' + (collFilter === s[0] ? 'on' : '') + '" data-f="' + s[0] + '">' + esc(s[1]) + '</button>';
       }).join('') + '</div>' + body +
-      '<div class="footnote">' + esc(T('coll.note')) + '<br>' +
-      '<a href="prompt:' + esc(T('prompt.addScene')) + '">' + esc(T('home.reqScene')) + '</a></div>';
+      '<div class="footnote">' + esc(T('coll.note')) + '</div>';
 
     $$('#view-coll .seg button').forEach(function (b) {
       b.onclick = function () { collFilter = b.getAttribute('data-f'); renderColl(); };

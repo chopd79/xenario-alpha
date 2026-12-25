@@ -2,6 +2,8 @@
 
 **v0.3.4 · 6인 캐스트 · 5개국어(한국어 · English · 日本語 · 中文 · Tiếng Việt)** — 헤더 오른쪽 언어 선택기에서 고르면 UI·캐스트·시나리오·1:1 대화·음성까지 그 언어로 바뀌고, 선택은 `localStorage(xn.lang)`에 남습니다. `?lang=en` 처럼 주소로도 지정할 수 있습니다.
 
+> **v0.3.4 (build 0310) — 웹 잔재 링크 제거**: 웹 브라우저에서 동작하지 않는 피클 미니앱 전용 `prompt:` 프로토콜 링크(홈 하단 '＋ 새 캐스트 추가 요청', 생성 보관함 하단 '＋ 새 장면 소재 요청')를 `app.js`에서 제거하고, 5개국어 UI 문자열(`home.reqCast`·`home.reqScene`·`prompt.addCast`·`prompt.addScene`)도 `i18n/i18n.js`에서 함께 삭제. 정적 자산 캐시 버스터 v0310, 앱 버전 v0.3.4.
+
 > **v0.3.4 — 석주 외국어(en·ja·zh·vi)도 강석주 대표 클로닝 보이스 + 딜레이 제거**: `lib/tts-casts.js`의 석주 Fish Audio 클로닝 모델(`c842598a324a440f8b751842849b2efc`, `s3-pro`)을 `ko` 전용에서 **5개 언어 전부**로 넓히고, `api/tts.js`가 Fish Audio `/v1/tts`의 chunked MP3 스트림을 첫 바이트부터 그대로 흘려보내도록(`latency: low`, 첫 바이트 약 0.25초) 바꿈. 4개국어 66문장(인사말·규칙·일반·사진·채팅 뱅크)을 같은 클로닝 목소리로 미리 생성해 `assets/voice/pack-seokju-{en,ja,zh,vi}.mp3`(각 66문장, 24kHz 모노 40kbps)로 묶고 `voices.js`에 `'seokju:en'` 같은 언어별 키로 매핑, `app.js`의 `voiceSrc()`가 지금 언어의 팩을 먼저 찾아 한국어처럼 0초 딜레이로 재생. `tts-casts.js`의 석주 외국어 MiniMax 보이스는 Fish 실패 시 폴백으로 유지. 정적 자산 캐시 버스터 v0309, 앱 버전 v0.3.4.
 
 > **v0.3.3 — 석주 4개국어 번역 추가**: '석주'의 프로필·사진 6장 캡션·태그·시나리오 「라스트 테이크」 6화(제목·장면·대사·선택지·엔딩 3종)·1:1 채팅 인사말·추천 질문·규칙·사진 대사·채팅 뱅크(chatplus)를 en·ja·zh·vi 4개국어로 번역해 `i18n/xn-<lang>.js`에 추가. 이름·호칭·톤은 `lib/chat-personas.js` 페르소나와 맞췄고(Seokju / ソクジュ / 石柱 / Seokju · Writer / 作家さん / 编剧 / nhà biên kịch), 외국어 화면에서 석주의 대사는 한국어 음성 팩(`pack-seokju.mp3`, 한국어 문장 전용)을 타지 않고 선택 언어의 `/api/tts` 신경망 보이스로 재생됩니다(한국어는 종전대로 클로닝 팩 우선). 정적 자산 쿼리 v0308.
